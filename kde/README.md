@@ -87,10 +87,17 @@ total capacities automatically. Each square represents the same approximate
 amount of memory. Bright squares are used, dim squares are free. The legend
 shows used and total capacity for each pool. The grid adapts to widget size.
 
+**Pixora Network History** shows the current rate and the peak over the
+last minute for each direction. Add `network/all/download` and
+`network/all/upload` as sensors. Each row uses a logarithmic scale relative
+to its own peak so short bursts do not hide smaller transfers. The grid
+updates once per second with the newest value on the right. In the full
+60-column view, brighter grid columns mark 15-second intervals.
+
 KDE saves chart colors and labels per widget. The matching network colors
 are mint (`#70dacf`) for downloads and gold (`#fbb954`) for uploads.
 For memory, use sky blue (`#8fd3ff`) for RAM and gold for swap. The installer
-adds the face to the selector and leaves existing sensor settings intact.
+adds the faces to the selector and leaves existing sensor settings intact.
 
 ## Installation
 

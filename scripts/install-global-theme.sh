@@ -16,6 +16,7 @@ packages=(
     ksysguard/sensorfaces/org.pixora.cpupixels
     ksysguard/sensorfaces/org.pixora.pixelring
     ksysguard/sensorfaces/org.pixora.memorygrid
+    ksysguard/sensorfaces/org.pixora.network
     plasma/desktoptheme/pixora-dusk
     plasma/look-and-feel/org.pixora.dusk
     wallpapers/PixoraDusk

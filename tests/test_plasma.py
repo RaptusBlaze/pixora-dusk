@@ -1,5 +1,6 @@
 """Check the element names Plasma 6 consumes in Pixora Dusk."""
 
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -15,6 +16,18 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 
 
 class PlasmaStyleTest(unittest.TestCase):
+    def test_sensor_faces(self):
+        installer = (ROOT / "scripts/install-global-theme.sh").read_text()
+        for name in ("coregrid", "cpupixels", "pixelring", "memorygrid", "network"):
+            face = ROOT / "kde/ksysguard/sensorfaces" / ("org.pixora." + name)
+            with self.subTest(face=name):
+                metadata = json.loads((face / "metadata.json").read_text())
+                self.assertEqual(metadata["KPackageStructure"], "KSysguard/SensorFace")
+                self.assertEqual(metadata["KPlugin"]["Id"], face.name)
+                self.assertIn(str(face.relative_to(ROOT / "kde")), installer)
+                for path in ("faceproperties", "ui/FullRepresentation.qml", "ui/CompactRepresentation.qml"):
+                    self.assertTrue((face / "contents" / path).is_file(), path)
+
     def elements(self, name, variant="", category="widgets"):
         svg = ROOT / STYLE / variant / category / (name + ".svg")
         tree = ElementTree.parse(svg)

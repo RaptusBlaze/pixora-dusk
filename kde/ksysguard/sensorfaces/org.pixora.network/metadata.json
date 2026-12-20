@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.network",
+        "Icon": "network-wired",
+        "Name": "Pixora Network History",
+        "Name[de]": "Pixora – Netzwerkverlauf",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
