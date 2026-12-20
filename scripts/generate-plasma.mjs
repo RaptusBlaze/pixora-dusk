@@ -201,13 +201,16 @@ for (const name of ['listitem','viewitem']) {
   for (const state of states) {
     const selected = state==='pressed' || state.startsWith('selected');
     const fill = selected ? ocean : state==='section' ? deep :
-      state==='hover' ? (list ? sand+'/0.10' : raised) : clear;
+      state==='hover' ? (list ? sand+'/0.10' : '#36425e') : clear;
     const edge = state.endsWith('hover') ? muted : selected ? denim : fill;
     const draw = plate(fill,edge);
-    // Highlight is shared by the launcher grid, categories and hidden tray.
+    // KRunner's Milou list uses the hover frame for keyboard navigation.
+    // Keep its marker within the existing margin shared with Kickoff and the tray.
     frame(state,list ? 4 : 6,(x,y,n)=>{
       if (!list && state!=='normal') {
         const a = Math.min(x,n-1-x), b = Math.min(y,n-1-y);
+        if (state.endsWith('hover') && b>=3 && x>=1 && x<=3)
+          return x===1 ? bronze : x===2 ? gold : sand;
         if (a+b>=2 && a+b<=5 && (a+b<=3 || !a || !b)) return selected ? blue : gold;
       }
       return draw(x,y,n);
