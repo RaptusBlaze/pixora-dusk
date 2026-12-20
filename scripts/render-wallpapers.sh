@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Render the two SVG masters at integer scale before splitting the panorama.
+# Render the SVG masters at integer scale before splitting the panorama.
 set -euo pipefail
 cd "$(dirname "$0")/../kde"
 out=wallpapers/PixoraDusk
+rsvg-convert artwork/dawn.svg -o wallpapers/PixoraDawn/contents/images/3840x2160.png
+rsvg-convert artwork/dawn-portrait.svg -o wallpapers/PixoraDawn/contents/images/1080x1920.png
 scene=$(mktemp --suffix=.png)
 trap 'rm -f "$scene"' EXIT
 rsvg-convert artwork/portrait.svg -o "${out}Portrait/contents/images/1080x1920.png"

@@ -6,13 +6,7 @@ import { fileURLToPath } from 'node:url';
 const dir = fileURLToPath(new URL('../kde/artwork/', import.meta.url));
 mkdirSync(dir, {recursive:true});
 
-function landscape(portrait) {
-  const [w,h,scale,sx,sy,r,lake] = portrait ? [216,384,5,112,222,27,264] : [455,240,8,203,121,25,155];
-  let seed = portrait ? 351 : 127;
-  function random(n) {
-    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
-    return Math.floor(seed*n/4294967296);
-  }
+function canvas(w,h,scale,sy,lake,random) {
   const svg = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">`];
   const pixels = Array.from({length:h},()=>Array(w));
   function box(x,y,width,height,color) {
@@ -46,6 +40,35 @@ function landscape(portrait) {
       }
     }
   }
+  function fir(x,base,height,color) {
+    const tip=base-height;
+    box(x,tip,1,height,color);
+    for(let y=3;y<height*0.94;y++) {
+      const radius=Math.floor(y*0.175*(0.64+0.36*((y%8)/7)));
+      box(x-radius,tip+y,2*radius+1,1,color);
+    }
+  }
+  function ridge(points,color,trees=0) {
+    for(let i=1;i<points.length;i++) {
+      const [a,b]=points[i-1],[c,d]=points[i];
+      for(let x=a;x<c;x++) {
+        const y=sy+Math.round(b+(d-b)*(x-a)/(c-a))+random(3)-1;
+        box(x,y,1,lake-y,color);
+        if(trees && !random(3)) fir(x,y+2,3+random(trees),color);
+      }
+    }
+  }
+  return {svg,box,layer,bands,fir,ridge};
+}
+
+function landscape(portrait) {
+  const [w,h,scale,sx,sy,r,lake] = portrait ? [216,384,5,112,222,27,264] : [455,240,8,203,121,25,155];
+  let seed = portrait ? 351 : 127;
+  function random(n) {
+    seed = (Math.imul(seed,1664525)+1013904223) >>> 0;
+    return Math.floor(seed*n/4294967296);
+  }
+  const {svg,box,layer,bands,fir,ridge}=canvas(w,h,scale,sy,lake,random);
   const night='141426', pine='1b1a30', dusk='28253f', gold='ffbd65', ivory='fff3b2';
   bands([[0,night],[sy-84,'302649'],[sy-52,'554375'],[sy-23,'93567f'],[sy,'e27980'],[sy+14,'ffa27d'],[lake,'ffad80']]);
   layer('twilight');
@@ -78,24 +101,6 @@ function landscape(portrait) {
   box(sx+5,sy+6,20,1,'ffae79');
   layer('sunset');
 
-  function fir(x,base,height,color) {
-    const tip=base-height;
-    box(x,tip,1,height,color);
-    for(let y=3;y<height*0.94;y++) {
-      const radius=Math.floor(y*0.175*(0.64+0.36*((y%8)/7)));
-      box(x-radius,tip+y,2*radius+1,1,color);
-    }
-  }
-  function ridge(points,color,trees=0) {
-    for(let i=1;i<points.length;i++) {
-      const [a,b]=points[i-1],[c,d]=points[i];
-      for(let x=a;x<c;x++) {
-        const y=sy+Math.round(b+(d-b)*(x-a)/(c-a))+random(3)-1;
-        box(x,y,1,lake-y,color);
-        if(trees && !random(3)) fir(x,y+2,3+random(trees),color);
-      }
-    }
-  }
   ridge(portrait ? [[0,-19],[47,-6],[85,19],[111,23],[153,9],[177,-9],[216,5]] :
     [[0,-17],[41,5],[74,-4],[112,10],[150,-3],[184,12],[195,20],[226,9],[248,3],[277,12],[310,-4],[333,4],[354,-6],[369,0],[405,-21],[455,3]],'87537e');
   ridge(portrait ? [[0,3],[50,8],[90,26],[121,33],[151,24],[191,8],[216,-9]] :
@@ -191,3 +196,117 @@ function landscape(portrait) {
 }
 landscape(false);
 landscape(true);
+
+// Dawn at the lookout. Keep the central valley clear for Plasma Login.
+function dawn(portrait) {
+  const [w,h,scale,sx,sy,r,lake,tx] = portrait ? [216,384,5,165,128,21,240,37] : [480,270,8,363,117,27,166,93];
+  let seed=296;
+  function random(n) {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return Math.floor(seed*n/4294967296);
+  }
+  const {svg,box,layer,bands,fir,ridge}=canvas(w,h,scale,sy,lake,random);
+  const night='131427',pine='201e39',blue='332d51',gold='ffbc6c',cream='fff1b0';
+  bands([[0,'12132c'],[sy-82,'2a2b56'],[sy-50,'58467a'],[sy-26,'9c5980'],[sy-7,'ea7978'],[sy+15,'ffaf7a'],[lake,'f99889']]);
+  for(let i=0;i<w/2;i++) {
+    const x=random(w),y=random(sy-28);
+    if(Math.abs(x-w/2)>w/7 || random(4)===0)
+      box(x,y,1,1,['726ca9','ada7ce','ffdeb4','6f6496'][random(4)]);
+  }
+  for(const [x,y] of [[24,33],[tx+27,49],[sx-36,27],[w-30,60]]) {
+    box(x,y-2,1,5,'9c8ada'); box(x-1,y,3,1,'dac8ee'); box(x,y,1,1,cream);
+  }
+  for(let y=-r;y<=r;y++) {
+    const dx=Math.floor(Math.sqrt((r+0.3)**2-y*y));
+    box(sx-dx,sy+y,dx*2+1,1,y<2?'fff8cb':y<9?'ffe4a1':gold);
+  }
+  for(let i=0;i<27;i++) {
+    const x=random(w), y=sy+random(53)-47;
+    if(Math.abs(x-sx)<r+25 && y<sy+4) continue;
+    const c=y<sy-26?'97557f':y<sy-11?'cb6781':'fc9281';
+    const span=8+random(32);
+    box(x,y,span,2,c); box(x+3,y-2,span/2|0,2,c);
+    box(x-6,y+2,span+13,1,y<sy-26?'b46086':'ff9b82');
+  }
+  box(sx-r-6,sy+5,r+13,1,'ffb17a'); box(sx+6,sy+9,r+6,2,'ffb17a');
+  for(const [x,y] of [[sx-48,sy-15],[sx-38,sy-21],[sx-32,sy-12]]) {
+    box(x-3,y,2,1,blue); box(x+2,y,2,1,blue); box(x-1,y+1,3,1,blue);
+  }
+  layer('first-light');
+  ridge(portrait ? [[0,-12],[67,28],[90,11],[128,36],[160,21],[184,33],[216,1]] :
+    [[0,-10],[83,15],[134,-7],[176,4],[205,-9],[230,3],[257,-7],[274,0],[313,-17],[354,13],[380,19],[415,-3],[433,3],[480,-20]],'a85d7c');
+  ridge(portrait ? [[0,24],[45,43],[99,28],[130,51],[216,35]] :
+    [[0,5],[118,11],[142,2],[229,16],[266,3],[315,25],[344,15],[380,31],[480,1]],'704774',3);
+  ridge(portrait ? [[0,11],[49,34],[107,51],[151,78],[216,16]] :
+    [[0,-7],[182,34],[217,24],[256,31],[276,27],[348,45],[386,41],[480,-2]],'473860',6);
+  layer('mountains');
+  bands([[lake,'bd697e'],[lake+22,'774871'],[lake+45,'484067'],[h,'22203d']]);
+  for(let i=0;i<w;i++) {
+    const y=random(h-lake);
+    box(random(w),lake+y,random(14)+2,1,y<26?'985575':'453660');
+  }
+  for(let i=0;i<145;i++) {
+    const y=random(75), spread=4+Math.floor(y*0.34);
+    box(sx+random(2*spread)-spread-5,lake+y,random(12)+2,1,y<10?cream:y<21?gold:y<43?'f6847a':'a35a80');
+  }
+  layer('water');
+  // Reflected forest and sloping banks frame a sheltered inlet.
+  for(let x=0;x<w;x++) {
+    const left=x<sx;
+    const slope=left ? (sx-x)/sx : (x-sx)/(w-sx);
+    if(slope<0.12) continue;
+    const bank=lake+3+Math.floor(slope*23);
+    const rise=Math.floor(slope*(left?77:65));
+    box(x,bank-rise+random(2)-1,1,rise+2,blue);
+    if(!random(3)) fir(x,bank-rise+2,3+random(2+Math.floor(slope*24)),blue);
+    box(x,bank,1,random(4)+Math.floor(rise/5),blue);
+  }
+  layer('treeline');
+  const base=lake-(portrait?31:14);
+  const deck=base-44;
+  for(let i=0;i<47;i++) {
+    const dx=11+Math.floor(i/10);
+    for(const sign of [-1,1]) {
+      box(tx+sign*dx,deck+i,3,1,pine);
+      box(tx+sign*(Math.floor((i%22)*1.25)-12),deck+i,2,1,pine);
+    }
+  }
+  for(const y of [deck,deck+22,deck+42]) box(tx-15,y,33,2,pine);
+  box(tx-17,deck-17,34,16,pine);
+  for(let i=0;i<6;i++) {
+    box(tx-14+i*5,deck-14,4,8,i===2?'be6554':gold);
+    box(tx-14+i*5,deck-14,4,4,i===2?gold:cream);
+  }
+  for(let y=0;y<9;y++) {
+    box(tx-2*y-4,deck-26+y,9+4*y,1,pine);
+    box(tx+2*y+2,deck-26+y,3,1,'df796c');
+  }
+  box(tx-22,deck-18,45,2,night);
+  box(tx-22,deck,45,3,night); box(tx-22,deck-5,45,1,pine);
+  for(let x=-22;x<=22;x+=4) box(tx+x,deck-5,1,5,pine);
+  box(tx-6,deck-43,1,20,night); box(tx-9,deck-37,7,1,pine);
+  box(tx-6,deck-44,1,2,'ff7069');
+  layer('lookout');
+  for(let x=0;x<w;x++) {
+    const y=base-5+Math.floor(Math.max(0,x-tx)*(portrait?0.79:0.46))+random(3);
+    const shore=lake+(portrait?26:43)+random(2);
+    if(y<shore) box(x,y,1,shore-y,pine);
+    const d=Math.abs(2*x/w-1);
+    box(x,h-24-Math.round(d*d*60)+random(4),1,h,night);
+  }
+  for(const [x,y,size] of [[0,base,104],[tx-34,base,71],[tx-23,base,38],[tx+29,base+13,46],
+      [tx+46,base+27,51],[w-8,h-56,126],[w-28,h-44,84],[w-41,h-41,64]]) fir(x,y,size,pine);
+  for(let i=0;i<66;i++) {
+    const x=random(w), d=Math.abs(2*x/w-1);
+    if(d>0.32) fir(x,h-18-Math.floor(d*d*60),6+random(40),night);
+  }
+  for(let i=0;i<46;i++) {
+    const x=random(w);
+    if(Math.abs(2*x/w-1)>0.48) box(x,h-10-random(42),1,1,random(2)?gold:'b57289');
+  }
+  layer('shore');
+  svg.push('</svg>');
+  writeFileSync(dir+(portrait?'dawn-portrait':'dawn')+'.svg',svg.join('\n')+'\n');
+}
+dawn(false);
+dawn(true);
