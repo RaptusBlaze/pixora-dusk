@@ -146,6 +146,7 @@ class PlasmaStyleTest(unittest.TestCase):
             dest = Path(tmp)
             (dest / GENERATOR).parent.mkdir()
             shutil.copyfile(ROOT / GENERATOR, dest / GENERATOR)
+            shutil.copy(ROOT / "scripts/pixel-sheet.mjs", dest / "scripts")
             subprocess.run(["node", dest / GENERATOR], check=True)
             for generated in (dest / STYLE).rglob("*.svg"):
                 relative = generated.relative_to(dest)
