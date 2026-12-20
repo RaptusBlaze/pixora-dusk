@@ -28,6 +28,7 @@ class DuskPackageTest(unittest.TestCase):
                          "plasma/desktoptheme/pixora-dusk/colors",
                          "plasma/wallpapers/org.pixora.daycycle/contents/images/wide-dusk.png",
                          "Kvantum/PixoraDusk/PixoraDusk.kvconfig",
+                         "kitty/themes/Pixora Dusk.conf",
                          "licenses/pixora-dusk/ATTRIBUTION.md"):
                 self.assertTrue((share / name).is_file(), name)
             for path in share.rglob("*"):

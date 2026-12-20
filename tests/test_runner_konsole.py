@@ -38,3 +38,18 @@ class RunnerKonsoleTest(unittest.TestCase):
                 colors.append(rgb)
             self.assertEqual(len(set(colors[2:])), 8)
             self.assertNotIn(colors[0], colors[1:])
+
+    def test_kitty_palette_matches_konsole(self):
+        scheme = configparser.ConfigParser()
+        scheme.read(ROOT / "konsole/PixoraDusk.colorscheme")
+        source = (ROOT / "kitty/themes/Pixora Dusk.conf").read_text()
+        colors = dict(line.split() for line in source.splitlines() if line and not line.startswith("#"))
+        sections = {"background": "Background", "foreground": "Foreground"}
+        sections.update({f"color{i}": f"Color{i % 8}" + ("Intense" if i >= 8 else "") for i in range(16)})
+        for key, section in sections.items():
+            rgb = bytes(map(int, scheme[section]["Color"].split(",")))
+            self.assertEqual(colors[key], "#" + rgb.hex(), key)
+        for value in colors.values():
+            self.assertRegex(value, "^#[0-9a-f]{6}$")
+        for key in ("font_family", "font_size", "background_opacity", "map"):
+            self.assertNotIn(key, colors)

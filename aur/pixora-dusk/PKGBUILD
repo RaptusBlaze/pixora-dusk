@@ -8,7 +8,7 @@ url='https://github.com/RaptusBlaze/pixora-dusk'
 license=('CC-BY-4.0' 'GPL-2.0-or-later' 'CC0-1.0')
 depends=('plasma-workspace' 'aurorae' 'breeze')
 makedepends=('git')
-optdepends=('kvantum: matching Qt application style' 'konsole: terminal profile')
+optdepends=('kvantum: matching Qt application style' 'konsole: terminal profile' 'kitty: terminal color theme')
 provides=('pixora-icons')
 conflicts=('pixora-icons' 'pixora-icons-git')
 options=('!strip')
@@ -21,6 +21,10 @@ package() {
     install -d "$share/icons" "$share/licenses/$pkgname" "$share/doc/$pkgname"
     cp -a pixora pixora-dark pixora-accent "$share/icons/"
     cp -a kde/{aurorae,color-schemes,icons,konsole,ksysguard,kwin,plasma,wallpapers,Kvantum} "$share/"
+    # The first release tag predates the Kitty palette.
+    if [[ -d kde/kitty ]]; then
+        cp -a kde/kitty "$share/"
+    fi
     cp -a LICENSE.md LICENSES ATTRIBUTION.md "$share/licenses/$pkgname/"
     install -m644 README.md CHANGELOG.md "$share/doc/$pkgname/"
 }

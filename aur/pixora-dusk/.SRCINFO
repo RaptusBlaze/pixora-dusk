@@ -13,6 +13,7 @@ pkgbase = pixora-dusk
 	depends = breeze
 	optdepends = kvantum: matching Qt application style
 	optdepends = konsole: terminal profile
+	optdepends = kitty: terminal color theme
 	provides = pixora-icons
 	conflicts = pixora-icons
 	conflicts = pixora-icons-git

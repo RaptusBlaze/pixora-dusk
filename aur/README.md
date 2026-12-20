@@ -11,6 +11,11 @@ Kvantum files under `/usr/share`. It does not activate the theme or change
 your login screen. The optional Theme Manager and login installer run from
 a source checkout. User-local copies can take precedence over packaged files.
 
+Builds from the current checkout also include the Kitty palette in
+`/usr/share/kitty/themes/Pixora Dusk.conf`. For Kitty’s theme picker,
+copy it to your [Kitty themes directory](../kde/README.md#kitty).
+The original First Light package predates this palette.
+
 The bundled icons conflict with `pixora-icons` and `pixora-icons-git`. Review
 pacman's transaction before proceeding. Choose one provider and avoid
 overwriting another package's files. For updates install a newer release
