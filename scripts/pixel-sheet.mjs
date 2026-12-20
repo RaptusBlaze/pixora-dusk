@@ -55,12 +55,25 @@ function frame(prefix, border, paint, tile=2, center='center') {
   }
 }
 
-// Stepped corners, optional transparent gutter and one-pixel top/bottom bevel.
+// A profile lists the transparent pixels at the start of each corner row.
+// Include the previous row's first pixel in the rim so adjoining runs share
+// an edge, even where a step spans several pixels. Null means interior.
+function steppedEdge(u, v, profile, outline) {
+  if (u < 0 || v < 0 || u < (profile[v] ?? 0)) return clear;
+  return v === 0 || u <= (profile[v-1] ?? 0) ? outline : null;
+}
+
+// Small controls use a diagonal cut. Window frames use a stepped profile.
 function plate(fill, outline, light=fill, dark=fill, cut=2, gap=0) {
   return (x,y,n) => {
     const a = Math.min(x,n-1-x)-gap, b = Math.min(y,n-1-y)-gap;
-    if (a<0 || b<0 || a+b<cut) return clear;
-    if (!a || !b || a+b===cut) return outline;
+    if (Array.isArray(cut)) {
+      const edge = steppedEdge(a,b,cut,outline);
+      if (edge !== null) return edge;
+    } else {
+      if (a<0 || b<0 || a+b<cut) return clear;
+      if (!a || !b || a+b===cut) return outline;
+    }
     if (y===gap+1) return light;
     if (y===n-gap-2) return dark;
     return fill;
@@ -71,4 +84,4 @@ function sprite(id, rows, palette) {
   element(id,rows[0].length,rows.length,(x,y)=>palette[rows[y][x]] ?? clear);
 }
 
-export { element, frame, join, plate, sprite, writeSheet };
+export { element, frame, join, plate, sprite, steppedEdge, writeSheet };

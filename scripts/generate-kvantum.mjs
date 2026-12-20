@@ -17,9 +17,9 @@ for (const state of ['normal', 'focused', 'pressed', 'toggled', 'disabled']) {
   const name = id => id + '-' + state;
   box(name('button'), plate(fill, line, down ? base : hot ? '#806078' : on ? '#4875a5' : '#51485b', ink));
   box(name('field'), plate(base, hot || selected ? blue : edge, ink, base));
-  box(name('border'), plate(clear, hot ? blue : '#514958'));
-  box(name('focus'), plate(clear, blue));
-  box(name('popup'), plate('#362f41', '#75627a', '#51485b', base, 3));
+  box(name('border'), plate(clear, hot ? blue : '#514958', clear, clear, [2,1]));
+  box(name('focus'), plate(clear, blue, clear, clear, [2,1]));
+  box(name('popup'), plate('#362f41', '#75627a', '#51485b', base, [3,1,1]));
   box(name('tab'), (x,y,n) => {
     if (selected && y >= n-2) return gold;
     return plate(selected ? ocean : hot ? raised : base, hot ? light : edge)(x,y,n);

@@ -1,6 +1,6 @@
 // Generate the Pixora Dusk Plasma 6 SVG elements. The desktop style is
 // self-contained at runtime. Node is only needed when editing the artwork.
-import { element, frame, join, plate, sprite, writeSheet } from './pixel-sheet.mjs';
+import { element, frame, join, plate, sprite, steppedEdge, writeSheet } from './pixel-sheet.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../kde/plasma/desktoptheme/pixora-dusk/', import.meta.url));
@@ -21,23 +21,25 @@ function margins(prefix, horizontal, vertical = horizontal, kind = 'margin') {
   }
 }
 
+// Plasma and KWin draw these slices outside the visible contour. Keep the
+// margin and inset hints, but never paint a rectangular halo in that gutter.
+function clearShadow(size) {
+  frame('shadow',size,()=>clear);
+  margins('shadow',size);
+  margins('shadow',size,size,'inset');
+}
+
 function surface(name, variant, fill, edge, isPanel) {
-  const draw = plate(fill,edge,shade,deep,4);
+  const profile = [4,2,1,1];
+  const draw = plate(fill,edge,shade,deep,profile);
   frame('',6,draw);
-  frame('mask',6,plate(ink,ink,ink,ink,4));
+  frame('mask',6,plate(ink,ink,ink,ink,profile));
   margins('',4);
   if (isPanel) {
     frame('thick',6,draw);
     margins('thick',4,8);
   }
-  // Keep Plasma's shadow geometry but leave the floating panel's gutter clear.
-  frame('shadow',6,(x,y,n) => {
-    const d = Math.min(x,y,n-1-x,n-1-y);
-    if (isPanel || d===0 || d>=5) return clear;
-    return ink + '/' + [0,0.04,0.08,0.14,0.22][d];
-  });
-  margins('shadow',6);
-  margins('shadow',6,6,'inset');
+  clearShadow(6);
   save(name,variant);
 }
 
@@ -46,9 +48,7 @@ function surface(name, variant, fill, edge, isPanel) {
 const rim = '#75627a';
 const corner = [7, 4, 4, 4, 1, 1, 1];
 function popupEdge(u,v) {
-  if (u<(corner[v]??0)) return clear;
-  if (u===(corner[v]??0) || v===(corner[u]??0)) return rim;
-  return null;
+  return steppedEdge(u,v,corner,rim);
 }
 
 function popup(variant, alpha) {
@@ -58,10 +58,7 @@ function popup(variant, alpha) {
   // NotificationWindow gets its entire content padding from this frame.
   margins('', 10, 8);
   margins('', 1, 1, 'inset');
-  // KWin draws this layer outside the popup mask, even at the cut corners.
-  frame('shadow', 10, () => clear);
-  margins('shadow', 10);
-  margins('shadow', 10, 10, 'inset');
+  clearShadow(10);
   save('background',variant,'dialogs');
 }
 

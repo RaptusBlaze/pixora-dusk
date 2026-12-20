@@ -137,7 +137,7 @@ class PlasmaStyleTest(unittest.TestCase):
 
     def test_panel_and_popup_shadows_are_clear(self):
         for variant in ("", "opaque", "solid", "translucent"):
-            for name in ("widgets/panel-background.svg", "dialogs/background.svg"):
+            for name in ("widgets/panel-background.svg", "widgets/tooltip.svg", "dialogs/background.svg"):
                 self.check_clear_shadow(ROOT / STYLE / variant / name)
 
     def check_clear_shadow(self, svg):
