@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.memorygrid",
+        "Icon": "view-grid",
+        "Name": "Pixora Memory Grid",
+        "Name[de]": "Pixora – Speicherraster",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

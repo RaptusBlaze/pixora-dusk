@@ -69,6 +69,12 @@ The colored arcs show each sensor's share of the sum of the displayed
 values. The center displays the first configured total sensor, such as
 physical memory usage in percent. Use the same unit for all arc sensors.
 
+**Pixora Memory Grid** uses the physical memory and swap usage sensors
+(`memory/physical/used` and `memory/swap/used`). It reads the corresponding
+total capacities automatically. Each square represents the same approximate
+amount of memory. Bright squares are used, dim squares are free. The legend
+shows used and total capacity for each pool. The grid adapts to widget size.
+
 KDE saves chart colors and labels per widget. The matching network colors
 are mint (`#70dacf`) for downloads and gold (`#fbb954`) for uploads.
 For memory, use sky blue (`#8fd3ff`) for RAM and gold for swap. The installer
