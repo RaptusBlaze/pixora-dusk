@@ -20,6 +20,9 @@ published under [CC0 1.0](LICENSES/CC0-1.0.txt).
 File-level SPDX identifiers take precedence over the default. Mixed packages
 contain separately licensed files. Their metadata lists both licenses.
 
+* The [Dusk Zsh profile](kde/zsh/p10k-dusk.zsh) is based on the
+  [Powerlevel10k lean configuration](https://github.com/romkatv/powerlevel10k/blob/master/config/p10k-lean.zsh).
+  It includes the upstream copyright notices and MIT license.
 * [GNU GPL version 2 or later](LICENSES/GPL-2.0-or-later.txt) covers the
   [Pixora Focus effect](kde/kwin/effects/pixorafocus/), the
   [logout shell](kde/plasma/shells/org.pixora.dusk/), and these QML files

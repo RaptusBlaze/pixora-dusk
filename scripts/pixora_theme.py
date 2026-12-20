@@ -6,6 +6,8 @@ import re
 import subprocess
 import tempfile
 
+from pixora_packages import KITTY_PALETTES
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
 STATE = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "pixora"
@@ -29,6 +31,17 @@ KEYS = {
 MISSING = "__pixora_unset__"
 KITTY_THEME = "themes/Pixora Dusk.conf"
 KITTY_BLOCK = f"# BEGIN_KITTY_THEME\n# Pixora Dusk\ninclude {KITTY_THEME}\n# END_KITTY_THEME"
+KITTY_EXTRAS = {
+    "kitty_nvim": "dynamic_background_opacity yes\nwatcher pixora-nvim.py",
+    "kitty_style": ("tab_bar_style powerline\ncursor_trail 80\n"
+                    "cursor_trail_decay 0.06 0.14\nbackground_blur 12"),
+    "kitty_tabs": "tab_bar_style custom",
+}
+
+
+def extra_block(key):
+    marker = "PIXORA_" + key.upper()
+    return f"# BEGIN_{marker}\n{KITTY_EXTRAS[key]}\n# END_{marker}"
 
 
 def kitty_dir():
@@ -36,38 +49,81 @@ def kitty_dir():
     return Path(os.getenv("KITTY_CONFIG_DIRECTORY") or config / "kitty")
 
 
-def kitty_config():
-    """Read only the native kitten theme block into the manager's undo history."""
+P10K_SOURCE = "source ~/.p10k-dusk.zsh"
+# Switch one explicit profile load. Never source the user's shell during review.
+P10K_LOAD = re.compile(
+    r'^(?:\[\[ ! -f ~/\.p10k\.zsh \]\] \|\| )?(?:source|\.)[ \t]+'
+    r'(?:~/\.p10k[-.\w]*\.zsh|"\$HOME/\.p10k[-.\w]*\.zsh"|\$HOME/\.p10k[-.\w]*\.zsh)'
+    r'(?=[ \t]*(?:#.*)?\r?$)', re.MULTILINE)
+
+
+def zshrc_path():
+    return Path(os.getenv("ZDOTDIR") or Path.home()) / ".zshrc"
+
+
+def p10k_config():
+    path = zshrc_path()
+    if path.is_symlink() or not path.is_file():
+        return path, "", None
+    text = path.read_bytes().decode()
+    loads = list(P10K_LOAD.finditer(text))
+    if len(loads) != 1:
+        return path, text, None
+    load = loads[0]
+    outside = text[:load.start()] + text[load.end():]
+    if any(".p10k-dusk.zsh" in line.split("#", 1)[0] for line in outside.splitlines()):
+        return path, text, None
+    return path, text, load
+
+
+def write_p10k(value):
+    path, text, load = p10k_config()
+    if not load or not P10K_LOAD.fullmatch(value):
+        raise RuntimeError(f"Conflict · {path}")
+    updated = text[:load.start()] + value + text[load.end():]
+    replace_config(path, updated)
+
+
+def kitty_config(key="kitty"):
+    """Keep the native kitten theme and each optional extra independent."""
     path = kitty_dir() / "kitty.conf"
     if path.is_symlink():
         raise RuntimeError("Verknüpfte kitty.conf bitte direkt in Kitty verwalten.")
     text = path.read_bytes().decode() if path.exists() else ""
-    block = re.search(r"^# BEGIN_KITTY_THEME\r?\n(?:#[^\n]*\n)*include [^\n]+\n# END_KITTY_THEME(?=\r?$)",
-                      text, re.MULTILINE)
-    markers = text.count("# BEGIN_KITTY_THEME"), text.count("# END_KITTY_THEME")
+    marker = "KITTY_THEME" if key == "kitty" else "PIXORA_" + key.upper()
+    body = r"(?:#[^\n]*\n)*include [^\n]+\n" if key == "kitty" else r"(?:[^\n]*\n)*?"
+    block = re.search(rf"^# BEGIN_{marker}\r?\n{body}# END_{marker}(?=\r?$)", text, re.MULTILINE)
+    markers = text.count("# BEGIN_" + marker), text.count("# END_" + marker)
     if markers != ((1, 1) if block else (0, 0)):
         raise RuntimeError("Der Theme-Block in kitty.conf ist nicht eindeutig.")
     return path, text, block
 
 
-def write_kitty(value):
-    path, text, block = kitty_config()
+def write_kitty(value, key="kitty"):
+    path, text, block = kitty_config(key)
     if value == MISSING:
         if not block:
             return
-        # Remove the extra line breaks added when there was no theme block.
+        # Remove the separator too, even if another extra was appended later.
         appended = "\n" + block[0] + "\n"
-        if text.endswith(appended):
-            updated = text.removesuffix(appended)
-            if not updated and history().get("kitty", {}).get("created") == str(path):
+        if appended in text:
+            updated = text.replace(appended, "", 1)
+            if not updated and history().get(key, {}).get("created") == str(path):
                 path.unlink()
                 return
         else:
             updated = text[:block.start()] + text[block.end():]
     elif block:
         updated = text[:block.start()] + value + text[block.end():]
+    elif key == "kitty_style" and (tabs := kitty_config("kitty_tabs")[2]):
+        # Kitty uses the last tab_bar_style. The separate tab bar takes precedence.
+        updated = text[:tabs.start()] + value + "\n\n" + text[tabs.start():]
     else:
         updated = text + "\n" + value + "\n"
+    replace_config(path, updated)
+
+
+def replace_config(path, updated):
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
         out.write(updated)
     try:
@@ -78,13 +134,18 @@ def write_kitty(value):
         Path(out.name).unlink(missing_ok=True)
 
 
-def check_kitty():
+def kitty_block(variant):
+    filename = KITTY_PALETTES[variant].removeprefix("kitty/")
+    return f"# BEGIN_KITTY_THEME\n# {Path(filename).stem}\ninclude {filename}\n# END_KITTY_THEME"
+
+
+def check_kitty(variant="classic"):
     directory = kitty_dir()
     if any(directory.glob("*-theme.auto.conf")):
         raise RuntimeError("Kitty verwendet automatische Farbschemata. Bitte in Kitty auswählen.")
     kitty_config()  # Validate the existing include before installing any files.
-    target = directory / KITTY_THEME
-    source = ROOT / "kde/kitty" / KITTY_THEME
+    target = directory / KITTY_PALETTES[variant].removeprefix("kitty/")
+    source = ROOT / "kde" / KITTY_PALETTES[variant]
     if target.is_symlink() or (target.exists() and target.read_bytes() != source.read_bytes()):
         raise RuntimeError("Abweichende Kitty-Palette. Bitte zuerst die Pakete prüfen.")
     return source, target
@@ -95,14 +156,14 @@ def packages():
     return Packages(DATA, STATE, kitty_dir())
 
 
-def apply_kitty():
-    source, target = check_kitty()
+def apply_kitty(variant="classic"):
+    source, target = check_kitty(variant)
     if not target.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("xb") as out:
             out.write(source.read_bytes())
-        packages().record_created("kitty/" + KITTY_THEME)
-    change("kitty", KITTY_BLOCK)
+        packages().record_created(KITTY_PALETTES[variant])
+    change("kitty", kitty_block(variant))
 
 
 def run(*args):
@@ -112,17 +173,48 @@ def run(*args):
     return result.stdout.strip()
 
 
+def variant_path():
+    path = DATA / "nvim/pixora/terminal-variant"
+    if path.is_symlink() or path.parent.resolve() != DATA.resolve() / "nvim/pixora":
+        raise RuntimeError(f"Conflict · {path}")
+    return path
+
+
 def read(key):
-    if key == "kitty":
-        block = kitty_config()[2]
+    if key == "p10k":
+        load = p10k_config()[2]
+        return load[0] if load else MISSING
+    if key == "variant":
+        path = variant_path()
+        if not path.exists():
+            return MISSING
+        raw = path.read_text()
+        if raw not in {v + "\n" for v in KITTY_PALETTES}:
+            raise RuntimeError(f"Conflict · {path}")
+        return raw.strip()
+    if key == "kitty" or key in KITTY_EXTRAS:
+        block = kitty_config(key)[2]
         return block[0] if block else MISSING
     file, group, name = KEYS[key]
     return run("kreadconfig6", "--file", file, "--group", group, "--key", name, "--default", MISSING)
 
 
 def write(key, value):
-    if key == "kitty":
-        write_kitty(value)
+    if key == "p10k":
+        write_p10k(value)
+    elif key == "variant":
+        path = variant_path()
+        if value == MISSING:
+            path.unlink(missing_ok=True)
+        else:
+            if value not in KITTY_PALETTES:
+                raise ValueError(value)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
+                out.write(value + "\n")
+            os.replace(out.name, path)
+    elif key == "kitty" or key in KITTY_EXTRAS:
+        write_kitty(value, key)
     elif key == "cursor" and value != MISSING:
         run("plasma-apply-cursortheme", value)
     elif key in ("palette", "style") and value != MISSING:
@@ -198,7 +290,9 @@ def change(key, value):
     data = history()
     if current == value:
         return
-    if key in data and current != data[key]["after"]:
+    if (key in data and current != data[key]["after"]
+            and not (key in KITTY_EXTRAS and current == data[key]["before"] == MISSING)
+            and not (key == "p10k" and current == data[key]["before"])):
         raise RuntimeError("Extern geändert. Bitte zuerst den gespeicherten Stand prüfen.")
     if key not in data:
         data[key] = {"before": current}

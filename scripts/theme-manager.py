@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from PySide6.QtCore import QIODevice, QSaveFile, QLocale, QSettings, Qt, QTimer, QUrl, QSize
-from PySide6.QtGui import QFont, QIcon
+from PySide6.QtGui import QFont, QIcon, QPixmap
 from PySide6.QtQuickWidgets import QQuickWidget
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QFontComboBox, QFormLayout,
@@ -19,9 +19,9 @@ import pixora_theme as theme
 import pixora_actions as actions
 import pixora_preview
 from pixora_controls import Controls
-from pixora_packages import APP_ICON, LAUNCHER
+from pixora_packages import APP_ICON, KITTY_EXTRA_FILES, LAUNCHER, LAZYVIM, NVIM, P10K
 from pixora_review import Review, name, row
-from pixora_i18n import ENGLISH, NOTES, system_language
+from pixora_i18n import ENGLISH, EXTRA_NOTES, NOTES, system_language
 
 PAGES = [
     ("Tageszeiten", "Hintergrund", "preferences-desktop-wallpaper"),
@@ -32,12 +32,14 @@ PAGES = [
     ("Konsole", "Terminalprofil", "utilities-terminal"),
     ("Kitty", "Kitty-Farbschema", "kitty"),
     ("Alt + Tab", "Fensterumschalter", "preferences-system-windows"),
+    ("Extras", "Neovim · LazyVim", "applications-utilities"),
     ("Pakete", "Installation", "arch-update"),
 ]
-KEYS = [None, "splash", "palette", "widget", "style", "terminal", "kitty", "switcher", None]
+KEYS = [None, "splash", "palette", "widget", "style", "terminal", "kitty", "switcher", "lazyvim", None]
 WIDGET = KEYS.index("widget")
 TERMINAL = KEYS.index("terminal")
 SWITCHER = KEYS.index("switcher")
+EXTRAS = KEYS.index("lazyvim")
 PACKAGES = len(PAGES) - 1
 PHASES = ("Automatisch", "Morgen", "Tag", "Abend", "Nacht")
 STYLE = """
@@ -111,6 +113,7 @@ class Manager(QMainWindow):
         sidebar.setFixedWidth(204)
         nav = QVBoxLayout(sidebar)
         nav.setContentsMargins(14, 24, 14, 20)
+        nav.setSpacing(4)
         brand = QHBoxLayout()
         brand.setContentsMargins(8, 0, 0, 0)
         logo = QLabel()
@@ -184,6 +187,10 @@ class Manager(QMainWindow):
         self.active_style = ("keep", None)
         self.controls = Controls()
         self.view.addWidget(self.controls)
+        self.editor = QLabel()
+        self.editor.setAlignment(Qt.AlignCenter)
+        self.editor.setStyleSheet("background:#191621")
+        self.view.addWidget(self.editor)
         body.addWidget(self.view)
         self.note = label("")
         body.addWidget(self.note)
@@ -237,7 +244,12 @@ class Manager(QMainWindow):
                 self.sizebox.valueChanged.connect(self.font_preview)
                 self.font_preview()
             elif KEYS[i] == "kitty":
-                palette = pixora_preview.terminal(True)
+                self.variant = combo([("Pixora Dusk · Classic", "classic"), ("A · Plum", "plum"),
+                                      ("B · Graphite", "graphite"), ("C · Espresso", "espresso")])
+                self.variant.currentIndexChanged.connect(self.render_preview)
+                self.variant.activated.connect(lambda: self.drafts.add(KEYS.index("kitty")))
+                form.addRow(self.caption("Farbschema"), self.variant)
+                self.terminal_samples = []
                 samples = QHBoxLayout()
                 for text, fg, bg in [
                     ("Aktiver Tab", "active_tab_foreground", "active_tab_background"),
@@ -247,9 +259,25 @@ class Manager(QMainWindow):
                 ]:
                     swatch = self.caption(text)
                     swatch.setAlignment(Qt.AlignCenter)
-                    swatch.setStyleSheet(f"color:{palette[fg]}; background:{palette[bg]}; padding:7px")
+                    self.terminal_samples.append((swatch, fg, bg))
                     samples.addWidget(swatch)
-                form.addRow("Pixora Dusk", samples)
+                form.addRow("Kitty", samples)
+                bar = QHBoxLayout()
+                bar.setSpacing(0)
+                self.bar_sample = [QLabel(t) for t in (" INSERT ", "  lake.lua", " 12:7 ", " 19:12 ")]
+                for n, part in enumerate(self.bar_sample):
+                    bar.addWidget(part, int(n == 1))
+                form.addRow("Neovim", bar)
+            elif i == EXTRAS:
+                self.extra = combo([("Neovim · LazyVim", "lazyvim"), ("", "kitty_nvim"),
+                                    ("", "kitty_style"), ("", "kitty_tabs"), ("Powerlevel10k · Dusk", "p10k")])
+                self.extra.currentIndexChanged.connect(lambda: self.select(EXTRAS))
+                form.addRow("Extra", self.extra)
+                self.first_label, self.second_label = QLabel(), QLabel()
+                self.scheme_path = label("")
+                self.plugin_path = label("")
+                form.addRow(self.first_label, self.scheme_path)
+                form.addRow(self.second_label, self.plugin_path)
             elif KEYS[i] is None:
                 source = QLabel()
                 source.setTextFormat(Qt.PlainText)
@@ -310,6 +338,10 @@ class Manager(QMainWindow):
         self.select(0)
 
     def read_choices(self):
+        try:
+            self.variant.setCurrentIndex(max(0, self.variant.findData(theme.read("variant"))))
+        except (RuntimeError, ValueError, OSError):
+            pass
         for index, box in self.options.items():
             try:
                 position = box.findData(theme.read(KEYS[index]))
@@ -354,14 +386,25 @@ class Manager(QMainWindow):
         self.app_style.setItemText(0, self.translate("Aktuellen Stil behalten"))
         self.accent.setItemText(0, self.translate("Wie unter Farben"))
         self.options[SWITCHER].setItemText(1, self.translate("Vorschauraster"))
+        self.extra.setItemText(1, self.translate("Kitty · Deckkraft für Neovim"))
+        self.extra.setItemText(2, self.translate("Kitty · Darstellung"))
+        self.extra.setItemText(3, self.translate("Kitty · Tableiste"))
         self.undo.setText(self.translate("Vorherige Einstellung"))
         self.page_text(self.forms.currentIndex())
         self.show_status(*self.message)
 
     def page_text(self, index):
         self.title.setText(self.translate(PAGES[index][1]))
-        self.example.setVisible(1 < index < PACKAGES)
+        self.example.setVisible(1 < index < EXTRAS)
         self.note.setText(NOTES[index][int(self.english)])
+        if index == EXTRAS:
+            key = self.extra.currentData()
+            self.title.setText(self.extra.currentText())
+            self.note.setText(EXTRA_NOTES.get(key, NOTES[index])[int(self.english)])
+            self.first_label.setText({"lazyvim": self.translate("Farbschema"), "p10k": "Zsh"}.get(key, "Kitty"))
+            self.second_label.setText({"lazyvim": "LazyVim", "kitty_nvim": "Watcher",
+                                       "kitty_style": self.translate("Stil"), "kitty_tabs": "Python",
+                                       "p10k": "Powerlevel10k"}[key])
         packages = index != 0 and KEYS[index] is None
         self.undo.setVisible(not packages)
         self.apply.setText(self.translate("Pakete aktualisieren" if packages else "Übernehmen"))
@@ -387,9 +430,40 @@ class Manager(QMainWindow):
             choice = self.app_style.currentData()
             self.apply.setEnabled(choice == "Breeze" or (choice == "kvantum" and actions.kvantum_available()))
             self.undo.setEnabled(bool(self.saved_keys.intersection(("widget", "kvantum"))))
+        elif index == EXTRAS:
+            packages = theme.packages()
+            key = self.extra.currentData()
+            if key == "lazyvim":
+                paths = packages.destination(NVIM), packages.destination(LAZYVIM)
+            elif key == "p10k":
+                paths = theme.zshrc_path(), packages.destination(P10K)
+            else:
+                paths = (packages.kitty / "kitty.conf", packages.destination(KITTY_EXTRA_FILES[key]) if key in KITTY_EXTRA_FILES
+                         else "Powerline · Cursor 80 ms · Blur 12")
+            for field, value in zip((self.scheme_path, self.plugin_path), paths):
+                path = str(value)
+                field.setText(field.fontMetrics().elidedText(path, Qt.ElideMiddle, 510))
+                field.setToolTip(path)
+            if key == "kitty_style":
+                self.plugin_path.setToolTip(theme.KITTY_EXTRAS[key])
+            undo = actions.build("restore", keys=[key])
+            self.undo.setEnabled(bool(undo.changes or undo.files) and not undo.errors)
+            plan = actions.build("apply", keys=[key])
+            pending = bool(plan.changes) or any(item.action in ("add", "replace") for item in plan.files)
+            self.apply.setEnabled(pending and not plan.errors)
+            if plan.errors:
+                self.show_status("Konflikt · {}", self.translate(plan.errors[0]))
+            elif key == "p10k":
+                self.show_status("Dusk für die nächste Zsh einrichten." if pending else "Powerlevel10k · Dusk eingerichtet")
+            elif key != "lazyvim":
+                self.show_status("Kitty nach dem Übernehmen neu starten." if pending else "Kitty · Eingerichtet")
+            elif pending:
+                self.show_status("Pixora Dusk für LazyVim einrichten.")
+            else:
+                self.show_status("LazyVim · Pixora Dusk eingerichtet")
         else:
             self.apply.setEnabled(True)
-            self.undo.setEnabled(KEYS[index] in self.saved_keys)
+            self.undo.setEnabled(KEYS[index] in self.saved_keys or (KEYS[index] == "kitty" and "variant" in self.saved_keys))
 
     def colors(self):
         values = [("#365982", "#8fd3ff"), ("#854539", "#fbb954"),
@@ -400,9 +474,26 @@ class Manager(QMainWindow):
     def font_preview(self):
         self.sample.setStyleSheet(f'font: {self.sizebox.value()}pt "{self.fontbox.currentFont().family()}"')
 
+    def preview_palette(self):
+        key = self.variant.currentData()
+        p = pixora_preview.terminal(True, key)
+        for swatch, fg, bg in self.terminal_samples:
+            swatch.setStyleSheet(f"color:{p[fg]}; background:{p[bg]}; padding:7px")
+        panel = p["tab_bar_background"]
+        accent = p["color2" if key == "espresso" else "color6"]
+        mode = (accent, panel) if key == "graphite" else (panel, accent)
+        clock = (p["active_tab_foreground"], panel if key == "graphite" else p["active_tab_background"])
+        colors = [mode, (p["foreground"], panel), (p["inactive_tab_foreground"], panel), clock]
+        if key == "classic":
+            colors = [(panel, p["color2"]), (panel, p["url_color"]), (p["color2"], panel), (panel, p["color2"])]
+        for label, (fg, bg) in zip(self.bar_sample, colors):
+            label.setStyleSheet(f"font-family:monospace; color:{fg}; background:{bg}; padding:5px")
+
     def render_preview(self):
         index = self.forms.currentIndex()
-        if index == PACKAGES:
+        if index == EXTRAS and self.extra.currentData() == "kitty_style":
+            index = KEYS.index("kitty")
+        if index == PACKAGES or (index == EXTRAS and self.extra.currentData() not in ("kitty_tabs", "p10k")):
             self.scene.setSource(QUrl())
             return
         try:
@@ -423,8 +514,11 @@ class Manager(QMainWindow):
                     self.controls.display(choice, actions.selected_accent(preset), self.english)
                 self.update_actions()
                 return
+            if index == KEYS.index("kitty"):
+                self.preview_palette()
             pixora_preview.update(self.scene, index, self.options, self.english,
-                                  self.fontbox.currentFont().family(), self.sizebox.value())
+                                  self.fontbox.currentFont().family(), self.sizebox.value(), self.variant.currentData(),
+                                  self.extra.currentData())
             self.refresh_scene()
         except (RuntimeError, ValueError, OSError, KeyError) as exc:
             self.scene.setSource(QUrl())
@@ -471,7 +565,16 @@ class Manager(QMainWindow):
         self.apply.setEnabled(False)
         self.undo.setEnabled(False)
         self.saved_keys.clear()
-        self.view.setCurrentIndex(1 if index == PACKAGES else 2 if index == WIDGET else 0)
+        self.forms.setMaximumHeight(self.forms.currentWidget().sizeHint().height()
+                                    if index == EXTRAS else self.maximumHeight())
+        editor = index == EXTRAS and self.extra.currentData() in ("lazyvim", "kitty_nvim")
+        if editor:
+            variant = self.variant.currentData()
+            image = "neovim.png" if variant == "classic" else f"lazyvim/neovim-{variant}.png"
+            self.editor.setPixmap(QPixmap(str(theme.ROOT / "kde" / image)).scaledToHeight(302, Qt.SmoothTransformation))
+        self.view.setFixedHeight(312 if editor else 264)
+        self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls,
+                                    EXTRAS: self.editor if editor else self.scene}.get(index, self.scene))
         if index != WIDGET:
             self.render_preview()
         try:
@@ -495,11 +598,15 @@ class Manager(QMainWindow):
                 self.show_status("Aktiv · {}", "KDE-Standard" if active == theme.MISSING else active)
             elif KEYS[index] == "kitty":
                 active = theme.read("kitty")
-                if active == theme.KITTY_BLOCK:
-                    self.show_status("Aktiv · {}", "Pixora Dusk")
+                current = next((v for v in theme.KITTY_PALETTES if active == theme.kitty_block(v)), None)
+                if current:
+                    position = self.variant.findData(current)
+                    if index not in self.drafts:
+                        self.variant.setCurrentIndex(position)
+                    self.show_status("Aktiv · {}", self.variant.itemText(position))
                 else:
                     self.show_status("Kitty verwendet die bisherige Farbauswahl.")
-            elif KEYS[index]:
+            elif index != EXTRAS and KEYS[index]:
                 active = theme.read(KEYS[index])
                 if index == TERMINAL and active.startswith("Pixora") and "/" not in active:
                     profile = theme.DATA / "konsole" / active
@@ -535,7 +642,7 @@ class Manager(QMainWindow):
             row(self.inventory, ("Verfügbar", "Available")[en], ("KDE-Werkzeuge", "KDE tools")[en])
         kvantum = ("Verfügbar", "Available") if actions.kvantum_available() else ("Optional · fehlt", "Optional · missing")
         row(self.inventory, kvantum[en], "Kvantum (Qt 6)")
-        for app in ("konsole", "kitty"):
+        for app in ("konsole", "kitty", "nvim"):
             if not shutil.which(app):
                 row(self.inventory, ("Optional · fehlt", "Optional · missing")[en], app)
         for item in sorted(self.package_items, key=lambda it: it.action == "same"):
@@ -549,7 +656,7 @@ class Manager(QMainWindow):
                     **{key: option.isChecked() for key, option in self.include.items()},
                     mode=self.mode.currentIndex(), panorama=self.panorama.isChecked(),
                     animate=self.animate.isChecked(), font=self.fontbox.currentFont().family(),
-                    size=self.sizebox.value(),
+                    size=self.sizebox.value(), variant=self.variant.currentData(),
                     screens=[self.screen_numbers[k] for k, box in self.targets.items() if box.isChecked()])
 
     def activate(self):
@@ -558,7 +665,8 @@ class Manager(QMainWindow):
         if not screens and 0 not in self.drafts:
             screens = list(self.screen_numbers.values())
         self.review("all", dict(actions.BASE, screens=screens, panorama=len(screens) > 1,
-                                widget=preset["widget"], accent=preset["accent"], palette=preset["palette"]))
+                                widget=preset["widget"], accent=preset["accent"], palette=preset["palette"],
+                                variant=preset["variant"]))
 
     def export_preset(self):
         path, _ = QFileDialog.getSaveFileName(self, self.translate("Auswahl exportieren …"), "Pixora.json", "JSON (*.json)")
@@ -586,7 +694,8 @@ class Manager(QMainWindow):
         actions.validate(preset)
         if not set(preset["screens"]).issubset(self.screen_numbers.values()):
             raise ValueError("Bildschirm nicht mehr verfügbar.")
-        self.drafts.update([0, TERMINAL, *self.options])
+        self.drafts.update([0, TERMINAL, KEYS.index("kitty"), *self.options])
+        self.variant.setCurrentIndex(self.variant.findData(preset["variant"]))
         for key, option in self.include.items():
             option.setChecked(preset[key])
         for index, box in self.options.items():
@@ -605,7 +714,7 @@ class Manager(QMainWindow):
 
     def execute(self, undo):
         index = self.forms.currentIndex()
-        key = KEYS[index]
+        key = self.extra.currentData() if index == EXTRAS else KEYS[index]
         if undo:
             keys = [f"screen-{k}" for k, box in self.targets.items() if box.isChecked()] if index == 0 else [key]
             if index == WIDGET:

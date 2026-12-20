@@ -28,7 +28,13 @@ class DuskPackageTest(unittest.TestCase):
                          "plasma/desktoptheme/pixora-dusk/colors",
                          "plasma/wallpapers/org.pixora.daycycle/contents/images/wide-dusk.png",
                          "Kvantum/PixoraDusk/PixoraDusk.kvconfig",
+                         "kitty/tab_bar.py",
                          "kitty/themes/Pixora Dusk.conf",
+                         "kitty/themes/Pixora Dusk Plum.conf",
+                         "kitty/themes/Pixora Dusk Graphite.conf",
+                         "kitty/themes/Pixora Dusk Espresso.conf",
+                         "nvim/site/colors/pixora-dusk.lua",
+                         "nvim/site/lua/lualine/themes/pixora-dusk.lua",
                          "licenses/pixora-dusk/ATTRIBUTION.md"):
                 self.assertTrue((share / name).is_file(), name)
             for path in share.rglob("*"):

@@ -17,6 +17,11 @@ LABELS = {
     "splash": ("Startbild", "Splash screen"), "style": ("Plasma-Stil", "Plasma style"),
     "palette": ("Farbschema", "Color scheme"), "switcher": ("Alt + Tab", "Alt + Tab"),
     "terminal": ("Konsole", "Konsole"), "kitty": ("Kitty", "Kitty"),
+    "variant": ("Neovim · Palette", "Neovim · Palette"),
+    "kitty_nvim": ("Kitty · Deckkraft", "Kitty · Opacity"),
+    "kitty_style": ("Kitty · Darstellung", "Kitty · Appearance"),
+    "kitty_tabs": ("Kitty · Tableiste", "Kitty · Tab bar"),
+    "p10k": ("Powerlevel10k · Dusk", "Powerlevel10k · Dusk"),
     "add": ("Installieren", "Install"), "replace": ("Sichern + ersetzen", "Back up + replace"),
     "same": ("Aktuell", "Up to date"), "blocked": ("Konflikt", "Conflict"),
     "remove": ("Entfernen", "Remove"), "restore": ("Wiederherstellen", "Restore"),
@@ -41,6 +46,8 @@ def describe(key, value, en):
                             ("Animiert", "Animated")[en] if value["animate"] else ("Statisch", "Static")[en]))
     if value == theme.MISSING:
         return ("Standard", "Default")[en]
+    if key in theme.KITTY_EXTRAS:
+        return " · ".join(value.splitlines()[1:-1])
     if key == "kitty":
         return next((line[2:] for line in value.splitlines()[1:] if line.startswith("# ")),
                     ("Eigene Farben", "Custom colors")[en])

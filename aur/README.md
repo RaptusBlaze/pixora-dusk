@@ -14,7 +14,10 @@ a source checkout. User-local copies can take precedence over packaged files.
 Builds from the current checkout also include the Kitty palette in
 `/usr/share/kitty/themes/Pixora Dusk.conf`. For Kitty’s theme picker,
 copy it to your [Kitty themes directory](../kde/README.md#kitty).
-The original First Light package predates this palette.
+The [Neovim scheme](../kde/README.md#neovim) is installed in
+`/usr/share/nvim/site/colors/pixora-dusk.lua`. Select it with
+`:colorscheme pixora-dusk`. The original First Light package predates
+both themes.
 
 The bundled icons conflict with `pixora-icons` and `pixora-icons-git`. Review
 pacman's transaction before proceeding. Choose one provider and avoid

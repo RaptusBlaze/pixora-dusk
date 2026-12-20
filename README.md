@@ -17,7 +17,7 @@ Stepped window frames, animated cursors, icons and widgets share the same palett
 
 [![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](kde/desktop.png)](kde/GALLERY.md)
 
-[Explore all 19 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
+[Explore all 20 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
 
 <!-- dusk:end -->
 
@@ -67,7 +67,8 @@ For a guided installation with Plasma 6 and PySide6, run
 **Packages → Activate Pixora Dusk**. The experimental
 [Theme Manager](kde/README.md#theme-manager) previews changes, exports
 presets and can [uninstall local packages](kde/README.md#uninstall-local-packages).
-[Kitty](kde/README.md#kitty), [login](kde/README.md#login-screen), [logout](kde/README.md#logout-screen) and
+[Kitty](kde/README.md#kitty), [Neovim](kde/README.md#neovim),
+[login](kde/README.md#login-screen), [logout](kde/README.md#logout-screen) and
 [Kvantum](kde/README.md#application-style) are optional.
 
 For source updates run `git pull --ff-only` and `./scripts/install-global-theme.sh --update`.

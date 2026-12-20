@@ -28,10 +28,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Install Qt and Plasma test dependencies
-        run: pacman -Syu --noconfirm --needed git diffutils plasma-workspace qt6-declarative ttf-dejavu
+        run: pacman -Syu --noconfirm --needed git diffutils plasma-workspace qt6-declarative ttf-dejavu neovim
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check the Neovim color scheme
+        run: nvim --headless -u NONE -i NONE -l tests/neovim.lua
       - name: Run headless Plasma tests
         env:
           QT_QPA_PLATFORM: offscreen

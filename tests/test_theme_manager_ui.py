@@ -64,6 +64,21 @@ class ManagerUiTest(unittest.TestCase):
                 self.assertEqual(shell.property("visible"), tab == 0)
                 self.assertEqual(root.property("selected"), 1)
 
+    def test_kitty_variant_preview_and_selection(self):
+        with patch.object(self.theme, "read", return_value=self.theme.kitty_block("plum")), \
+             patch.object(self.theme, "history", return_value={}):
+            window = self.manager(preview=True, settings=self.settings)
+            self.addCleanup(window.close)
+            window.select(6)
+            self.assertEqual(window.variant.currentData(), "plum")
+            for key, accent in (("plum", "#80cec1"), ("graphite", "#87c9d5"), ("espresso", "#b3c18b")):
+                window.variant.setCurrentIndex(window.variant.findData(key))
+                self.assertIn(accent, window.bar_sample[0].styleSheet())
+                self.assertEqual(window.preset()["variant"], key)
+                window.select(8)
+                self.assertFalse(window.editor.pixmap().isNull())
+                window.select(6)
+
     def test_manager_languages_and_actions(self):
         rows = [dict(id=i, screen=i, plugin=self.theme.CYCLE, panorama=True, mode=0, animate=True)
                 for i in range(2)]
@@ -90,7 +105,8 @@ class ManagerUiTest(unittest.TestCase):
             self.assertTrue(window.undo.isEnabled())
             self.assertEqual(window.status.text(), "")
             for index, title in enumerate(("Wallpaper", "Plasma startup", "Color scheme", "Application style", "Plasma style",
-                                           "Terminal profile", "Kitty color scheme", "Task switcher", "Installation")):
+                                           "Terminal profile", "Kitty color scheme", "Task switcher",
+                                           "Neovim · LazyVim", "Installation")):
                 window.select(index)
                 self.assertEqual(window.title.text(), title)
             self.assertEqual(window.apply.text(), "Update packages")
@@ -128,7 +144,7 @@ class ManagerUiTest(unittest.TestCase):
             window.select(2)
             window.options[2].setCurrentIndex(2)
             window.options[2].activated.emit(2)
-            window.select(8)
+            window.select(9)
             output = root / "preset.json"
             with patch.object(QFileDialog, "getSaveFileName", return_value=(str(output), "")):
                 window.export_preset()
@@ -145,7 +161,7 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(self.theme.STATE.exists())
             self.assertFalse(self.theme.DATA.exists())
             with patch.object(Review, "exec", return_value=QDialog.Accepted):
-                window.select(8)
+                window.select(9)
                 window.apply.click()
                 self.assertTrue((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
                 with patch.object(actions, "kvantum_available", return_value=True):
@@ -159,6 +175,106 @@ class ManagerUiTest(unittest.TestCase):
                 window.remove.click()
                 self.assertFalse(self.theme.packages().receipt.exists())
                 self.assertFalse((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
+
+    def test_lazyvim_extras_review_and_undo(self):
+        from PySide6.QtWidgets import QDialog
+        from pixora_review import Review
+        from pixora_packages import LAZYVIM, NVIM
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, XDG_CONFIG_HOME=tmp), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING):
+            window = self.manager(settings=self.settings)
+            self.addCleanup(window.close)
+            window.language.setCurrentIndex(window.language.findData("en"))
+            window.select(8)
+            self.assertFalse(window.apply.isEnabled())
+            self.assertIn("No LazyVim", window.status.text())
+            config = Path(tmp) / "nvim"
+            (config / "lua/config").mkdir(parents=True)
+            (config / "init.lua").touch()
+            (config / "lua/config/lazy.lua").write_text(
+                'return {{"LazyVim/LazyVim"}, { import = "plugins" }}')
+            plugin = self.theme.packages().destination(LAZYVIM)
+            window.select(8)
+            self.assertTrue(window.apply.isEnabled())
+            self.assertFalse(window.editor.pixmap().isNull())
+            with patch.object(Review, "exec", return_value=QDialog.Rejected):
+                window.apply.click()
+                self.assertFalse(plugin.exists())
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                window.apply.click()
+                self.assertTrue(plugin.exists())
+                self.assertTrue(window.undo.isEnabled())
+                self.assertFalse(window.apply.isEnabled())
+                window.undo.click()
+                self.assertFalse(plugin.exists())
+                self.assertTrue((self.theme.DATA / NVIM).is_file())
+                self.assertTrue(window.apply.isEnabled())
+
+    def test_kitty_extras_review_and_undo(self):
+        from PySide6.QtCore import QObject, QPoint, Qt
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QDialog
+        from pixora_review import Review
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, KITTY_CONFIG_DIRECTORY=tmp), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "run", return_value=self.theme.MISSING):
+            conf = Path(tmp) / "kitty.conf"
+            conf.write_text("background_opacity 0.97\n")
+            window = self.manager(settings=self.settings)
+            self.addCleanup(window.close)
+            window.show()
+            window.select(8)
+            for key, option in (("kitty_nvim", "watcher pixora-nvim.py"), ("kitty_style", "cursor_trail"),
+                                ("kitty_tabs", "tab_bar_style custom")):
+                window.extra.setCurrentIndex(window.extra.findData(key))
+                self.assertTrue(window.apply.isEnabled())
+                if key == "kitty_tabs":
+                    self.app.processEvents()
+                    preview = window.scene.rootObject().findChild(QObject, "kittyTabsPreview")
+                    self.assertEqual(preview.property("current"), 0)
+                    QTest.mouseClick(window.scene, Qt.LeftButton, Qt.NoModifier, QPoint(190, window.scene.height() - 15))
+                    self.assertEqual(preview.property("current"), 1)
+                    self.assertEqual(window.plugin_path.toolTip(), str(Path(tmp) / "tab_bar.py"))
+                with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                    window.apply.click()
+                    self.assertIn(option, conf.read_text())
+                    self.assertTrue(window.undo.isEnabled())
+                    self.assertFalse(window.apply.isEnabled())
+                    window.undo.click()
+                    self.assertEqual(conf.read_text(), "background_opacity 0.97\n")
+
+    def test_p10k_preview_apply_and_restore(self):
+        from PySide6.QtCore import QObject
+        from PySide6.QtWidgets import QDialog
+        from pixora_review import Review
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, ZDOTDIR=tmp), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "run", return_value=self.theme.MISSING):
+            rc = Path(tmp) / ".zshrc"
+            original = "source ~/.p10k-lean16.zsh\n"
+            rc.write_text(original)
+            window = self.manager(settings=self.settings)
+            self.addCleanup(window.close)
+            window.select(8)
+            window.extra.setCurrentIndex(window.extra.findData("p10k"))
+            self.assertTrue(window.apply.isEnabled())
+            self.assertIsNotNone(window.scene.rootObject().findChild(QObject, "promptPreview"))
+            self.assertEqual(window.scheme_path.toolTip(), str(rc))
+            self.assertEqual(rc.read_text(), original)
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                window.apply.click()
+                self.assertEqual(rc.read_text(), "source ~/.p10k-dusk.zsh\n")
+                self.assertTrue(window.undo.isEnabled())
+                self.assertFalse(window.apply.isEnabled())
+                window.undo.click()
+                self.assertEqual(rc.read_text(), original)
 
     def test_application_style_preview_and_undo(self):
         import pixora_actions as actions

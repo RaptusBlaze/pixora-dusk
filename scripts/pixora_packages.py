@@ -14,6 +14,16 @@ import pixora_kvantum as kvantum
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = (ROOT / "scripts/dusk-packages.txt").read_text().splitlines()
 KITTY = "kitty/themes/Pixora Dusk.conf"
+KITTY_PALETTES = {"classic": KITTY, **{
+    key: f"kitty/themes/Pixora Dusk {key.title()}.conf" for key in ("plum", "graphite", "espresso")}}
+LUALINE = "nvim/site/lua/lualine/themes/pixora-dusk.lua"
+WATCHER = "kitty/pixora-nvim.py"
+TAB_BAR = "kitty/tab_bar.py"
+KITTY_EXTRA_FILES = {"kitty_nvim": WATCHER, "kitty_tabs": TAB_BAR}
+KITTY_FILES = {*KITTY_PALETTES.values(), *KITTY_EXTRA_FILES.values()}
+NVIM = "nvim/site/colors/pixora-dusk.lua"
+LAZYVIM = "lazyvim/zz-pixora-dusk.lua"
+P10K = "zsh/p10k-dusk.zsh"
 KVANTUM = kvantum.STYLES[0]
 CURSOR = ".icons/PixoraDusk"
 LAUNCHER = "applications/org.pixora.ThemeManager.desktop"
@@ -89,8 +99,12 @@ class Packages:
     def destination(self, name):
         if name == CURSOR:
             return Path.home() / CURSOR
-        if name == KITTY:
+        if name == P10K:
+            return Path.home() / ".p10k-dusk.zsh"
+        if name in KITTY_FILES:
             return self.kitty / name.removeprefix("kitty/")
+        if name == LAZYVIM:
+            return self.config / "nvim/lua/plugins" / Path(name).name
         if name in kvantum.STYLES:
             return self.config / name
         if name in PACKAGES or name in self.links or name == LAUNCHER or PROFILE.fullmatch(name):
@@ -98,10 +112,13 @@ class Packages:
         raise ValueError(name)
 
     def safe_parent(self, name, path):
-        base = Path.home() if name == CURSOR else self.kitty if name == KITTY else self.data
-        if name in kvantum.STYLES:
+        base = Path.home() if name in (CURSOR, P10K) else self.kitty if name in KITTY_FILES else self.data
+        if name in kvantum.STYLES or name == LAZYVIM:
             base = self.config
         parent = path.parent.resolve()
+        # Never follow a redirected plugin directory into a dotfiles checkout.
+        if name == LAZYVIM and parent != base.resolve() / "nvim/lua/plugins":
+            return False
         return (parent.is_relative_to(base.resolve()) and not parent.is_relative_to(ROOT)
                 and not parent.is_relative_to("/usr") and not parent.is_relative_to("/etc"))
 
@@ -179,7 +196,7 @@ class Packages:
     def install_plan(self, icons=False):
         names = [*PACKAGES, CURSOR]
         if shutil.which("kitty") or self.kitty.is_dir():
-            names.append(KITTY)
+            names.extend(KITTY_PALETTES.values())
         if icons:
             roots = [self.data, *map(Path, (os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"))]
             if not any((root / "icons/pixora-dark/index.theme").is_file() for root in roots):
@@ -238,11 +255,30 @@ class Packages:
                         (Path(tmp) / "old").rename(path)
                     raise
 
+    def extra_removal(self, name):
+        """Only undo an extra installed by us at this exact path."""
+        path = self.destination(name)
+        if not self.safe_parent(name, path) or path.is_symlink():
+            return Item(name, path, "blocked", None)
+        old = digest(path)
+        if not old:
+            return None
+        action = "foreign"
+        if self.managed(name, path):
+            action = "remove" if old == self.entries[name]["digest"] else "edited"
+        return Item(name, path, action, old)
+
     def removal_plan(self, legacy=False, protected=()):
-        names = [CURSOR, *reversed(PACKAGES), KITTY, LAUNCHER, *(f"icons/{n}" for n in ICONS)]
+        names = [CURSOR, *reversed(PACKAGES), *KITTY_PALETTES.values(), LAUNCHER, *(f"icons/{n}" for n in ICONS)]
         names.extend(name for name in kvantum.STYLES if name in self.entries)
         names.extend(n for n in self.entries if PROFILE.fullmatch(n))
         items = []
+        names.extend(name for name in (*KITTY_EXTRA_FILES.values(), P10K) if name in self.entries)
+        plugin = self.extra_removal(LAZYVIM)
+        if plugin:
+            items.append(plugin)
+            if plugin.action != "remove":
+                protected = {*protected, NVIM, LUALINE}
         for name in names:
             path = self.destination(name)
             old = digest(path)

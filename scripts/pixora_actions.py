@@ -3,11 +3,13 @@ from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 
 import pixora_theme as theme
 from pixora_kvantum import ACCENTS
-from pixora_packages import CURSOR, ICONS, KITTY, PACKAGES, Item
+from pixora_packages import (CURSOR, ICONS, KITTY_EXTRA_FILES, KITTY_PALETTES, LAZYVIM,
+                             LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item)
 
 DESKTOP = {
     "global": "org.pixora.dusk", "icons": "pixora-dark",
@@ -25,12 +27,13 @@ TOOLS = {"palette": "plasma-apply-colorscheme", "style": "plasma-apply-desktopth
          "library": "qdbus6", "decoration": "qdbus6", "border": "qdbus6", "automatic": "qdbus6"}
 BASE = {"version": 2, "widget": "keep", "accent": "auto", **{k: values[0] for k, values in OPTIONS.items()},
         "mode": 0, "panorama": True, "animate": True, "screens": [],
-        "terminal": False, "font": "DepartureMono Nerd Font", "size": 10, "kitty": False}
+        "terminal": False, "font": "DepartureMono Nerd Font", "size": 10, "kitty": False, "variant": "classic"}
 
 
 def validate(preset):
     if (not isinstance(preset, dict) or preset.keys() != BASE.keys()
             or any(type(preset[k]) is not type(v) for k, v in BASE.items())
+            or preset["variant"] not in KITTY_PALETTES
             or preset["widget"] not in ("keep", "kvantum", "Breeze")
             or preset["accent"] not in ("auto", *ACCENTS)
             or preset["version"] != 2 or any(preset[k] not in choices for k, choices in OPTIONS.items())
@@ -48,6 +51,8 @@ def load_preset(path):
         raise ValueError("Ungültige Voreinstellung.")
     try:
         preset = json.loads(path.read_text())
+        if isinstance(preset, dict):
+            preset.setdefault("variant", "classic")
         if (isinstance(preset, dict) and type(preset.get("version")) is int and preset["version"] == 1
                 and preset.keys() == BASE.keys() - {"widget", "accent"}):
             preset.update(version=2, widget="keep", accent="auto")
@@ -57,7 +62,7 @@ def load_preset(path):
 
 
 def dependencies(keys):
-    keys = set(keys) - {"kitty"}
+    keys = set(keys) - {"kitty", "variant", "p10k", *theme.KITTY_EXTRAS}
     tools = {TOOLS[k] for k in keys if k in TOOLS}
     if keys - {"wallpaper"}:
         tools.update(("kreadconfig6", "kwriteconfig6"))
@@ -145,14 +150,15 @@ def protected_files(values, screens):
     keep.add(f'color-schemes/{values["palette"]}.colors')
     if values["terminal"].startswith("Pixora"):
         keep.update(("konsole/" + values["terminal"], "konsole/PixoraDusk.colorscheme"))
-    if theme.KITTY_THEME in values["kitty"] or values["kitty"] == "unknown":
-        keep.add(KITTY)
+    if values["kitty"] == "unknown":
+        keep.update(KITTY_PALETTES.values())
     else:
         _, config_text, block = theme.kitty_config()
         if block:
             config_text = config_text[:block.start()] + config_text[block.end():]
-        if theme.KITTY_THEME in config_text:
-            keep.add(KITTY)
+        for asset in KITTY_PALETTES.values():
+            if asset.removeprefix("kitty/") in values["kitty"] + "\n" + config_text:
+                keep.add(asset)
     for screen in screens:
         keep.add("plasma/wallpapers/" + screen["plugin"])
         keep.update(n for n in PACKAGES if n.startswith("wallpapers/") and n in screen.get("image", ""))
@@ -170,11 +176,113 @@ def protected_files(values, screens):
     return keep
 
 
+def lazyvim_plan(plan, packages):
+    plugin = packages.extra_removal(LAZYVIM)
+    if plan.action == "restore":
+        if plugin:
+            plan.files.append(plugin)
+            if plugin.action != "remove":
+                plan.errors.append(str(plugin.path))
+        return
+
+    # Detect the starter layout without executing the user's Lua during review.
+    config = packages.config / "nvim"
+    setup = config / "lua/config/lazy.lua"
+    source = setup.read_text() if setup.is_file() else ""
+    source = re.sub(r"--[^\n]*", "", source)
+    if (not (config / "init.lua").is_file() or "LazyVim/LazyVim" not in source
+            or not re.search(r"""\bimport\s*=\s*["']plugins["']""", source)):
+        plan.errors.append("Keine LazyVim-Konfiguration mit Plugin-Import gefunden.")
+        return
+    for name in (NVIM, LUALINE, LAZYVIM):
+        item = packages.inspect(name)
+        plan.files.append(item)
+        if item.action == "blocked" or (name == LAZYVIM and plugin and plugin.action != "remove"):
+            plan.errors.append(str(item.path))
+        elif item.action == "replace":
+            plan.errors.append("Abweichende Datei. Bitte zuerst die Pakete prüfen.")
+
+
+def kitty_file_referenced(key, text):
+    if key == "kitty_nvim":
+        return Path(WATCHER).name in text
+    # Kitty loads tab_bar.py implicitly for either of these options.
+    return bool(re.search(r"^[ \t]*(?:tab_bar_style\s+custom\b|(?:active_)?tab_title_template\s+.*\{custom\})",
+                          text, re.MULTILINE))
+
+
+def kitty_extra_plan(plan, packages, key):
+    path, text, block = theme.kitty_config(key)
+    if not path.is_file():
+        plan.errors.append(str(path))
+        return
+    before = block[0] if block else theme.MISSING
+    saved = theme.history().get(key)
+    # A dotfile sync may have restored the exact pre-install configuration.
+    if block and (not saved or before != saved["after"]):
+        plan.errors.append("Extern geändert. Bitte zuerst den gespeicherten Stand prüfen.")
+        return
+    if plan.action == "restore" and not saved:
+        return
+    after = saved["before"] if plan.action == "restore" else theme.extra_block(key)
+    if before != after or plan.action == "restore":
+        plan.changes[key] = (before, after)
+    asset = KITTY_EXTRA_FILES.get(key)
+    if not asset:
+        return
+    outside = text[:block.start()] + text[block.end():] if block else text
+    if kitty_file_referenced(key, outside):
+        plan.errors.append(str(path))
+        return
+    extra_file_plan(plan, packages, asset)
+
+
+def extra_file_plan(plan, packages, asset):
+    existing = packages.extra_removal(asset)
+    if existing and existing.action != "remove":
+        plan.errors.append(str(existing.path))
+    elif plan.action == "restore":
+        if existing:
+            plan.files.append(existing)
+    else:
+        item = packages.inspect(asset)
+        if item.action == "blocked":
+            plan.errors.append(str(item.path))
+        plan.files.append(item)
+
+
+def p10k_plan(plan, packages):
+    saved = theme.history().get("p10k")
+    if plan.action == "restore" and not saved:
+        return
+    current = theme.read("p10k")
+    if current == theme.MISSING:
+        plan.errors.append("Keine eindeutige Powerlevel10k-Profilzeile in einer regulären .zshrc gefunden.")
+        return
+    if ((saved and current not in (saved["before"], saved["after"]))
+            or (not saved and ".p10k-dusk.zsh" in current)):
+        plan.errors.append(str(theme.zshrc_path()))
+        return
+    target = saved["before"] if plan.action == "restore" else theme.P10K_SOURCE
+    if current != target or plan.action == "restore":
+        plan.changes["p10k"] = (current, target)
+    extra_file_plan(plan, packages, P10K)
+
+
 def build(action, preset=None, keys=(), legacy=False):
     """No file creation, config writes or installation while building a plan."""
     preset = validate(BASE if preset is None else preset)
     plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy)
     packages = theme.packages()
+    if action in ("apply", "restore") and plan.keys == ("p10k",):
+        p10k_plan(plan, packages)
+        return plan
+    if action in ("apply", "restore") and plan.keys == ("lazyvim",):
+        lazyvim_plan(plan, packages)
+        return plan
+    if action in ("apply", "restore") and len(plan.keys) == 1 and plan.keys[0] in theme.KITTY_EXTRAS:
+        kitty_extra_plan(plan, packages, plan.keys[0])
+        return plan
     if action in ("install", "all"):
         plan.files = packages.install_plan(icons=action == "all")
         plan.errors.extend(str(item.path) for item in plan.files if item.action == "blocked")
@@ -182,6 +290,8 @@ def build(action, preset=None, keys=(), legacy=False):
             return plan
     history = theme.history()
     if action in ("restore", "remove"):
+        if action == "restore" and "kitty" in keys and "variant" not in keys:
+            keys = [*keys, "variant"]
         targets = list(history) if action == "remove" else [k for k in keys if k in history]
         screens = {d["id"]: d for d in theme.desktops()} if (
             action == "remove" or any(k.startswith("screen-") for k in targets)) else {}
@@ -213,6 +323,19 @@ def build(action, preset=None, keys=(), legacy=False):
                 plan.errors.append(key)
         if action == "remove":
             keep = protected_files(values, screens.values())
+            if P10K in packages.entries and "p10k" not in plan.changes:
+                # The profile may still be loaded via a hand-edited shell config.
+                current = theme.read("p10k")
+                if current == theme.MISSING or ".p10k-dusk.zsh" in current:
+                    keep.add(P10K)
+            for key, asset in KITTY_EXTRA_FILES.items():
+                if asset not in packages.entries:
+                    continue
+                _, text, block = theme.kitty_config(key)
+                if block and key in plan.changes:
+                    text = text[:block.start()] + text[block.end():]
+                if kitty_file_referenced(key, text):
+                    keep.add(asset)
             if any(k.startswith("screen-") for k in plan.kept):
                 keep.update(n for n in PACKAGES if "wallpapers/" in n)
             plan.files = packages.removal_plan(legacy, keep)
@@ -239,6 +362,8 @@ def build(action, preset=None, keys=(), legacy=False):
         keys = [*DESKTOP, *OPTIONS, *(k for k in ("terminal", "kitty") if preset[k])]
         if preset["screens"]:
             keys.append("wallpaper")
+    if "kitty" in keys:
+        keys = [*keys, "variant"]
     plan.errors.extend(dependencies(keys))
     if plan.errors:
         return plan
@@ -265,13 +390,17 @@ def build(action, preset=None, keys=(), legacy=False):
             continue
         old = theme.read(key)
         if key == "kitty":
-            theme.check_kitty()
-            new = theme.KITTY_BLOCK
-            if not any(item.name == KITTY for item in plan.files):
-                item = packages.inspect(KITTY)
+            variant = preset["variant"]
+            asset = KITTY_PALETTES[variant]
+            theme.check_kitty(variant)
+            new = theme.kitty_block(variant)
+            if not any(item.name == asset for item in plan.files):
+                item = packages.inspect(asset)
                 if item.action == "blocked":
                     plan.errors.append(str(item.path))
                 plan.files.append(item)
+        elif key == "variant":
+            new = theme.MISSING if preset["variant"] == "classic" else preset["variant"]
         elif key == "terminal":
             new = theme.terminal_profile(preset["font"], preset["size"], preview=True)
             target = theme.DATA / "konsole" / new
@@ -293,6 +422,16 @@ def execute(plan):
     if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
+    if (plan.action in ("apply", "restore") and len(plan.keys) == 1
+            and plan.keys[0] in ("lazyvim", "p10k", *theme.KITTY_EXTRAS)):
+        if plan.action == "restore":
+            theme.restore(plan.changes)
+            packages.remove(plan.files)
+        else:
+            packages.install(plan.files, update=True)
+            for key, (_, new) in plan.changes.items():
+                theme.change(key, new)
+        return packages.backup
     if plan.action in ("remove", "restore"):
         theme.restore(plan.changes)
         if plan.action == "remove":
@@ -306,14 +445,14 @@ def execute(plan):
     if plan.action in ("install", "all") or "widget" in plan.keys:
         packages.install([item for item in plan.files if item.action != "profile"], update=True)
     elif plan.action == "apply" and "kitty" in plan.keys and "kitty" not in plan.changes:
-        theme.apply_kitty()
+        theme.apply_kitty(plan.preset["variant"])
     preset = plan.preset
     screens = []
     for key, (old, new) in plan.changes.items():
         if key.startswith("screen-"):
             screens.append(old["id"])
         elif key == "kitty":
-            theme.apply_kitty()
+            theme.apply_kitty(plan.preset["variant"])
         elif key == "terminal":
             theme.change(key, theme.terminal_profile(preset["font"], preset["size"]))
         else:

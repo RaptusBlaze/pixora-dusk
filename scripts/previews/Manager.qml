@@ -18,10 +18,12 @@ Rectangle {
     property string breezePath
     property int selected: 1
     property int kittyTab: 0
+    property string extra
 
     Loader {
         anchors.fill: parent
-        sourceComponent: [null, breeze, colors, null, plasma, terminal, terminal, switcher][demo.page] ?? null
+        sourceComponent: [null, breeze, colors, null, plasma, terminal, terminal, switcher,
+                          demo.extra === "p10k" ? prompt : kittyTabs][demo.page] ?? null
     }
 
     Component {
@@ -230,6 +232,136 @@ Rectangle {
                     font.family: demo.family; font.pointSize: demo.points
                     color: demo.paletteData.cursor || demo.paletteData.foreground
                     text: "❯ █"
+                }
+            }
+        }
+    }
+
+    Component {
+        id: prompt
+        Rectangle {
+            objectName: "promptPreview"
+            color: demo.paletteData.background
+            Column {
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 20 }
+                spacing: 6
+                Row {
+                    TerminalText { text: "❯ "; color: demo.paletteData.color6 }
+                    TerminalText { text: "git status --short --branch" }
+                }
+                TerminalText { text: "## main...origin/main [ahead 3]"; color: demo.paletteData.color2 }
+                TerminalText { text: " M README.md"; color: demo.paletteData.color3 }
+                TerminalText { text: "?? palette.lua"; color: demo.paletteData.color4 }
+                Item { width: 1; height: 12 }
+                Item {
+                    width: parent.width; height: folder.height
+                    Row {
+                        id: folder
+                        TerminalText { text: "╭─  ~/"; color: demo.paletteData.color8 }
+                        TerminalText { text: "pixora-dusk"; color: demo.paletteData.color4 }
+                    }
+                    Rectangle {
+                        anchors { left: folder.right; right: status.left; verticalCenter: parent.verticalCenter; margins: 10 }
+                        height: 1; color: demo.paletteData.color8
+                    }
+                    Row {
+                        id: status
+                        anchors.right: parent.right
+                        spacing: 9
+                        TerminalText { text: "󰦝 CH#42"; color: demo.paletteData.color3 }
+                        TerminalText { text: " "; color: demo.paletteData.color4 }
+                        TerminalText { text: "  main"; color: demo.paletteData.color2 }
+                        TerminalText { text: "⇡3"; color: demo.paletteData.color6 }
+                        TerminalText { text: "!1"; color: demo.paletteData.color3 }
+                        TerminalText { text: "?1"; color: demo.paletteData.color4 }
+                    }
+                }
+                Row {
+                    TerminalText { text: "╰─"; color: demo.paletteData.color8 }
+                    TerminalText { text: "❯ "; color: demo.paletteData.color6 }
+                    TerminalText { text: "▏"; color: demo.paletteData.cursor }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: kittyTabs
+        Rectangle {
+            id: tabs
+            objectName: "kittyTabsPreview"
+            color: demo.paletteData.background
+            property int current: 0
+            readonly property var samples: [
+                ["", "pixora-dusk", "color4", "ls", "kde/    pixora/    scripts/    tests/"],
+                ["", "LazyVim", "color2", "nvim colorscheme.lua", "vim.cmd.colorscheme('pixora-dusk')"],
+                ["", "nas", "color5", "ssh nas", "demo@nas  ~/backups  ❯"],
+                ["", "src", "color3", "git fetch origin", "Receiving objects:  72%", true],
+                ["", "docs", "color6", "moor README.md", "# Pixora Dusk"],
+                ["", "just build", "#f5a063", "just build", "Building pixora-dusk…", true, "pixora-dusk"],
+                ["", "api", "#ffcaaf", "npm install", "Installing packages…", true],
+                ["", "db", "color12", "docker compose up", "Starting database…", true]
+            ]
+            Column {
+                anchors { left: parent.left; top: parent.top; margins: 24 }
+                spacing: 12
+                TerminalText { text: "╭─  " + (tabs.samples[tabs.current][6] || tabs.samples[tabs.current][1]); color: demo.paletteData.color4 }
+                TerminalText { text: "╰─❯ " + tabs.samples[tabs.current][3] }
+                TerminalText { text: tabs.samples[tabs.current][4]; color: demo.paletteData.color6 }
+            }
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width; height: tabRow.implicitHeight
+                color: demo.paletteData.tab_bar_background
+                Flow {
+                    id: tabRow
+                    width: parent.width
+                    Repeater {
+                        model: tabs.samples
+                        Controls.TabButton {
+                            id: button
+                            required property int index
+                            required property var modelData
+                            width: content.width + (tabs.width < 800 ? 12 : 26); height: 34
+                            text: modelData[1]
+                            checked: tabs.current === index
+                            onClicked: tabs.current = index
+                            background: Rectangle {
+                                color: button.hovered ? demo.paletteData.color0 : "transparent"
+                                border.width: button.visualFocus ? 1 : 0
+                                border.color: demo.paletteData.color3
+                            }
+                            contentItem: Item {
+                                Row {
+                                    id: content
+                                    anchors.centerIn: parent
+                                    spacing: 4
+                                    TerminalText {
+                                        text: button.modelData[0]
+                                        font.family: "DepartureMono Nerd Font"
+                                        font.pixelSize: 14
+                                        color: demo.paletteData[button.modelData[2]] || button.modelData[2]
+                                    }
+                                    TerminalText {
+                                        text: button.text
+                                        font.pixelSize: 14
+                                        color: button.checked ? demo.paletteData.color3 : demo.paletteData.inactive_tab_foreground
+                                    }
+                                    TerminalText { visible: !!button.modelData[5]; text: "●"; font.pixelSize: 12; color: demo.paletteData.color6 }
+                                }
+                                Rectangle {
+                                    anchors { top: content.bottom; horizontalCenter: content.horizontalCenter }
+                                    visible: button.checked
+                                    width: content.width; height: 2; color: demo.paletteData.color3
+                                }
+                            }
+                            Rectangle {
+                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                visible: button.index < tabs.samples.length - 1
+                                width: 1; height: 16; color: demo.paletteData.color0
+                            }
+                        }
+                    }
                 }
             }
         }

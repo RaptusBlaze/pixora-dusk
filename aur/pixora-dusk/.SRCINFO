@@ -14,6 +14,7 @@ pkgbase = pixora-dusk
 	optdepends = kvantum: matching Qt application style
 	optdepends = konsole: terminal profile
 	optdepends = kitty: terminal color theme
+	optdepends = neovim: editor color scheme
 	provides = pixora-icons
 	conflicts = pixora-icons
 	conflicts = pixora-icons-git

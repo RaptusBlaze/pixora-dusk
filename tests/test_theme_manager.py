@@ -34,6 +34,8 @@ class ThemeManagerTest(unittest.TestCase):
         palette = self.kitty / manager.KITTY_THEME
         self.assertEqual(palette.read_bytes(), (ROOT / "kde/kitty" / manager.KITTY_THEME).read_bytes())
         self.assertFalse((self.kitty / "kitty.conf").exists())
+        scheme = Path("nvim/site/colors/pixora-dusk.lua")
+        self.assertEqual((manager.DATA / scheme).read_bytes(), (ROOT / "kde" / scheme).read_bytes())
         profile = manager.DATA / "konsole/PixoraDusk.profile"
         self.assertEqual(manager.terminal_profile("DepartureMono Nerd Font", 10), profile.name)
         preset = manager.terminal_profile("Monospace", 11)

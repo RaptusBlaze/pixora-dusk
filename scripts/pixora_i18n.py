@@ -24,15 +24,42 @@ NOTES = [
      "Plasma style changes KRunner, the application launcher, the panel and Plasma widgets together."),
     ("Farbe und Schrift gelten für neue Konsole-Fenster. Bestehende Profile bleiben erhalten.",
      "New Konsole windows use the selected colors and font. Existing profiles are preserved."),
-    ("Die Farben gelten ab dem nächsten Kitty-Start. Schrift, Transparenz und Tastenkürzel bleiben erhalten.",
-     "Colors take effect the next time Kitty starts. Your font, opacity and keyboard shortcuts are preserved."),
+    ("Die Palette gilt für Kitty und Pixora Dusk in Neovim. Beide neu starten. Die Deckkraft bleibt erhalten.",
+     "The palette applies to Kitty and Pixora Dusk in Neovim. Restart both apps. Opacity stays unchanged."),
     ("Das Raster zeigt die geöffneten Fenster beim Wechsel mit Alt + Tab.",
      "The grid shows open windows when switching with Alt + Tab."),
+    ("LazyVim lädt Pixora Dusk beim nächsten Start. Eine eigene Plugin-Datei lässt deine "
+     "bisherige Farbauswahl unberührt. „Vorherige Einstellung“ entfernt nur diese Datei.",
+     "LazyVim loads Pixora Dusk on the next start. A separate plugin file preserves your "
+     "existing color scheme selection. “Restore previous” removes only that file."),
     ("Installiert lokale Pixora-Pakete und sichert abweichende Versionen vor dem Update. "
      "Die systemweite Anmeldung bleibt unverändert.",
      "Installs local Pixora packages and backs up modified versions before updating. "
      "The system login screen stays unchanged."),
 ]
+
+EXTRA_NOTES = {
+    "kitty_nvim": (
+        "Kitty wird bei aktivem Neovim vollständig deckend. Die Deckkraft gilt für das ganze Fenster. "
+        "Erfordert Shell-Integration und einen Neustart von Kitty.",
+        "Kitty becomes fully opaque when Neovim is active. Opacity applies to the whole window. "
+        "Requires shell integration and a Kitty restart."),
+    "kitty_style": (
+        "Das optionale Profil ergänzt Powerline-Tabs, eine kurze Cursorspur und "
+        "Hintergrundunschärfe auf unterstützten Systemen. Kitty danach neu starten.",
+        "The optional profile adds Powerline tabs, a short cursor trail and background blur "
+        "on supported systems. Restart Kitty afterwards."),
+    "kitty_tabs": (
+        "Gold markiert den aktiven Tab, ein Buch den Pager. Die Tableiste hat Vorrang vor Powerline. "
+        "Kitty danach neu starten.",
+        "Gold marks the active tab and a book marks a pager. This tab bar takes precedence over "
+        "Powerline. Restart Kitty afterwards."),
+    "p10k": (
+        "Wechselt das Powerlevel10k-Profil in der .zshrc. Die bisherige Profildatei bleibt erhalten. "
+        "Öffne danach eine neue Zsh mit Nerd Font.",
+        "Switches the Powerlevel10k profile in .zshrc and keeps the previous profile file. "
+        "Open a new Zsh shell with a Nerd Font afterwards."),
+}
 
 ENGLISH = {
     "Sprache": "Language",
@@ -53,6 +80,21 @@ ENGLISH = {
     "Plasma-Stil": "Plasma style",
     "Terminalprofil": "Terminal profile",
     "Kitty-Farbschema": "Kitty color scheme",
+    "Kitty · Deckkraft für Neovim": "Kitty · Neovim opacity",
+    "Kitty · Darstellung": "Kitty · Appearance",
+    "Kitty · Tableiste": "Kitty · Tab bar",
+    "Kitty nach dem Übernehmen neu starten.": "Restart Kitty after applying.",
+    "Kitty · Eingerichtet": "Kitty · Configured",
+    "Dusk für die nächste Zsh einrichten.": "Set up Dusk for the next Zsh session.",
+    "Powerlevel10k · Dusk eingerichtet": "Powerlevel10k · Dusk configured",
+    "Keine eindeutige Powerlevel10k-Profilzeile in einer regulären .zshrc gefunden.":
+        "Expected one Powerlevel10k profile line in a regular .zshrc file.",
+    "Konflikt · {}": "Conflict · {}",
+    "Pixora Dusk für LazyVim einrichten.": "Set up Pixora Dusk for LazyVim.",
+    "LazyVim · Pixora Dusk eingerichtet": "LazyVim · Pixora Dusk configured",
+    "Keine LazyVim-Konfiguration mit Plugin-Import gefunden.":
+        "No LazyVim configuration with a plugins import found.",
+    "Abweichende Datei. Bitte zuerst die Pakete prüfen.": "File differs. Check Packages first.",
     "Fensterumschalter": "Task switcher",
     "Pakete": "Packages",
     "Installation": "Installation",

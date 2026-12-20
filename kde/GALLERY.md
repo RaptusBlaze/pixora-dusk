@@ -60,6 +60,10 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![DepartureMono with the Pixora Dusk terminal palette](konsole.png)](konsole.png)
 
+## [Neovim](README.md#neovim)
+
+[![Lua in Neovim with Tree-sitter, a gold cursor and a sky-blue status line](neovim.png)](neovim.png)
+
 ## [Notifications](README.md#notifications)
 
 [![Dolphin notification with actions](notification.png)](notification.png)

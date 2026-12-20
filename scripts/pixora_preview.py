@@ -3,7 +3,7 @@ from configparser import ConfigParser
 from pathlib import Path
 from PySide6.QtCore import QUrl
 
-from pixora_theme import ROOT, KITTY_THEME
+from pixora_theme import ROOT, KITTY_PALETTES
 
 KDE = ROOT / "kde"
 SYSTEM = Path("/usr/share")
@@ -24,9 +24,9 @@ def scheme(name):
         ("focus", "Selection", "DecorationFocus")]}
 
 
-def terminal(kitty):
+def terminal(kitty, variant="classic"):
     if kitty:
-        return dict(line.split() for line in (KDE / "kitty" / KITTY_THEME).read_text().splitlines()
+        return dict(line.split() for line in (KDE / KITTY_PALETTES[variant]).read_text().splitlines()
                     if line.strip() and not line.lstrip().startswith("#"))
     config = ConfigParser()
     config.read(KDE / "konsole/PixoraDusk.colorscheme")
@@ -35,7 +35,7 @@ def terminal(kitty):
     return {key: color(config, group, "Color") for key, group in groups.items()}
 
 
-def update(scene, page, options, english, family, size):
+def update(scene, page, options, english, family, size, variant="classic", extra=""):
     alternate = page in options and options[page].currentIndex() > 0
     if page == 0 or (page == 1 and not alternate):
         source = KDE / ("plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml" if not page else
@@ -63,8 +63,9 @@ def update(scene, page, options, english, family, size):
                 frame = (SYSTEM / "plasma/desktoptheme/default/dialogs/background.svgz" if alternate else
                          KDE / "plasma/desktoptheme/pixora-dusk/dialogs/background.svg")
                 item.setProperty("framePath", str(frame))
-        elif page in (5, 6):
-            item.setProperty("paletteData", terminal(page == 6))
+        elif page in (5, 6, 8):
+            item.setProperty("extra", extra)
+            item.setProperty("paletteData", terminal(page != 5, variant))
             item.setProperty("family", family if page == 5 else "monospace")
             item.setProperty("points", size if page == 5 else 11)
         item.setProperty("page", page)

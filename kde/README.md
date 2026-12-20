@@ -52,6 +52,11 @@ size, click the example tabs or switch windows in the preview. The
 terminal samples use the project palettes. The thumbnail grid uses
 sample images so your open windows stay private.
 
+**Extras** lets you set up [Neovim with LazyVim](#neovim), the [Kitty
+watcher, appearance profile and tab bar](#kitty-extras) and the
+[Powerlevel10k prompt](#powerlevel10k) independently.
+Activating the desktop or loading a preset leaves your editor selection alone.
+
 Review the proposed changes before confirming. Cancel leaves the
 desktop untouched. If a reviewed setting or package changes, reopen the
 preview. **Restore previous** restores the saved selection for that
@@ -329,11 +334,14 @@ as the default for new windows.
 
 ## Kitty
 
-Pixora Dusk shares Konsole’s 16 ANSI colors and adds a gold cursor,
-blue selection, split borders, tab colors and search highlights.
+The Kitty page previews the terminal and the Neovim status line together.
+Choose **A · Plum** for gold and mint, **B · Graphite** for a subtle blue
+mode label, or **C · Espresso** for apricot and sage. **Classic** keeps the
+original palette shared with Konsole. The selection applies to Pixora Dusk
+in Neovim as well. Restart both applications after applying it.
 
 In the Theme Manager, select **Kitty → Apply**. The manager
-installs the [palette](kitty/themes/Pixora%20Dusk.conf) and switches the
+installs the selected [palette](kitty/themes/) and switches the
 theme include in `kitty.conf`. Restart Kitty to see the new colors.
 **Restore previous** restores the previous include. The manager
 leaves `current-theme.conf` untouched.
@@ -351,6 +359,110 @@ kitten themes 'Pixora Dusk'
 
 For automatic light and dark themes, use `kitten themes` interactively
 and save Pixora Dusk as the dark theme.
+
+### Kitty extras
+
+Select **Extras → Kitty · Neovim opacity → Apply** in the Theme Manager.
+Restart Kitty completely. The manager adds `dynamic_background_opacity yes`
+and a [watcher](kitty/pixora-nvim.py) to your existing Kitty configuration.
+The [dynamic opacity setting](https://sw.kovidgoyal.net/kitty/conf/#opt-kitty.dynamic_background_opacity)
+must be enabled at startup. Remote control can stay disabled.
+
+With [shell integration](https://sw.kovidgoyal.net/kitty/shell-integration/)
+enabled, starting a local `nvim` makes the whole OS window opaque. The
+active tab or split determines opacity. Leaving the editor restores the
+previous value, including any manual adjustment. The watcher checks the
+foreground process at command launch and on focus changes. Programs inside
+SSH or tmux may be invisible to it.
+
+**Extras → Kitty · Appearance** enables Powerline tabs, a cursor trail
+and background blur where supported.
+
+**Extras → Kitty · Tab bar** installs [tab_bar.py](kitty/tab_bar.py) and
+selects the custom tab bar. Try the sample tabs in the preview. The active
+tab has a gold underline. A Nerd Font supplies colored icons for the shell,
+Neovim, SSH and Git. A mint book marks pagers including moor, less, more,
+bat and delta, even when launched by Git or man in the same foreground
+process group. The tab bar only sees local processes.
+
+Orange gears mark Just, Make and Task. For example, `just build` shows
+the first recipe name and omits its arguments. A foreground pager or editor
+takes priority over the runner. Package managers such as Cargo, npm and pnpm
+use a peach package icon. Docker and Podman use a light blue whale.
+Other titles show the current directory or SSH host. Manual titles take
+precedence. A mint dot marks running commands. The manager leaves existing
+unmanaged scripts alone and reports a conflict if another custom bar is configured.
+
+The tab bar takes precedence over Powerline in either installation order.
+Select an extra and choose **Restore previous** to undo just that change.
+Restart Kitty or reload its configuration after changing the tab bar.
+
+## Powerlevel10k
+
+Select **Extras → Powerlevel10k · Dusk → Apply** and open a new Zsh shell.
+This extra assumes you already load Powerlevel10k and use a Nerd Font.
+The [Dusk profile](zsh/p10k-dusk.zsh) uses the terminal palette for the
+two-line frame, Git changes, SSH context, background jobs and VPN indicators.
+It works independently of Kitty. NetworkManager supplies the Proton VPN
+server name when available.
+
+The manager installs `~/.p10k-dusk.zsh` and switches one recognizable
+profile line such as `source ~/.p10k.zsh` in `${ZDOTDIR:-$HOME}/.zshrc`.
+It leaves your previous profile intact. **Restore previous** restores
+that line and removes the unchanged Dusk copy. The manager reports a
+conflict for symlinked startup files, ambiguous profile lines and
+unmanaged Dusk files. It does not update your dotfile repository.
+
+## Neovim
+
+![Lua in Neovim with Tree-sitter, a gold cursor and a sky-blue status line](neovim.png)
+
+The [Pixora Dusk color scheme](nvim/site/colors/pixora-dusk.lua) uses ivory
+text on plum, mint types, green strings and violet keywords. It covers
+Tree-sitter, LSP diagnostics, diffs and all 16 terminal colors. The editor
+and Kitty share the same background (`#211e29`). The optional
+[Kitty watcher](#kitty-extras) keeps Neovim opaque in a translucent terminal.
+It needs no plugins. Run this from the checkout root for a read-only preview in a
+true-color terminal.
+
+```sh
+nvim --clean -n -R --cmd 'set runtimepath^=kde/nvim/site' \
+  +'set termguicolors' +'colorscheme pixora-dusk' kde/nvim/site/colors/pixora-dusk.lua
+```
+
+### LazyVim
+
+Choose **Extras → Neovim · LazyVim → Apply** in the Theme Manager, review
+the paths and restart Neovim. This works with the standard LazyVim
+layout where `lua/config/lazy.lua` imports `plugins`. The manager installs
+the scheme and adds [a separate plugin file](lazyvim/zz-pixora-dusk.lua)
+under `~/.config/nvim/lua/plugins/`. **Restore previous** removes only
+that file. Your previous choice takes effect on the next start. The
+manager keeps edited files and skips symlinked plugin directories.
+
+Lualine automatically loads the [matching status line](nvim/site/lua/lualine/themes/pixora-dusk.lua).
+The manager stores the variant in `$XDG_DATA_HOME/nvim/pixora/terminal-variant`
+(default `~/.local/share/nvim/pixora/terminal-variant`). To override it in Neovim,
+set `vim.g.pixora_dusk_variant` to `"plum"`, `"graphite"`, `"espresso"` or
+`"classic"` before loading the scheme.
+
+### Standalone Neovim
+
+`scripts/install-global-theme.sh` installs the scheme without enabling it.
+To install just the editor theme, run
+
+```sh
+dir=${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/colors
+install -Dm644 kde/nvim/site/colors/pixora-dusk.lua "$dir/pixora-dusk.lua"
+```
+
+Use `:colorscheme pixora-dusk` for one session. To keep it, add these lines
+to `init.lua`.
+
+```lua
+vim.opt.termguicolors = true
+vim.cmd.colorscheme("pixora-dusk")
+```
 
 ## Notifications
 
@@ -517,5 +629,5 @@ The renderer was tested on Plasma 6.8 with Qt 6, the Plasma notifications
 applet, the standard Plasma desktop shell, KI18n QML development headers,
 a C++17 compiler, pkg-config and dbus-run-session. It uses the applet's bundled QML, which can vary by
 Plasma version. Fonts, translations and scaling can also affect the output.
-The Qt Widgets demo, dashboard examples and panorama are separate PNG
+The Qt Widgets demo, dashboard examples, Neovim and panorama are separate PNG
 inputs. Replace those files when the corresponding designs change.
