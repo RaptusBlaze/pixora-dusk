@@ -21,6 +21,13 @@ screen starts at (0, 247) and the right screen at (2560, 0).
 
 ![Panorama across the two displays](panorama.png)
 
+The [panorama](artwork/panorama.svg) uses a 455 × 240 grid and the
+[portrait](artwork/portrait.svg) a 216 × 384 grid. Each SVG groups the
+pixel paths by scene layer. Run `bash scripts/render-wallpapers.sh` from
+the repository root to export the PNGs with librsvg and ImageMagick.
+Running `node scripts/generate-wallpapers.mjs` rebuilds both SVGs from
+the drawing code and overwrites any direct SVG edits.
+
 ## Panels and controls
 
 ![Plasma controls and example task states](controls.png)
