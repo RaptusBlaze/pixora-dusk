@@ -28,6 +28,18 @@ the repository root to export the PNGs with librsvg and ImageMagick.
 Running `node scripts/generate-wallpapers.mjs` rebuilds both SVGs from
 the drawing code and overwrites any direct SVG edits.
 
+## Lock screen
+
+The installer also adds **Pixora Twilight** (German **Pixora Abendhimmel**)
+to Plasma's wallpaper picker. In System Settings → Screen Locking, choose
+it as the wallpaper type. It follows the screen orientation and adds a
+dim overlay and optional twinkling stars. Enable **Panorama** for the
+landscape-left and portrait-right arrangement above. Keep the four Pixora
+wallpaper packages installed alongside the plugin.
+
+Plasma continues to provide the clock, password field and media controls.
+Choosing the lock wallpaper leaves the desktop and login screen unchanged.
+
 ## Panels and controls
 
 ![Plasma controls and example task states](controls.png)

@@ -21,6 +21,7 @@ packages=(
     ksysguard/sensorfaces/org.pixora.dashboard
     plasma/plasmoids/org.pixora.gpu
     plasma/plasmoids/org.pixora.dashboard
+    plasma/wallpapers/org.pixora.twilight
     plasma/desktoptheme/pixora-dusk
     plasma/look-and-feel/org.pixora.dusk
     wallpapers/PixoraDusk

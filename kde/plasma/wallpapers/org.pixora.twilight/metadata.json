@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.pixora.twilight",
+        "Name": "Pixora Twilight",
+        "Name[de]": "Pixora Abendhimmel",
+        "Description": "Pixel sunset with twinkling stars for landscape and portrait screens",
+        "Icon": "preferences-desktop-wallpaper",
+        "License": "CC-BY-4.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
