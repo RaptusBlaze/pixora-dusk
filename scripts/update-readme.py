@@ -169,6 +169,14 @@ def gallery(paths):
             section = "Plasma and settings"
         label = re.sub(r"^(media-play(back|list)-|network-)|-symbolic$", "", path.stem)
         label = LABELS.get(path.stem, label.replace("-", " ").capitalize())
+        if path.stem.startswith("pixora-dusk-folder"):
+            section = "Pixora Dusk folders"
+            label = path.stem.removeprefix("pixora-dusk-folder-").replace("-", " ").title()
+            if path.stem == "pixora-dusk-folder":
+                label = "Folder"
+        elif path.stem.startswith(("pixora-dusk-drive-", "pixora-dusk-emblem-")):
+            section = "Pixora Dusk drives"
+            label = path.stem.removeprefix("pixora-dusk-").replace("-", " ").title()
         groups[section].append((label, path))
 
     total = sum(map(len, aliases.values()))

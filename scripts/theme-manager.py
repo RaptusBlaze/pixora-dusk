@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
 )
 
 import pixora_theme as theme
+import folder_colors
+from folder_panel import FolderPanel
 
 KDE = theme.ROOT / "kde"
 PAGES = [
@@ -23,8 +25,9 @@ PAGES = [
     ("Konsole", "Terminalprofil", "utilities-terminal"),
     ("Alt + Tab", "Fensterumschalter", "preferences-system-windows"),
     ("Pakete", "Installation", "arch-update"),
+    ("Symbole", "Ordner und Laufwerke", "folder"),
 ]
-KEYS = [None, "splash", "palette", "style", "terminal", "switcher", None]
+KEYS = [None, "splash", "palette", "style", "terminal", "switcher", None, "icons"]
 STYLE = """
 QWidget {color:#f5ecdf;background:#211e29;font-size:14px}
 QFrame#side, QFrame#side QLabel {background:#2d2936}
@@ -150,6 +153,8 @@ class Manager(QMainWindow):
                 self.fontbox.currentFontChanged.connect(self.font_preview)
                 self.sizebox.valueChanged.connect(self.font_preview)
                 self.font_preview()
+            elif i == 7:
+                self.folders = FolderPanel(form, self.view)
             elif i == 6:
                 form.addRow(label("Quelle\n" + str(theme.ROOT)))
             else:
@@ -230,7 +235,8 @@ class Manager(QMainWindow):
             "KRunner verwendet den Plasma-Stil. Die Auswahl ändert auch Startmenü, Systemleiste und Plasma-Widgets.",
             "Farbe und Schrift gelten für neue Konsole-Fenster. Bestehende Profile bleiben erhalten.",
             "Das Raster zeigt die geöffneten Fenster beim Wechsel mit Alt + Tab.",
-            "Installiert die lokalen Pixora-Pakete und sichert abweichende Versionen vor der Aktualisierung. Die systemweite Anmeldung bleibt unverändert."
+            "Installiert die lokalen Pixora-Pakete und sichert abweichende Versionen vor der Aktualisierung. Die systemweite Anmeldung bleibt unverändert.",
+            "Ordner und Laufwerke lassen sich unabhängig wählen. Mit Originalfarben behalten beide ihre eigenen Farben."
         ][index])
         self.undo.setVisible(index != 6)
         self.apply.setText("Pakete aktualisieren" if index == 6 else "Übernehmen")
@@ -242,6 +248,10 @@ class Manager(QMainWindow):
             self.scene.setSource(QUrl.fromLocalFile(str(KDE / source)))
             if index == 1 and self.scene.rootObject():
                 self.scene.rootObject().setProperty("stage", 4)
+        elif index == 7:
+            self.scene.setSource(QUrl())
+            self.view.setCurrentWidget(self.folders.preview)
+            self.folders.refresh()
         else:
             self.scene.setSource(QUrl())
             image = QPixmap(str(KDE / (["", "", "controls", "runner", "konsole", "switcher", "desktop"][index] + ".png")))
@@ -252,6 +262,16 @@ class Manager(QMainWindow):
                 self.refresh_scene()
             elif KEYS[index]:
                 active = theme.read(KEYS[index])
+                if index == 7 and (choice := folder_colors.selection(active)):
+                    style, pair, drives, linked = choice
+                    self.folders.drives.setCurrentIndex(self.folders.drives.findData(drives))
+                    self.folders.linked.setChecked(linked)
+                    self.folders.style.setCurrentIndex(self.folders.style.findData(style))
+                    self.folders.set_colors(pair)
+                    colors = ("Originalfarben" if pair == folder_colors.ORIGINAL else
+                              " · ".join(folder_colors.COLORS[c] for c in pair))
+                    active = (f"Ordner {folder_colors.STYLES[style]} · {colors} · "
+                              f"Laufwerke {folder_colors.STYLES[drives]}")
                 if index == 4 and active.startswith("Pixora") and "/" not in active:
                     profile = theme.DATA / "konsole" / active
                     if profile.is_file():
@@ -282,6 +302,8 @@ class Manager(QMainWindow):
                 theme.restore(keys)
             elif index == 0:
                 theme.wallpaper(ids, self.mode.currentIndex(), self.panorama.isChecked(), self.animate.isChecked())
+            elif index == 7:
+                self.folders.apply()
             elif index == 6:
                 result = theme.run(str(theme.ROOT / "scripts/install-global-theme.sh"), "--update")
                 self.status.setText(result)

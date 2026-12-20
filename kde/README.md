@@ -34,6 +34,24 @@ or the checked monitors. The manager stores previous settings in
 It refuses to overwrite settings changed outside the manager.
 The system login screen still has its own installer.
 
+On **Symbole**, choose **Pixora** or **Pixora Dusk** independently for
+folders and drives. **Ordnerfarben übernehmen** applies the folder palette
+to the selected drives. Status lights and the unmounted badge keep their
+own colors. The seven original drive icons retain their names, with Dusk
+versions under `pixora-dusk-drive-*` in the devices directories.
+The Dusk unmounted badge is a separate status icon. **Originalfarben** uses the selected artwork unchanged.
+The original files retain their names. Dusk files use the prefix
+`pixora-dusk-folder` in the same places directories. Color presets work with
+either shape. Choose **Violett · Himmelblau**, **Violett · Türkis** or combine
+any two Resurrect 32 colors. Either field can follow the KDE accent. The
+preview uses the current palette highlight for that option. **Speichern …**
+stores a named combination in `$XDG_STATE_HOME/pixora/folders.ini`.
+**Übernehmen** creates a local theme under `$XDG_DATA_HOME/icons` that
+inherits the original icon theme. The Pixora shape uses the same fixed-color
+exceptions as Pixora Accent. **Vorherige Einstellung**
+restores the original icon theme. Generated combinations remain available
+for reuse. Reopen applications if they still show cached icons.
+
 **Farben** selects Dusk (blue), Ember (amber) or Mint (teal) for KDE
 applications. The Plasma style has its own palette. **Konsole** can
 create a separate profile for a chosen fixed-width font and size.

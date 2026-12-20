@@ -10,6 +10,7 @@ DATA = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
 STATE = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "pixora"
 CYCLE = "org.pixora.daycycle"
 KEYS = {
+    "icons": ("kdeglobals", "Icons", "Theme"),
     "splash": ("ksplashrc", "KSplash", "Theme"),
     "terminal": ("konsolerc", "Desktop Entry", "DefaultProfile"),
     "switcher": ("kwinrc", "TabBox", "LayoutName"),
@@ -36,7 +37,8 @@ def write(key, value):
         run("plasma-apply-colorscheme" if key == "palette" else "plasma-apply-desktoptheme", value)
     else:
         file, group, name = KEYS[key]
-        run("kwriteconfig6", "--file", file, "--group", group, "--key", name,
+        flags = ["--notify"] if key == "icons" else []
+        run("kwriteconfig6", *flags, "--file", file, "--group", group, "--key", name,
             "--delete" if value == MISSING else value)
         if key == "switcher":
             run("qdbus6", "org.kde.KWin", "/KWin", "reconfigure")
