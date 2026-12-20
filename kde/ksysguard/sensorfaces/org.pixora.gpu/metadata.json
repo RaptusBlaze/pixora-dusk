@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.gpu",
+        "Icon": "video-display",
+        "Name": "Pixora GPU and VRAM",
+        "Name[de]": "Pixora – GPU und VRAM",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

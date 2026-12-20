@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.pixora.dashboard",
+        "Category": "System Information",
+        "Icon": "utilities-system-monitor",
+        "Name": "Pixora System Dashboard",
+        "Name[de]": "Pixora – Systemübersicht",
+        "FormFactors": ["desktop"],
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.systemmonitor"],
+    "X-Plasma-RootPath": "org.kde.plasma.systemmonitor"
+}

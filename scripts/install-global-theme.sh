@@ -17,6 +17,10 @@ packages=(
     ksysguard/sensorfaces/org.pixora.pixelring
     ksysguard/sensorfaces/org.pixora.memorygrid
     ksysguard/sensorfaces/org.pixora.network
+    ksysguard/sensorfaces/org.pixora.gpu
+    ksysguard/sensorfaces/org.pixora.dashboard
+    plasma/plasmoids/org.pixora.gpu
+    plasma/plasmoids/org.pixora.dashboard
     plasma/desktoptheme/pixora-dusk
     plasma/look-and-feel/org.pixora.dusk
     wallpapers/PixoraDusk

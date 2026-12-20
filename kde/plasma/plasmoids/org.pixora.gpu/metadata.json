@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.pixora.gpu",
+        "Category": "System Information",
+        "Icon": "video-display",
+        "Name": "Pixora GPU and VRAM",
+        "Name[de]": "Pixora – GPU und VRAM",
+        "FormFactors": ["desktop"],
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.systemmonitor"],
+    "X-Plasma-RootPath": "org.kde.plasma.systemmonitor"
+}

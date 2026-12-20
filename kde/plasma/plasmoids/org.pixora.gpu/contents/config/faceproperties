@@ -1,0 +1,3 @@
+[Config]
+chartFace=org.pixora.gpu
+highPrioritySensorIds=["gpu/gpu0/usage"]

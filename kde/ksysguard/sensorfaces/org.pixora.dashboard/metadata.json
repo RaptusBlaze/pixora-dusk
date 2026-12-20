@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.dashboard",
+        "Icon": "utilities-system-monitor",
+        "Name": "Pixora System Dashboard",
+        "Name[de]": "Pixora – Systemübersicht",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

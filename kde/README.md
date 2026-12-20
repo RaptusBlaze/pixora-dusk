@@ -59,6 +59,18 @@ the desktop style. Node.js is only needed for artwork changes.
 
 ## Desktop widgets
 
+Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.
+
+- **Pixora GPU and VRAM** shows GPU utilization in lavender and dedicated
+  memory usage in mint. The meters stack on narrow widgets. The preset uses
+  `gpu/gpu0/usage`. To change adapters, replace this sensor with the usage
+  sensor of another GPU. Both meters follow that adapter. A dash indicates
+  an unavailable reading.
+- **Pixora System Dashboard** combines the network history, CPU tiles,
+  memory grid and GPU meters in one frame. The default content size is
+  520 × 440. The dashboard has its own E-core and percentage settings.
+  Each widget keeps its own configuration when another is added.
+
 Standard desktop widgets share a stepped frame with a matching blur mask.
 For per-core load, select **Pixora Core Grid** in the System Monitor widget's
 appearance settings. Each tile shows the sensor value and a ten-segment

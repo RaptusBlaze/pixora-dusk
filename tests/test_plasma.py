@@ -1,5 +1,6 @@
 """Check the element names Plasma 6 consumes in Pixora Dusk."""
 
+import configparser
 import json
 from pathlib import Path
 import shutil
@@ -18,7 +19,7 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 class PlasmaStyleTest(unittest.TestCase):
     def test_sensor_faces(self):
         installer = (ROOT / "scripts/install-global-theme.sh").read_text()
-        for name in ("coregrid", "cpupixels", "pixelring", "memorygrid", "network"):
+        for name in ("coregrid", "cpupixels", "pixelring", "memorygrid", "network", "gpu", "dashboard"):
             face = ROOT / "kde/ksysguard/sensorfaces" / ("org.pixora." + name)
             with self.subTest(face=name):
                 metadata = json.loads((face / "metadata.json").read_text())
@@ -27,6 +28,26 @@ class PlasmaStyleTest(unittest.TestCase):
                 self.assertIn(str(face.relative_to(ROOT / "kde")), installer)
                 for path in ("faceproperties", "ui/FullRepresentation.qml", "ui/CompactRepresentation.qml"):
                     self.assertTrue((face / "contents" / path).is_file(), path)
+
+    def test_monitor_presets(self):
+        installer = (ROOT / "scripts/install-global-theme.sh").read_text()
+        for name in ("gpu", "dashboard"):
+            app = ROOT / "kde/plasma/plasmoids" / ("org.pixora." + name)
+            metadata = json.loads((app / "metadata.json").read_text())
+            self.assertEqual(metadata["KPackageStructure"], "Plasma/Applet")
+            self.assertEqual(metadata["KPlugin"]["Id"], app.name)
+            self.assertEqual(metadata["X-Plasma-RootPath"], "org.kde.plasma.systemmonitor")
+            self.assertIn(str(app.relative_to(ROOT / "kde")), installer)
+            preset = configparser.ConfigParser()
+            preset.read(app / "contents/config/faceproperties")
+            self.assertEqual(preset["Config"]["chartFace"], app.name)
+            sensors = json.loads(preset["Config"]["highPrioritySensorIds"])
+            self.assertIn("gpu/gpu0/usage", sensors)
+            if name == "dashboard":
+                self.assertIn("cpu/cpu.*/usage", sensors)
+                self.assertIn("memory/swap/used", sensors)
+                self.assertIn("network/all/download", sensors)
+                self.assertIn("network/all/upload", sensors)
 
     def elements(self, name, variant="", category="widgets"):
         svg = ROOT / STYLE / variant / category / (name + ".svg")

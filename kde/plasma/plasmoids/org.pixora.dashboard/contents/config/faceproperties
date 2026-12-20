@@ -1,0 +1,3 @@
+[Config]
+chartFace=org.pixora.dashboard
+highPrioritySensorIds=["network/all/download","network/all/upload","cpu/cpu.*/usage","memory/physical/used","memory/swap/used","gpu/gpu0/usage"]
