@@ -4,6 +4,8 @@ A fork of [Pixora](https://github.com/tsora1603/pixora-icons) for KDE Plasma. Th
 
 [Browse the icons](#icon-gallery) · [Install](#install) · [Update the gallery](#update-the-gallery)
 
+[Try Pixora Dusk for Plasma 6](kde/README.md)
+
 ## Icon gallery
 
 Select an icon to open its SVG. The gallery shows artwork added or redesigned on this branch. The alias list includes additional names that point to existing Pixora artwork.

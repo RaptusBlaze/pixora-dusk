@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Id": "org.pixora.dusk",
+        "Name": "Pixora Dusk",
+        "Description": "Pixel art, dark plum surfaces and sky-blue highlights",
+        "Description[de]": "Pixelgrafik, dunkle Pflaumentöne und hellblaue Akzente",
+        "License": "CC-BY-4.0",
+        "Version": "0.1"
+    }
+}

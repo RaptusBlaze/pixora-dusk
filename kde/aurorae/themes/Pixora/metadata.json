@@ -1,0 +1,9 @@
+{
+  "KPlugin": {
+    "Id": "Pixora",
+    "Name": "Pixora",
+    "Description": "Dark title bars with Pixora pixel art controls",
+    "Version": "1.0",
+    "License": "CC-BY-4.0"
+  }
+}

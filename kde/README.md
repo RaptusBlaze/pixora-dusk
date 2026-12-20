@@ -1,0 +1,54 @@
+# Pixora Dusk for Plasma 6
+
+![Illustrative preview of Pixora Dusk](plasma/look-and-feel/org.pixora.dusk/contents/previews/preview.png)
+
+Install Pixora Dark first. This package uses Plasma 6, the Breeze application
+style and KWin's Aurorae SVG decoration engine. The ivory and gold cursor
+theme includes 36 designs, with animated wait and progress indicators.
+Breeze supplies a fallback for unknown cursor names. Run
+`node scripts/generate-cursors.mjs` from the repository root to rebuild
+the scalable SVG frames and Xcursor files at 16, 24, 32, 48, 64 and 96 px.
+The wallpaper is a 3840 × 2160 pixel landscape. Existing per-screen
+wallpapers can override this default.
+
+## Panels and controls
+
+![Plasma controls and example task states](controls.png)
+
+Running tasks have a gold line on the panel's outer edge. The active window
+also has a blue background. A dashed line marks minimized windows. Coral
+signals attention and mint indicates progress. These markers follow the panel
+to any screen edge. The preview shows example app icons and states.
+
+The style supplies SVGs for panels, task buttons, separators, tooltips, buttons,
+checkboxes, radio buttons, switches, sliders, progress bars, scrollbars, busy
+indicators, text fields and list items. It applies to Plasma components such
+as the volume popup. Ordinary application controls still use Breeze.
+Launcher icons and panel layouts remain user settings.
+
+Edit the drawing code in `scripts/generate-plasma.mjs` and run
+`node scripts/generate-plasma.mjs` from the repository root to regenerate
+the desktop style. Node.js is only needed for artwork changes.
+
+## Installation
+
+Run from the repository root to install for your user and then activate.
+
+```sh
+scripts/install-global-theme.sh
+plasma-apply-lookandfeel -a org.pixora.dusk
+```
+
+The installer checks all six package destinations before copying and skips
+identical packages. If a destination differs, review it before replacing it.
+It preserves Pixora Dark overrides and links the pointer theme into
+`~/.icons/PixoraDusk` for Xcursor. Activation changes appearance settings
+for your session. No panel layout, login screen or system settings are bundled.
+To switch back, select the previous global theme in System Settings and
+reselect any individual overrides you had set.
+
+The directory structure mirrors the XDG data directory. Keep the relative
+link from the desktop style to the color scheme when packaging the files.
+The artwork includes Pixora Icons by tsora1603 and contributors, repurposed
+for the window buttons and splash. See [attribution](../ATTRIBUTION.md)
+and [CC BY 4.0](../LICENSE.md).
