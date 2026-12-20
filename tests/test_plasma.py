@@ -15,8 +15,8 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 
 
 class PlasmaStyleTest(unittest.TestCase):
-    def elements(self, name, variant=""):
-        svg = ROOT / STYLE / variant / "widgets" / (name + ".svg")
+    def elements(self, name, variant="", category="widgets"):
+        svg = ROOT / STYLE / variant / category / (name + ".svg")
         tree = ElementTree.parse(svg)
         ids = [node.get("id") for node in tree.iter() if "id" in node.attrib]
         self.assertEqual(len(ids), len(set(ids)), svg)
@@ -35,6 +35,24 @@ class PlasmaStyleTest(unittest.TestCase):
         for edge in ("", "north-", "east-", "west-"):
             for state in ("normal", "focus", "hover", "attention", "minimized", "progress"):
                 self.check_frames(tasks, [edge + state])
+
+    def test_popups(self):
+        for variant in ("", "opaque", "solid", "translucent"):
+            with self.subTest(variant=variant):
+                background = self.elements("background", variant, "dialogs")
+                self.check_frames(background, ["", "mask", "shadow"])
+                for side in ("left", "right", "top", "bottom"):
+                    for kind in ("margin", "inset"):
+                        self.assertIn(f"hint-{side}-{kind}", background)
+                        self.assertIn(f"shadow-hint-{side}-{kind}", background)
+
+        self.check_frames(self.elements("plasmoidheading"), ["header", "footer"])
+        tabs = self.elements("tabbar")
+        for edge in ("north", "south", "east", "west"):
+            prefix = f"{edge}-active-tab"
+            self.check_frames(tabs, [prefix])
+            for side in ("left", "right", "top", "bottom"):
+                self.assertIn(f"{prefix}-hint-{side}-margin", tabs)
 
     def test_controls(self):
         frames = {

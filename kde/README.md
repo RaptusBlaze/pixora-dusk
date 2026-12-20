@@ -26,6 +26,16 @@ indicators, text fields and list items. It applies to Plasma components such
 as the volume popup. Ordinary application controls still use Breeze.
 Launcher icons and panel layouts remain user settings.
 
+## Application launcher and system tray
+
+![Example Kickoff menu and volume popup rendered with Plasma components](popups.png)
+
+Kickoff and system tray popups share stepped corners, a plum frame and
+thin dividers below the header and above the footer. Blue tabs with a gold line
+mark the active page along any screen edge. The same artwork also applies
+to other Plasma widgets that use these components. The preview uses sample
+favorites and audio devices.
+
 Edit the drawing code in `scripts/generate-plasma.mjs` and run
 `node scripts/generate-plasma.mjs` from the repository root to regenerate
 the desktop style. Node.js is only needed for artwork changes.

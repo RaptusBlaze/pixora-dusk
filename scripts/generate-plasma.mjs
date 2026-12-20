@@ -35,8 +35,8 @@ function element(id, w, h, paint) {
   elements.set(id, parts.join(''));
 }
 
-function save(name, variant = '') {
-  const dir = root + (variant ? variant + '/' : '') + 'widgets';
+function save(name, variant = '', category = 'widgets') {
+  const dir = root + (variant ? variant + '/' : '') + category;
   mkdirSync(dir, {recursive:true});
   const cols = Math.min(12, elements.size);
   const width = cols * 40, height = 40 * Math.ceil(elements.size / cols);
@@ -103,10 +103,73 @@ function surface(name, variant, fill, edge, isPanel) {
   save(name,variant);
 }
 
+// The popup mask and the heading caps share a stepped silhouette.
+// Leave the first pixel to the frame when a heading extends to the edge.
+const rim = '#75627a';
+const corner = [7, 4, 4, 4, 1, 1, 1];
+function popupEdge(u,v) {
+  if (u<(corner[v]??0)) return clear;
+  if (u===(corner[v]??0) || v===(corner[u]??0)) return rim;
+  return null;
+}
+
+function popup(variant, alpha) {
+  const edge = (x,y,n) => popupEdge(Math.min(x,n-1-x), Math.min(y,n-1-y));
+  frame('', 8, (x,y,n)=>edge(x,y,n) ?? '#272331'+alpha);
+  frame('mask', 8, (x,y,n)=>edge(x,y,n)===clear ? clear : ink);
+  // Match Plasma's default padding so changing themes preserves popup sizes.
+  margins('', 4);
+  margins('', 1, 1, 'inset');
+  frame('shadow', 10, (x,y,n) => {
+    const a = Math.min(x,n-1-x), b = Math.min(y,n-1-y);
+    const d = Math.min(a,b,a+b-10);
+    if (d<=0 || d>=10) return clear;
+    return ink + '/' + (d*d/250).toFixed(3);
+  });
+  margins('shadow', 10);
+  margins('shadow', 10, 10, 'inset');
+  save('background',variant,'dialogs');
+}
+
 for (const [variant,alpha] of [['','/0.94'],['translucent','/0.86'],['opaque',''],['solid','']]) {
   surface('panel-background',variant,plum+alpha,trim,true);
   surface('tooltip',variant,'#362f41'+alpha,muted,false);
+  popup(variant,alpha);
 }
+
+// PlasmaExtras only uses these when dialogs/background is also in the theme.
+// Mirror the continuous divider for the footer.
+hint('hint-stretch-borders');
+for (const part of ['header','footer']) {
+  const header = part==='header';
+  frame(part, 12, (x,y,n) => {
+    const v = header ? y : n-1-y;
+    const u = Math.min(x,n-1-x);
+    if (popupEdge(u,v)) return clear;
+    if (v===n-1) return trim;
+    if (v===1) return header ? '#51485b' : deep;
+    return header ? '#332e40' : plum;
+  });
+}
+margins('',6);
+save('plasmoidheading');
+
+// Kickoff's page selector and the tray's expanded item use the same tabs.
+const tab = plate('#35465f',ocean,'#455c78','#303d55',3,1);
+for (const edge of ['north','south','west','east']) {
+  const vertical = edge==='west' || edge==='east';
+  const prefix = edge+'-active-tab';
+  frame(prefix, 6, (x,y,n) => {
+    const [along,across] = vertical ? [y,x] : [x,y];
+    const d = edge==='south' || edge==='east' ? n-1-across : across;
+    const inset = Math.min(along,n-1-along);
+    if (d===2 && inset>=5) return gold;
+    if (d===3 && inset>=5) return inset===5 ? cream : sand;
+    return tab(x,y,n);
+  });
+  margins(prefix,vertical ? 8 : 6,vertical ? 6 : 8);
+}
+save('tabbar');
 
 const tasks = {
   normal:    [clear,clear,gold],
@@ -178,7 +241,15 @@ for (const name of ['listitem','viewitem']) {
     const fill = selected ? ocean : state==='section' ? deep :
       state==='hover' ? (list ? sand+'/0.10' : raised) : clear;
     const edge = state.endsWith('hover') ? muted : selected ? denim : fill;
-    frame(state,4,plate(fill,edge));
+    const draw = plate(fill,edge);
+    // Highlight is shared by the launcher grid, categories and hidden tray.
+    frame(state,list ? 4 : 6,(x,y,n)=>{
+      if (!list && state!=='normal') {
+        const a = Math.min(x,n-1-x), b = Math.min(y,n-1-y);
+        if (a+b>=2 && a+b<=5 && (a+b<=3 || !a || !b)) return selected ? blue : gold;
+      }
+      return draw(x,y,n);
+    });
     margins(state,6,4);
   }
   if (list) element('separator',16,1,()=>trim);
