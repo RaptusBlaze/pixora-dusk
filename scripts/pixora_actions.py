@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 
+import folder_colors
 import pixora_theme as theme
 from pixora_kvantum import ACCENTS
 from pixora_packages import (CURSOR, ICONS, KITTY_EXTRA_FILES, KITTY_PALETTES, LAZYVIM,
@@ -86,6 +87,7 @@ class Plan:
     files: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     kept: list = field(default_factory=list)
+    folders: tuple | None = None
 
 
 def kvantum_available():
@@ -137,7 +139,7 @@ def protected_files(values, screens):
         keep.add("Kvantum/" + values["kvantum"])
     if values["global"] == "org.pixora.dusk" or values["splash"] == "org.pixora.dusk":
         keep.update(("plasma/look-and-feel/org.pixora.dusk", "wallpapers/PixoraDawn", "wallpapers/PixoraDusk"))
-    if values["icons"] in ICONS:
+    if folder_colors.base_theme(values["icons"]) in ICONS:
         keep.update(f"icons/{name}" for name in ICONS)
     if values["cursor"] == "PixoraDusk":
         keep.update((CURSOR, "icons/PixoraDusk"))
@@ -269,10 +271,20 @@ def p10k_plan(plan, packages):
     extra_file_plan(plan, packages, P10K)
 
 
-def build(action, preset=None, keys=(), legacy=False):
+def folder_theme(choice, current, *, preview):
+    style, pair, drives, linked = choice
+    base = folder_colors.base_theme(current)
+    return folder_colors.build(*pair, base, style, drives, linked, preview=preview)
+
+
+def build(action, preset=None, keys=(), legacy=False, *, folders=None):
     """No file creation, config writes or installation while building a plan."""
     preset = validate(BASE if preset is None else preset)
     plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy)
+    if folders is not None:
+        if action != "apply" or plan.keys != ("icons",):
+            raise ValueError("Ungültige Voreinstellung.")
+        plan.folders = folders
     packages = theme.packages()
     if action in ("apply", "restore") and plan.keys == ("p10k",):
         p10k_plan(plan, packages)
@@ -389,7 +401,9 @@ def build(action, preset=None, keys=(), legacy=False):
                     plan.changes[name] = (old, new)
             continue
         old = theme.read(key)
-        if key == "kitty":
+        if key == "icons" and plan.folders:
+            new = folder_theme(plan.folders, old, preview=True)
+        elif key == "kitty":
             variant = preset["variant"]
             asset = KITTY_PALETTES[variant]
             theme.check_kitty(variant)
@@ -419,7 +433,7 @@ def build(action, preset=None, keys=(), legacy=False):
 
 def execute(plan):
     """Re-read settings and fingerprints so a stale dialog cannot authorize new changes."""
-    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy):
+    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy, folders=plan.folders):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
     if (plan.action in ("apply", "restore") and len(plan.keys) == 1
@@ -451,6 +465,10 @@ def execute(plan):
     for key, (old, new) in plan.changes.items():
         if key.startswith("screen-"):
             screens.append(old["id"])
+        elif key == "icons" and plan.folders:
+            if folder_theme(plan.folders, old, preview=False) != new:
+                raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
+            theme.change(key, new)
         elif key == "kitty":
             theme.apply_kitty(plan.preset["variant"])
         elif key == "terminal":

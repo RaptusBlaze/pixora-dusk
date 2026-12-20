@@ -63,6 +63,29 @@ preview. **Restore previous** restores the saved selection for that
 page or the checked monitors with a backup. A failed operation may
 leave earlier steps applied. Review the current state before retrying.
 
+### Folders and drives
+
+On **Icons**, choose **Pixora** or **Pixora Dusk** independently for folders
+and drives. **Use folder colors** applies the folder palette to the selected
+drives. Status lights and the unmounted badge keep their own colors.
+**Original colors** uses the selected artwork unchanged.
+
+Choose **Violet · Sky blue**, **Violet · Turquoise** or combine any two
+Resurrect 32 colors. Either field can follow the KDE accent. The preview
+uses the current palette highlight for that option. **Save …** stores a
+named combination in `$XDG_STATE_HOME/pixora/folders.ini`.
+
+**Apply** creates a local theme under `$XDG_DATA_HOME/icons` that inherits
+the original icon theme. The Pixora shape uses the same fixed-color
+exceptions as Pixora Accent. **Restore previous** restores the original
+icon theme. Generated combinations remain available for reuse. Reopen
+applications if they still show cached icons.
+
+Original files retain their names. Dusk folders use the prefix
+`pixora-dusk-folder` in the places directories. The seven Dusk drive
+icons use `pixora-dusk-drive-*` in devices. The Dusk unmounted badge
+is a separate status icon.
+
 ### Presets
 
 Choose **Presets → Export selection** to save the configured choices in

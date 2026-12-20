@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
+import folder_colors
+from folder_panel import FolderPanel
 import pixora_theme as theme
 import pixora_actions as actions
 import pixora_preview
@@ -33,13 +35,15 @@ PAGES = [
     ("Kitty", "Kitty-Farbschema", "kitty"),
     ("Alt + Tab", "Fensterumschalter", "preferences-system-windows"),
     ("Extras", "Neovim · LazyVim", "applications-utilities"),
+    ("Symbole", "Ordner und Laufwerke", "folder"),
     ("Pakete", "Installation", "arch-update"),
 ]
-KEYS = [None, "splash", "palette", "widget", "style", "terminal", "kitty", "switcher", "lazyvim", None]
+KEYS = [None, "splash", "palette", "widget", "style", "terminal", "kitty", "switcher", "lazyvim", "icons", None]
 WIDGET = KEYS.index("widget")
 TERMINAL = KEYS.index("terminal")
 SWITCHER = KEYS.index("switcher")
 EXTRAS = KEYS.index("lazyvim")
+ICONS = KEYS.index("icons")
 PACKAGES = len(PAGES) - 1
 PHASES = ("Automatisch", "Morgen", "Tag", "Abend", "Nacht")
 STYLE = """
@@ -278,6 +282,12 @@ class Manager(QMainWindow):
                 self.plugin_path = label("")
                 form.addRow(self.first_label, self.scheme_path)
                 form.addRow(self.second_label, self.plugin_path)
+            elif i == ICONS:
+                self.folders = FolderPanel(form, self.view, self)
+                for field in (self.folders.style, self.folders.drives, self.folders.presets, *self.folders.fields):
+                    field.activated.connect(lambda: self.drafts.add(ICONS))
+                for check in (self.folders.original, self.folders.linked):
+                    check.clicked.connect(lambda: self.drafts.add(ICONS))
             elif KEYS[i] is None:
                 source = QLabel()
                 source.setTextFormat(Qt.PlainText)
@@ -367,6 +377,7 @@ class Manager(QMainWindow):
     def retranslate(self):
         code = self.language.currentData()
         self.english = (self.system_code if code == "system" else code) == "en"
+        self.folders.retranslate()
         self.presets.setText(self.translate("Voreinstellungen"))
         for action, title in self.preset_actions:
             action.setText(self.translate(title))
@@ -413,7 +424,9 @@ class Manager(QMainWindow):
         self.message = (text, *values)
         translated = self.translate(text)
         if values:
-            translated = translated.format(*(self.translate(value) for value in values))
+            translated = translated.format(*(folder_colors.describe(value, self.english)
+                                              if isinstance(value, tuple) else self.translate(value)
+                                              for value in values))
         self.status.setText(translated)
 
     def update_actions(self):
@@ -493,6 +506,10 @@ class Manager(QMainWindow):
         index = self.forms.currentIndex()
         if index == EXTRAS and self.extra.currentData() == "kitty_style":
             index = KEYS.index("kitty")
+        if index == ICONS:
+            self.scene.setSource(QUrl())
+            self.folders.refresh()
+            return
         if index == PACKAGES or (index == EXTRAS and self.extra.currentData() not in ("kitty_tabs", "p10k")):
             self.scene.setSource(QUrl())
             return
@@ -572,8 +589,8 @@ class Manager(QMainWindow):
             variant = self.variant.currentData()
             image = "neovim.png" if variant == "classic" else f"lazyvim/neovim-{variant}.png"
             self.editor.setPixmap(QPixmap(str(theme.ROOT / "kde" / image)).scaledToHeight(302, Qt.SmoothTransformation))
-        self.view.setFixedHeight(312 if editor else 264)
-        self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls,
+        self.view.setFixedHeight(312 if editor else 224 if index == ICONS else 264)
+        self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls, ICONS: self.folders.preview,
                                     EXTRAS: self.editor if editor else self.scene}.get(index, self.scene))
         if index != WIDGET:
             self.render_preview()
@@ -608,6 +625,10 @@ class Manager(QMainWindow):
                     self.show_status("Kitty verwendet die bisherige Farbauswahl.")
             elif index != EXTRAS and KEYS[index]:
                 active = theme.read(KEYS[index])
+                if index == ICONS and (choice := folder_colors.selection(active)):
+                    if index not in self.drafts:
+                        self.folders.load(choice)
+                    active = choice
                 if index == TERMINAL and active.startswith("Pixora") and "/" not in active:
                     profile = theme.DATA / "konsole" / active
                     if profile.is_file():
@@ -729,7 +750,8 @@ class Manager(QMainWindow):
         if self.preview:
             return
         try:
-            dialog = Review(self, actions.build(action, preset, keys))
+            folders = self.folders.selection() if action == "apply" and keys == ["icons"] else None
+            dialog = Review(self, actions.build(action, preset, keys, folders=folders))
             if not dialog.exec():
                 return
             backup = actions.execute(dialog.plan)

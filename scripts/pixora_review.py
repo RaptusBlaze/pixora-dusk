@@ -5,6 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
+import folder_colors
 import pixora_actions as actions
 import pixora_theme as theme
 
@@ -51,6 +52,8 @@ def describe(key, value, en):
     if key == "kitty":
         return next((line[2:] for line in value.splitlines()[1:] if line.startswith("# ")),
                     ("Eigene Farben", "Custom colors")[en])
+    if key == "icons" and (choice := folder_colors.selection(value)):
+        return folder_colors.describe(choice, en)
     if key == "splash" and value == "org.pixora.dusk":
         return "Pixora Dawn"
     return {"org.pixora.dusk": "Pixora Dusk", "pixora-dusk": "Pixora Dusk",

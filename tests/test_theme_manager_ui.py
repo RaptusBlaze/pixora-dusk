@@ -40,6 +40,8 @@ class ManagerUiTest(unittest.TestCase):
             ui = runpy.run_path(str(SCRIPTS / "theme-manager.py"))
         cls.manager = ui["Manager"]
         cls.theme = ui["theme"]
+        cls.icons_page = ui["ICONS"]
+        cls.packages_page = ui["PACKAGES"]
         cls.settings = QSettings(str(Path(cls.tmp.name) / "manager.ini"), QSettings.IniFormat)
 
     def test_kitty_tabs_show_distinct_samples(self):
@@ -106,7 +108,7 @@ class ManagerUiTest(unittest.TestCase):
             self.assertEqual(window.status.text(), "")
             for index, title in enumerate(("Wallpaper", "Plasma startup", "Color scheme", "Application style", "Plasma style",
                                            "Terminal profile", "Kitty color scheme", "Task switcher",
-                                           "Neovim · LazyVim", "Installation")):
+                                           "Neovim · LazyVim", "Folders and drives", "Installation")):
                 window.select(index)
                 self.assertEqual(window.title.text(), title)
             self.assertEqual(window.apply.text(), "Update packages")
@@ -122,6 +124,43 @@ class ManagerUiTest(unittest.TestCase):
             self.assertEqual(reopened.language.currentData(), "de")
             self.assertEqual(reopened.apply.text(), "Übernehmen")
             self.assertEqual(reopened.translate("Ungültige Schrift"), "Ungültige Schrift")
+
+    def test_icon_preview_cancel_apply_and_restore(self):
+        from PySide6.QtWidgets import QDialog
+        import pixora_actions as actions
+        from pixora_review import Review
+
+        values = {"icons": "pixora-dark"}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", lambda key: values.get(key, self.theme.MISSING)), \
+             patch.object(self.theme, "write", values.__setitem__), \
+             patch.object(actions, "dependencies", return_value=[]):
+            window = self.manager(settings=self.settings)
+            self.addCleanup(window.close)
+            window.select(self.icons_page)
+            self.assertIs(window.view.currentWidget(), window.folders.preview)
+            self.assertTrue(all(not label.pixmap().isNull() for _, _, label in window.folders.samples))
+            window.folders.drives.setCurrentIndex(window.folders.drives.findData("pixora"))
+            window.folders.linked.click()
+            choice = window.folders.selection()
+            with patch.object(Review, "exec", return_value=QDialog.Rejected):
+                window.apply.click()
+            self.assertFalse(self.theme.DATA.exists())
+            self.assertFalse(self.theme.STATE.exists())
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                window.apply.click()
+                self.assertEqual(actions.folder_colors.selection(values["icons"]), choice)
+                self.assertTrue(window.undo.isEnabled())
+                window.select(8)
+                window.select(self.icons_page)
+                window.language.setCurrentIndex(window.language.findData("en"))
+                self.assertIn("Drives Pixora", window.status.text())
+                self.assertEqual(window.folders.selection(), choice)
+                window.undo.click()
+                self.assertEqual(values["icons"], "pixora-dark")
+                self.assertFalse(window.undo.isEnabled())
 
     def test_preview_cancel_preset_and_uninstall(self):
         from PySide6.QtWidgets import QDialog, QFileDialog
@@ -144,7 +183,7 @@ class ManagerUiTest(unittest.TestCase):
             window.select(2)
             window.options[2].setCurrentIndex(2)
             window.options[2].activated.emit(2)
-            window.select(9)
+            window.select(self.packages_page)
             output = root / "preset.json"
             with patch.object(QFileDialog, "getSaveFileName", return_value=(str(output), "")):
                 window.export_preset()
@@ -161,7 +200,7 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(self.theme.STATE.exists())
             self.assertFalse(self.theme.DATA.exists())
             with patch.object(Review, "exec", return_value=QDialog.Accepted):
-                window.select(9)
+                window.select(self.packages_page)
                 window.apply.click()
                 self.assertTrue((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
                 with patch.object(actions, "kvantum_available", return_value=True):

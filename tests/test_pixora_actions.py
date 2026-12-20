@@ -15,6 +15,25 @@ from pixora_packages import (APP_ICON, CURSOR, KITTY, KVANTUM, LAUNCHER, LAZYVIM
 
 
 class ReviewTest(unittest.TestCase):
+    def test_folder_theme_keeps_activated_base_and_rechecks_before_install(self):
+        self.settings["icons"] = "breeze"
+        theme.change("icons", "pixora-dark")
+        choice = ("dusk", ("#484a77", "#8fd3ff"), "pixora", True)
+        plan = actions.build("apply", keys=["icons"], folders=choice)
+        self.assertFalse(theme.DATA.exists())
+        self.settings["icons"] = "other"
+        with self.assertRaises(RuntimeError):
+            actions.execute(plan)
+        self.assertFalse(theme.DATA.exists())
+        self.settings["icons"] = "pixora-dark"
+        actions.execute(plan)
+        second = ("pixora", ("original", "original"), "dusk", False)
+        actions.execute(actions.build("apply", keys=["icons"], folders=second))
+        target = theme.DATA / "icons" / self.settings["icons"]
+        self.assertIn("Inherits=pixora-dark,hicolor", (target / "index.theme").read_text())
+        actions.execute(actions.build("restore", keys=["icons"]))
+        self.assertEqual(self.settings["icons"], "breeze")
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

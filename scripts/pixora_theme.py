@@ -221,7 +221,8 @@ def write(key, value):
         run("plasma-apply-colorscheme" if key == "palette" else "plasma-apply-desktoptheme", value)
     else:
         file, group, name = KEYS[key]
-        run("kwriteconfig6", "--file", file, "--group", group, "--key", name,
+        flags = ["--notify"] if key == "icons" else []
+        run("kwriteconfig6", *flags, "--file", file, "--group", group, "--key", name,
             "--delete" if value == MISSING else value)
         if key in ("switcher", "decoration", "library", "border", "automatic"):
             run("qdbus6", "org.kde.KWin", "/KWin", "reconfigure")
