@@ -1,4 +1,4 @@
-name: Check icon gallery
+name: Check icon and Plasma galleries
 
 on:
   push:

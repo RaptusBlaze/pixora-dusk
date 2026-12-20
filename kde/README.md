@@ -1,6 +1,8 @@
 # Pixora Dusk for Plasma 6
 
-![Illustrative preview of Pixora Dusk](plasma/look-and-feel/org.pixora.dusk/contents/previews/preview.png)
+[Screenshot gallery](GALLERY.md) · [Installation](#installation) · [Icon gallery](../README.md#icon-gallery)
+
+![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](desktop.png)
 
 Install Pixora Dark first. This package uses Plasma 6 and KWin's Aurorae
 SVG decoration engine. The optional Qt Widgets style requires Kvantum. The ivory and gold cursor
@@ -44,6 +46,8 @@ Choosing the lock wallpaper leaves the desktop and login screen unchanged.
 
 ![Plasma controls and example task states](controls.png)
 
+![Volume indicator with a segmented pixel bar](volume.png)
+
 Running tasks have a gold line on the panel's outer edge. The active window
 also has a blue background. A dashed line marks minimized windows. Coral
 signals attention and mint indicates progress. These markers follow the panel
@@ -56,6 +60,8 @@ as the volume popup and the segmented volume and brightness indicators.
 Launcher icons and panel layouts remain user settings.
 
 ## Application style
+
+![Inactive and active title bars with Pixora controls in a Qt Widgets demo](windows.png)
 
 Active and inactive title bars match the toolbar background. Inactive
 windows use lavender-gray buttons, titles and a quieter border. Hovering
@@ -117,6 +123,14 @@ The grid adapts to the screen and scrolls when there are too many rows.
 The example uses the installed QML grid with sample titles and icons.
 
 ## Desktop widgets
+
+![System dashboard with network, CPU, memory and GPU modules alongside its settings](dashboard.png)
+
+![Custom layout with VRAM, upload history and the memory ring](modules.png)
+
+These examples show two configurations of the same widget. The left side shows
+the desktop widget and the right side shows its settings. Sensor readings
+are snapshots from a test run.
 
 Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.
 
@@ -199,3 +213,27 @@ link from the desktop style to the color scheme when packaging the files.
 The artwork includes Pixora Icons by tsora1603 and contributors, repurposed
 for the window buttons and splash. See [attribution](../ATTRIBUTION.md)
 and [CC BY 4.0](../LICENSE.md).
+
+## Refreshing the previews
+
+Add a local PNG on its own line in this guide using `![Description](name.png)`.
+The first image is also featured in the repository README. Each level-two
+heading groups the images below it. From the repository root, run
+
+```sh
+python3 scripts/update-readme.py --kde-only
+python3 scripts/update-readme.py --kde-only --check
+```
+
+To render the desktop, controls, launcher and tray, notification, transfer,
+Alt+Tab grid and volume indicator again, run `scripts/render-previews.sh`.
+It renders [sample scenes](../scripts/previews) with the checkout's theme
+in a private D-Bus session and updates the gallery. It does not capture
+open windows, send desktop notifications or apply the theme.
+
+The renderer was tested on Plasma 6.8 with Qt 6, the Plasma notifications
+applet, KI18n QML development headers, a C++17 compiler, pkg-config and
+dbus-run-session. It uses the applet's bundled QML, which can vary by
+Plasma version. Fonts, translations and scaling can also affect the output.
+The Qt Widgets demo, dashboard examples and panorama are separate PNG
+inputs. Replace those files when the corresponding designs change.

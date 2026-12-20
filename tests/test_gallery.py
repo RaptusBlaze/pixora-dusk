@@ -84,3 +84,47 @@ class GalleryTest(unittest.TestCase):
         self.readme.write_text("No markers")
         self.generate(expected=2)
         self.assertEqual(self.readme.read_text(), "No markers")
+
+    def add_guide(self):
+        kde = self.root / "kde"
+        kde.mkdir()
+        self.readme.write_text("<!-- dusk:start -->\n<!-- dusk:end -->\n" + self.readme.read_text())
+        for name in ("desktop", "switcher"):
+            (kde / f"{name}.png").write_bytes(b"fixture")
+        (kde / "README.md").write_text(
+            "# Theme\n![Desktop example](desktop.png)\n"
+            "## Alt+Tab window switcher\n![Window grid](switcher.png)\n"
+        )
+        return kde
+
+    def test_guide_generates_feature_and_gallery(self):
+        kde = self.add_guide()
+        self.generate()
+        root = self.readme.read_text()
+        self.assertIn("[![Desktop example](kde/desktop.png)](kde/GALLERY.md)", root)
+        self.assertIn("Explore all 2 previews", root)
+        page = kde / "GALLERY.md"
+        self.assertIn("README.md#alttab-window-switcher", page.read_text())
+        self.assertIn("[![Window grid](switcher.png)](switcher.png)", page.read_text())
+        self.generate("--check")
+        page.write_text("stale")
+        self.generate("--check", expected=1)
+        self.assertEqual(page.read_text(), "stale")
+        self.generate("--kde-only", "--base", "no-such-branch")
+        self.assertEqual(self.readme.read_text(), root)
+        self.generate("--check")
+
+    def test_kde_validation_before_writes(self):
+        kde = self.add_guide()
+        self.generate()
+        old = self.readme.read_text()
+        page = (kde / "GALLERY.md").read_text()
+        (self.icons / "pending.svg").write_text("<svg/>")
+        extra = kde / "new.png"
+        extra.write_bytes(b"fixture")
+        self.generate(expected=2)
+        extra.unlink()
+        (kde / "desktop.png").unlink()
+        self.generate(expected=2)
+        self.assertEqual(self.readme.read_text(), old)
+        self.assertEqual((kde / "GALLERY.md").read_text(), page)

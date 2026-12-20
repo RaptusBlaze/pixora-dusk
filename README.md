@@ -4,7 +4,15 @@ A fork of [Pixora](https://github.com/tsora1603/pixora-icons) for KDE Plasma. Th
 
 [Browse the icons](#icon-gallery) · [Install](#install) · [Update the gallery](#update-the-gallery)
 
-[Try Pixora Dusk for Plasma 6](kde/README.md)
+<!-- dusk:start -->
+
+## Pixora Dusk for Plasma 6
+
+[![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](kde/desktop.png)](kde/GALLERY.md)
+
+[Explore all 11 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
+
+<!-- dusk:end -->
 
 ## Icon gallery
 
@@ -575,7 +583,12 @@ The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.np
 
 Run `python3 scripts/update-readme.py` after adding, editing, renaming or removing icons. The script compares `pixora/scalable/` with the common ancestor of this branch and `origin/main`, including untracked SVGs in the working tree. Use `--base upstream/main` for a different reference. The SVGs supply the previews directly, so design edits appear without regenerating screenshots.
 
-Run `python3 scripts/update-readme.py --check` to verify the gallery. GitHub Actions runs the same check for pushes and pull requests to `custom`.
+The same command builds the Pixora Dusk feature above and the
+[Plasma screenshot gallery](kde/GALLERY.md) from [the KDE guide](kde/README.md).
+Use `--kde-only` to update the screenshots section without Git history.
+See [refreshing the previews](kde/README.md#refreshing-the-previews) for the optional renderer.
+
+Run `python3 scripts/update-readme.py --check` to verify both galleries. GitHub Actions runs the same check for pushes and pull requests to `custom`.
 
 ## Credits and license
 
