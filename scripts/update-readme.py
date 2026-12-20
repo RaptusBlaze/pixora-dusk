@@ -14,6 +14,7 @@ THEME = Path("pixora/scalable")
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
 
 LABELS = {
+    "t3code": "T3 Code",
     "text-plain": "Plain text",
     "text-x-shellscript": "Shell script",
     "application-pkix-cert": "Certificate (CER / CRT)",
