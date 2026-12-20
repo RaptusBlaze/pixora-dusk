@@ -13,6 +13,7 @@ packages=(
     color-schemes/PixoraDusk.colors
     icons/PixoraDusk
     ksysguard/sensorfaces/org.pixora.coregrid
+    ksysguard/sensorfaces/org.pixora.cpupixels
     ksysguard/sensorfaces/org.pixora.pixelring
     ksysguard/sensorfaces/org.pixora.memorygrid
     plasma/desktoptheme/pixora-dusk

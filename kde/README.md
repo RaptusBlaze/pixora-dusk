@@ -64,6 +64,12 @@ For per-core load, select **Pixora Core Grid** in the System Monitor widget's
 appearance settings. Each tile shows the sensor value and a ten-segment
 meter. The meter turns gold at 70% and coral at 90%.
 
+**Pixora CPU Pixels** uses the same thresholds with a 10 × 10 grid per
+core. The grid fills from the bottom, rounding load to the nearest percent.
+Enable **Show percentages** to display numeric readings on larger tiles.
+This option defaults to off. Tiles too small for the
+grid use a single color whose intensity follows the load.
+
 Select **Pixora Pixel Ring** to draw the chart in whole square pixels.
 The colored arcs show each sensor's share of the sum of the displayed
 values. The center displays the first configured total sensor, such as

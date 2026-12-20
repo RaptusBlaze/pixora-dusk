@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.cpupixels",
+        "Icon": "view-grid",
+        "Name": "Pixora CPU Pixels",
+        "Name[de]": "Pixora – CPU-Pixelraster",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
