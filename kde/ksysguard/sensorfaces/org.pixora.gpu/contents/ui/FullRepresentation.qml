@@ -7,6 +7,7 @@ import org.kde.ksysguard.sensors as Sensors
 Faces.SensorFace {
     id: root
     property bool compact: false
+    property int displayMode: 0
     Layout.minimumWidth: compact ? 0 : 176
     Layout.minimumHeight: compact ? 0 : 86
     Layout.preferredWidth: 350
@@ -95,9 +96,9 @@ Faces.SensorFace {
             columnSpacing: root.compact ? 2 : 14
             rowSpacing: root.compact ? 2 : 6
             uniformCellWidths: true
-            columns: root.width >= 360 ? 2 : 1
-            Gauge { name: "GPU"; tint: "#b598f4"; ratio: root.load; reading: root.loadText }
-            Gauge { name: "VRAM"; tint: "#70dacf"; ratio: root.used; reading: root.usedText }
+            columns: root.width >= 360 && root.displayMode === 0 ? 2 : 1
+            Gauge { visible: root.displayMode !== 2; name: "GPU"; tint: "#b598f4"; ratio: root.load; reading: root.loadText }
+            Gauge { visible: root.displayMode !== 1; name: "VRAM"; tint: "#70dacf"; ratio: root.used; reading: root.usedText }
         }
     }
     readonly property real load: activity.valid ? activity.value / 100 : 0

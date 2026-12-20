@@ -68,7 +68,14 @@ Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.
   an unavailable reading.
 - **Pixora System Dashboard** combines the network history, CPU tiles,
   memory grid and GPU meters in one frame. The default content size is
-  520 × 440. The dashboard has its own E-core and percentage settings.
+  520 × 440. In **Pixora System Dashboard Details**, use the arrows to swap
+  modules and the split button to join a module to the preceding row or
+  separate it. Matching row numbers indicate a pair. Remove modules with
+  the minus button and restore them with **Add module**.
+  Choose one or both network directions, RAM and/or swap, a memory pixel
+  ring, or individual GPU and VRAM meters. Spacing, dividers, E-core IDs
+  and CPU percentages are configurable. **Default layout** restores the
+  original arrangement and meters while keeping the CPU preferences.
   Each widget keeps its own configuration when another is added.
 
 Standard desktop widgets share a stepped frame with a matching blur mask.

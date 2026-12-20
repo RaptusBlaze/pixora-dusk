@@ -2,6 +2,12 @@
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
     <kcfgfile name=""/>
     <group name="General">
+        <entry name="moduleLayout" type="String"><default>network;cpu+memory;gpu</default></entry>
+        <entry name="networkMode" type="Int"><default>0</default></entry>
+        <entry name="memoryMode" type="Int"><default>0</default></entry>
+        <entry name="gpuMode" type="Int"><default>0</default></entry>
+        <entry name="moduleSpacing" type="Int"><default>11</default></entry>
+        <entry name="showDividers" type="Bool"><default>true</default></entry>
         <entry name="efficiencyCpus" type="String"/>
         <entry name="showPercentages" type="Bool">
             <default>false</default>

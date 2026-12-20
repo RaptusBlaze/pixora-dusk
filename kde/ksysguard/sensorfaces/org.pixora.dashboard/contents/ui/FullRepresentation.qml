@@ -2,22 +2,62 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC
 import org.kde.ksysguard.faces as Faces
+import "Dashboard.js" as Dashboard
 
 Faces.SensorFace {
     id: root
     property bool compact: false
-    Layout.minimumWidth: compact ? 0 : 400
-    Layout.minimumHeight: compact ? 0 : 368
+    readonly property var settings: controller.faceConfiguration
+    readonly property int gap: compact ? 1 : Math.max(settings.showDividers ? 1 : 0, settings.moduleSpacing)
+    readonly property bool lines: !compact && settings.showDividers
+    readonly property var rows: Dashboard.rows(settings.moduleLayout).map(row =>
+        row.map(key => key === "memory" && settings.memoryMode === 3 ? "ring" : key))
+    readonly property var faces: ({
+        cpu: "cpupixels", memory: "memorygrid", ring: "pixelring", network: "network", gpu: "gpu"
+    })
+    readonly property var widths: ({cpu: 320, memory: 179, ring: 179, network: 280, gpu: 240})
+    readonly property var minimums: ({cpu: 158, memory: 170, ring: 150, network: 174, gpu: 180})
+
+    function heightFor(key, paired) {
+        switch (key) {
+        case "network": return settings.networkMode === 0 ? 150 : 76
+        case "gpu": return paired && settings.gpuMode === 0 ? 100 : 56
+        case "ring": return 212
+        case "memory": return 188
+        default: return 212
+        }
+    }
+    function sensorsFor(key) {
+        switch (key) {
+        case "network":
+            return ["network/all/download", "network/all/upload"].filter((_, i) =>
+                settings.networkMode === 0 || settings.networkMode === i + 1)
+        case "cpu":
+            return controller.highPrioritySensorIds.filter(id => /^cpu\/cpu\d+\/usage$/.test(id))
+        case "gpu":
+            return controller.highPrioritySensorIds.filter(id => /^gpu\/gpu\d+\/usage$/.test(id))
+        default:
+            return ["memory/physical/used", "memory/swap/used"].filter((_, i) =>
+                key === "ring" || settings.memoryMode === 0 || settings.memoryMode === i + 1)
+        }
+    }
+
+    Layout.minimumWidth: compact ? 0 : Math.max(...rows.map(row =>
+        row.reduce((sum, key) => sum + minimums[key], 0) + (row.length - 1) * gap))
+    Layout.minimumHeight: compact ? 0 : rows.reduce((sum, row) => sum + Math.max(...row.map(key =>
+        Math.ceil(heightFor(key, row.length === 2) * 0.72))), 0) + gap * (rows.length - 1)
     Layout.preferredWidth: 520
     Layout.preferredHeight: 440
 
     component Section: QQC.Control {
         id: section
-        required property string face
-        required property var ids
-        property var paletteMap: ({})
+        required property string key
+        readonly property string face: root.faces[key]
+        readonly property var ids: root.sensorsFor(key)
         Layout.fillWidth: true
         Layout.fillHeight: true
+        Layout.minimumWidth: root.compact ? 0 : root.minimums[key]
+        Layout.preferredWidth: root.widths[key]
         padding: 0
         background: null
         Faces.FaceLoader {
@@ -26,70 +66,69 @@ Faces.SensorFace {
             groupName: "Pixora-" + section.face
             sensors: section.ids
             faceId: "org.pixora." + section.face
-            colors: section.paletteMap
-            labels: root.controller.sensorLabels
+            colors: ({"network/all/download": "#70dacf", "network/all/upload": "#fbb954",
+                      "memory/physical/used": "#8fd3ff", "memory/swap/used": "#fbb954"})
+            labels: section.key === "ring"
+                ? Object.assign({"memory/physical/used": "RAM", "memory/swap/used": "Swap"},
+                                root.controller.sensorLabels)
+                : root.controller.sensorLabels
             updateRateLimit: root.controller.updateRateLimit
             readOnly: true
         }
         Component.onCompleted: {
             const child = loader.controller
             child.showTitle = false
-            if (face === "cpupixels") {
-                child.faceConfiguration.efficiencyCpus = Qt.binding(() => root.controller.faceConfiguration.efficiencyCpus)
-                child.faceConfiguration.showPercentages = Qt.binding(() => root.controller.faceConfiguration.showPercentages)
+            if (key === "cpu") {
+                child.faceConfiguration.efficiencyCpus = Qt.binding(() => root.settings.efficiencyCpus)
+                child.faceConfiguration.showPercentages = Qt.binding(() => root.settings.showPercentages)
             }
+            if (key === "ring") child.totalSensors = ["memory/physical/usedPercent"]
             contentItem = root.compact ? child.compactRepresentation : child.fullRepresentation
-            if (face === "gpu") {
+            if (key === "gpu") {
                 contentItem.gpu = Qt.binding(() => section.ids[0] ?? "")
+                contentItem.displayMode = Qt.binding(() => root.settings.gpuMode)
             }
         }
-    }
-
-    component Divider: Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: 1
-        color: "#51485b"
-        visible: !root.compact
     }
 
     contentItem: ColumnLayout {
-        spacing: root.compact ? 1 : 5
-        Section {
-            face: "network"
-            ids: ["network/all/download", "network/all/upload"]
-            paletteMap: ({"network/all/download": "#70dacf", "network/all/upload": "#fbb954"})
-            Layout.preferredHeight: 150
-        }
-        Divider {}
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredHeight: 212
-            spacing: root.compact ? 1 : 10
-            Section {
-                face: "cpupixels"
-                ids: root.controller.highPrioritySensorIds.filter(id => /^cpu\/cpu\d+\/usage$/.test(id))
-                Layout.preferredWidth: 320
-            }
-            Rectangle {
+        spacing: root.gap
+        Repeater {
+            model: root.rows
+            delegate: Item {
+                id: line
+                required property int index
+                required property var modelData
+                Layout.fillWidth: true
                 Layout.fillHeight: true
-                implicitWidth: 1
-                visible: !root.compact
-                color: "#51485b"
+                Layout.preferredHeight: Math.max(...modelData.map(key => root.heightFor(key, modelData.length === 2)))
+                Rectangle {
+                    visible: root.lines && line.index > 0
+                    y: -Math.ceil(root.gap / 2)
+                    width: parent.width
+                    height: 1
+                    color: "#51485b"
+                }
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: root.gap
+                    Repeater {
+                        model: line.modelData
+                        delegate: Section {
+                            required property int index
+                            required property string modelData
+                            key: modelData
+                            Rectangle {
+                                visible: root.lines && parent.index > 0
+                                x: -Math.ceil(root.gap / 2)
+                                width: 1
+                                height: parent.height
+                                color: "#51485b"
+                            }
+                        }
+                    }
+                }
             }
-            Section {
-                face: "memorygrid"
-                Layout.minimumWidth: root.compact ? 0 : 170
-                ids: ["memory/physical/used", "memory/swap/used"]
-                paletteMap: ({"memory/physical/used": "#8fd3ff", "memory/swap/used": "#fbb954"})
-                Layout.preferredWidth: 179
-            }
-        }
-        Divider {}
-        Section {
-            face: "gpu"
-            ids: root.controller.highPrioritySensorIds.filter(id => /^gpu\/gpu\d+\/usage$/.test(id))
-            Layout.preferredHeight: 56
         }
     }
 }
