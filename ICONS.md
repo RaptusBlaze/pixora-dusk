@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**250 new designs** · **164 aliases**
+**251 new designs** · **164 aliases**
 
 ### Applications
 
@@ -43,11 +43,12 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 </tr>
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/syncthing.svg"><img src="pixora/scalable/apps/syncthing.svg" alt="syncthing" width="48" height="48"></a><br>Syncthing</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/utilities-tweak-tool.svg"><img src="pixora/scalable/apps/utilities-tweak-tool.svg" alt="utilities-tweak-tool" width="48" height="48"></a><br>System Settings</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code.svg"><img src="pixora/scalable/apps/t3code.svg" alt="t3code" width="48" height="48"></a><br>T3 Code</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code-nightly.svg"><img src="pixora/scalable/apps/t3code-nightly.svg" alt="t3code-nightly" width="48" height="48"></a><br>T3 Code Nightly</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/wireshark.svg"><img src="pixora/scalable/apps/wireshark.svg" alt="wireshark" width="48" height="48"></a><br>Wireshark</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/wireshark.svg"><img src="pixora/scalable/apps/wireshark.svg" alt="wireshark" width="48" height="48"></a><br>Wireshark</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/youtube-music.svg"><img src="pixora/scalable/apps/youtube-music.svg" alt="youtube-music" width="48" height="48"></a><br>YouTube Music · Pear</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-classic.svg"><img src="pixora/scalable/apps/zen-browser-classic.svg" alt="zen-browser-classic" width="48" height="48"></a><br>Zen Browser · Classic</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-graphite.svg"><img src="pixora/scalable/apps/zen-browser-graphite.svg" alt="zen-browser-graphite" width="48" height="48"></a><br>Zen Browser · Graphite</td>

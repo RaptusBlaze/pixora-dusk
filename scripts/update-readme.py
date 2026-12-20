@@ -59,6 +59,7 @@ LABELS = {
     "temperature-normal": "Temperature", "camera-on-symbolic": "Camera active",
     "anydesk": "AnyDesk", "comfyui": "ComfyUI", "digikam": "digiKam",
     "handbrake": "HandBrake", "opendeck": "OpenDeck",
+    "utilities-tweak-tool": "System Settings",
     "filezilla": "FileZilla", "knotes": "KNotes", "kwin": "KWin", "kwrite": "KWrite",
     "kde-frameworks": "KDE Frameworks", "org.kde.kontact": "Kontact",
     "org.kde.plasma.pager": "Desktop pager", "rustdesk": "RustDesk",
