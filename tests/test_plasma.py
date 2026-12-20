@@ -17,6 +17,17 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 
 
 class PlasmaStyleTest(unittest.TestCase):
+    def test_focus_is_opt_in(self):
+        package = ROOT / "kde/kwin/effects/pixorafocus"
+        metadata = json.loads((package / "metadata.json").read_text())
+        self.assertFalse(metadata["KPlugin"]["EnabledByDefault"])
+        self.assertNotIn("pixorafocusEnabled", (ROOT / "scripts/install-global-theme.sh").read_text())
+        defaults = ElementTree.parse(package / "contents/config/main.xml")
+        ui = ElementTree.parse(package / "contents/ui/config.ui")
+        for name, value in (("Saturation", "45"), ("Brightness", "92"), ("Duration", "150")):
+            self.assertEqual(defaults.findtext(f".//{{*}}entry[@name='{name}']/{{*}}default"), value)
+            self.assertIsNotNone(ui.find(f".//widget[@name='kcfg_{name}']"))
+
     def test_window_switcher(self):
         defaults = configparser.ConfigParser()
         defaults.read(ROOT / "kde/plasma/look-and-feel/org.pixora.dusk/contents/defaults")

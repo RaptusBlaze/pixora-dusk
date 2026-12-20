@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PixoraFocusConfig</class>
+ <widget class="QWidget" name="PixoraFocusConfig">
+  <layout class="QFormLayout" name="formLayout">
+   <item row="0" column="0">
+    <widget class="QLabel" name="saturationLabel">
+     <property name="text"><string>Farbsättigung</string></property>
+     <property name="buddy"><cstring>kcfg_Saturation</cstring></property>
+    </widget>
+   </item>
+   <item row="0" column="1">
+    <widget class="QSpinBox" name="kcfg_Saturation">
+     <property name="suffix"><string> %</string></property>
+     <property name="maximum"><number>100</number></property>
+    </widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="brightnessLabel">
+     <property name="text"><string>Helligkeit</string></property>
+     <property name="buddy"><cstring>kcfg_Brightness</cstring></property>
+    </widget>
+   </item>
+   <item row="1" column="1">
+    <widget class="QSpinBox" name="kcfg_Brightness">
+     <property name="suffix"><string> %</string></property>
+     <property name="minimum"><number>30</number></property>
+     <property name="maximum"><number>100</number></property>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="durationLabel">
+     <property name="text"><string>Übergang</string></property>
+     <property name="buddy"><cstring>kcfg_Duration</cstring></property>
+    </widget>
+   </item>
+   <item row="2" column="1">
+    <widget class="QSpinBox" name="kcfg_Duration">
+     <property name="suffix"><string> ms</string></property>
+     <property name="maximum"><number>2000</number></property>
+     <property name="singleStep"><number>25</number></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+</ui>

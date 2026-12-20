@@ -82,6 +82,15 @@ Breeze in System Settings → Application Style to switch back. Applications
 drawing their own controls or using GTK may look different.
 Regenerate the SVG with `node scripts/generate-kvantum.mjs`.
 
+### Optional inactive window effect
+
+**Pixora Focus** is installed but disabled by default. To try it, search for
+Pixora Focus in System Settings → Desktop Effects. Its settings control
+inactive window saturation (45%), brightness (92%) and transition time
+(150 ms before KDE animation scaling). It leaves opacity unchanged and
+excludes the desktop, panels and Plasma widgets. Disable the effect to
+keep the standard Pixora frame and title colors with full-color content.
+
 ## Application launcher and system tray
 
 ![Example Kickoff menu and volume popup rendered with Plasma components](popups.png)

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+    <kcfgfile name=""/>
+    <group name="">
+        <entry name="Saturation" type="UInt"><default>45</default></entry>
+        <entry name="Brightness" type="UInt"><default>92</default></entry>
+        <entry name="Duration" type="UInt"><default>150</default></entry>
+    </group>
+</kcfg>
