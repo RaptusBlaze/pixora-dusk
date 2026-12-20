@@ -12,6 +12,7 @@ packages=(
     aurorae/themes/Pixora
     color-schemes/PixoraDusk.colors
     icons/PixoraDusk
+    ksysguard/sensorfaces/org.pixora.coregrid
     plasma/desktoptheme/pixora-dusk
     plasma/look-and-feel/org.pixora.dusk
     wallpapers/PixoraDusk

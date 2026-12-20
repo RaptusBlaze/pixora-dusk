@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.coregrid",
+        "Icon": "view-grid",
+        "Name": "Pixora Core Grid",
+        "Name[de]": "Pixora – CPU-Kacheln",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

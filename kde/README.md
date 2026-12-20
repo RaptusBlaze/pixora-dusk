@@ -57,6 +57,18 @@ Edit the drawing code in `scripts/generate-plasma.mjs` and run
 `node scripts/generate-plasma.mjs` from the repository root to regenerate
 the desktop style. Node.js is only needed for artwork changes.
 
+## Desktop widgets
+
+Standard desktop widgets share a stepped frame with a matching blur mask.
+For per-core load, select **Pixora Core Grid** in the System Monitor widget's
+appearance settings. Each tile shows the sensor value and a ten-segment
+meter. The meter turns gold at 70% and coral at 90%.
+
+KDE saves chart colors and labels per widget. The matching network colors
+are mint (`#70dacf`) for downloads and gold (`#fbb954`) for uploads.
+For memory, use sky blue (`#8fd3ff`) for RAM and gold for swap. The installer
+adds the face to the selector and leaves existing sensor settings intact.
+
 ## Installation
 
 Run from the repository root to install for your user and then activate.
