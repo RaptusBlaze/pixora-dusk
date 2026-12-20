@@ -62,8 +62,12 @@ copy the files. For icons alone, stop after that script and choose a Pixora
 variant in System Settings. See [local overrides and file types](ICONS.md#keep-a-system-wide-installation).
 
 Activation changes your appearance and keeps your panel layout.
-The [Theme Manager](kde/README.md#theme-manager) is experimental.
-[Login](kde/README.md#login-screen), [logout](kde/README.md#logout-screen) and
+For a guided installation with Plasma 6 and PySide6, run
+`python3 -B scripts/theme-manager.py` from the checkout and choose
+**Packages → Activate Pixora Dusk**. The experimental
+[Theme Manager](kde/README.md#theme-manager) previews changes, exports
+presets and can [uninstall local packages](kde/README.md#uninstall-local-packages).
+[Kitty](kde/README.md#kitty), [login](kde/README.md#login-screen), [logout](kde/README.md#logout-screen) and
 [Kvantum](kde/README.md#application-style) are optional.
 
 For source updates run `git pull --ff-only` and `./scripts/install-global-theme.sh --update`.

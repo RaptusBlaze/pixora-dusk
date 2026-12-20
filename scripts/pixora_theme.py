@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
@@ -10,6 +11,15 @@ DATA = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
 STATE = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "pixora"
 CYCLE = "org.pixora.daycycle"
 KEYS = {
+    "global": ("kdeglobals", "KDE", "LookAndFeelPackage"),
+    "icons": ("kdeglobals", "Icons", "Theme"),
+    "widget": ("kdeglobals", "KDE", "widgetStyle"),
+    "kvantum": ("Kvantum/kvantum.kvconfig", "General", "theme"),
+    "cursor": ("kcminputrc", "Mouse", "cursorTheme"),
+    "library": ("kwinrc", "org.kde.kdecoration2", "library"),
+    "decoration": ("kwinrc", "org.kde.kdecoration2", "theme"),
+    "border": ("kwinrc", "org.kde.kdecoration2", "BorderSize"),
+    "automatic": ("kwinrc", "org.kde.kdecoration2", "BorderSizeAuto"),
     "splash": ("ksplashrc", "KSplash", "Theme"),
     "terminal": ("konsolerc", "Desktop Entry", "DefaultProfile"),
     "switcher": ("kwinrc", "TabBox", "LayoutName"),
@@ -17,6 +27,82 @@ KEYS = {
     "style": ("plasmarc", "Theme", "name"),
 }
 MISSING = "__pixora_unset__"
+KITTY_THEME = "themes/Pixora Dusk.conf"
+KITTY_BLOCK = f"# BEGIN_KITTY_THEME\n# Pixora Dusk\ninclude {KITTY_THEME}\n# END_KITTY_THEME"
+
+
+def kitty_dir():
+    config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
+    return Path(os.getenv("KITTY_CONFIG_DIRECTORY") or config / "kitty")
+
+
+def kitty_config():
+    """Read only the native kitten theme block into the manager's undo history."""
+    path = kitty_dir() / "kitty.conf"
+    if path.is_symlink():
+        raise RuntimeError("Verknüpfte kitty.conf bitte direkt in Kitty verwalten.")
+    text = path.read_bytes().decode() if path.exists() else ""
+    block = re.search(r"^# BEGIN_KITTY_THEME\r?\n(?:#[^\n]*\n)*include [^\n]+\n# END_KITTY_THEME(?=\r?$)",
+                      text, re.MULTILINE)
+    markers = text.count("# BEGIN_KITTY_THEME"), text.count("# END_KITTY_THEME")
+    if markers != ((1, 1) if block else (0, 0)):
+        raise RuntimeError("Der Theme-Block in kitty.conf ist nicht eindeutig.")
+    return path, text, block
+
+
+def write_kitty(value):
+    path, text, block = kitty_config()
+    if value == MISSING:
+        if not block:
+            return
+        # Remove the extra line breaks added when there was no theme block.
+        appended = "\n" + block[0] + "\n"
+        if text.endswith(appended):
+            updated = text.removesuffix(appended)
+            if not updated and history().get("kitty", {}).get("created") == str(path):
+                path.unlink()
+                return
+        else:
+            updated = text[:block.start()] + text[block.end():]
+    elif block:
+        updated = text[:block.start()] + value + text[block.end():]
+    else:
+        updated = text + "\n" + value + "\n"
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
+        out.write(updated)
+    try:
+        if path.exists():
+            os.chmod(out.name, path.stat().st_mode & 0o777)
+        os.replace(out.name, path)
+    finally:
+        Path(out.name).unlink(missing_ok=True)
+
+
+def check_kitty():
+    directory = kitty_dir()
+    if any(directory.glob("*-theme.auto.conf")):
+        raise RuntimeError("Kitty verwendet automatische Farbschemata. Bitte in Kitty auswählen.")
+    kitty_config()  # Validate the existing include before installing any files.
+    target = directory / KITTY_THEME
+    source = ROOT / "kde/kitty" / KITTY_THEME
+    if target.is_symlink() or (target.exists() and target.read_bytes() != source.read_bytes()):
+        raise RuntimeError("Abweichende Kitty-Palette. Bitte zuerst die Pakete prüfen.")
+    return source, target
+
+
+def packages():
+    from pixora_packages import Packages
+    return Packages(DATA, STATE, kitty_dir())
+
+
+def apply_kitty():
+    source, target = check_kitty()
+    if not target.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as out:
+            out.write(source.read_bytes())
+        packages().record_created("kitty/" + KITTY_THEME)
+    change("kitty", KITTY_BLOCK)
 
 
 def run(*args):
@@ -27,18 +113,25 @@ def run(*args):
 
 
 def read(key):
+    if key == "kitty":
+        block = kitty_config()[2]
+        return block[0] if block else MISSING
     file, group, name = KEYS[key]
     return run("kreadconfig6", "--file", file, "--group", group, "--key", name, "--default", MISSING)
 
 
 def write(key, value):
-    if key in ("palette", "style") and value != MISSING:
+    if key == "kitty":
+        write_kitty(value)
+    elif key == "cursor" and value != MISSING:
+        run("plasma-apply-cursortheme", value)
+    elif key in ("palette", "style") and value != MISSING:
         run("plasma-apply-colorscheme" if key == "palette" else "plasma-apply-desktoptheme", value)
     else:
         file, group, name = KEYS[key]
         run("kwriteconfig6", "--file", file, "--group", group, "--key", name,
             "--delete" if value == MISSING else value)
-        if key == "switcher":
+        if key in ("switcher", "decoration", "library", "border", "automatic"):
             run("qdbus6", "org.kde.KWin", "/KWin", "reconfigure")
 
 
@@ -86,6 +179,9 @@ def apply_desktops(changes):
 
 
 def save(data):
+    if not data:
+        (STATE / "settings.json").unlink(missing_ok=True)
+        return
     STATE.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=STATE, delete=False) as out:
         json.dump(data, out, indent=2)
@@ -106,6 +202,8 @@ def change(key, value):
         raise RuntimeError("Extern geändert. Bitte zuerst den gespeicherten Stand prüfen.")
     if key not in data:
         data[key] = {"before": current}
+        if key == "kitty" and not (kitty_dir() / "kitty.conf").exists():
+            data[key]["created"] = str(kitty_dir() / "kitty.conf")
     data[key]["after"] = value
     save(data)
     try:
@@ -177,34 +275,39 @@ def restore(keys):
                 if not any(d["id"] == original["id"] and matches(d, original) for d in desktops()):
                     raise RuntimeError("Plasma hat den Hintergrund nicht wiederhergestellt.")
         else:
-            if read(key) not in (expected, original):
+            current = read(key)
+            if current not in (expected, original):
                 raise RuntimeError("Extern geänderte Einstellung bleibt erhalten.")
-            write(key, original)
+            if current != original:
+                write(key, original)
             if read(key) != original:
                 raise RuntimeError("KDE hat die Einstellung nicht wiederhergestellt.")
         del data[key]
         save(data)
 
 
-def terminal_profile(family, size):
+def terminal_profile(family, size, *, preview=False):
     """Use a separate immutable preset for each font selection."""
     import hashlib
     if not 7 <= size <= 32 or any(char in family for char in "\n\r,"):
         raise ValueError("Ungültige Schrift")
     directory = DATA / "konsole"
     base = directory / "PixoraDusk.profile"
-    if not base.is_file():
-        raise RuntimeError("Zuerst die Pixora-Pakete installieren.")
+    if not preview and not base.is_file():
+        raise RuntimeError("Bitte zuerst die Pixora-Pakete installieren.")
     if family == "DepartureMono Nerd Font" and size == 10:
         return base.name
     token = hashlib.sha256(f"{family}:{size}".encode()).hexdigest()[:12]
     profile = directory / f"Pixora-{token}.profile"
     content = (f"[Appearance]\nColorScheme=PixoraDusk\nFont={family},{size},-1,5,400,0,0,0,0,0\n"
                f"\n[General]\nName=Pixora · {family} {size}\nParent=FALLBACK/\n")
+    if profile.is_symlink():
+        raise RuntimeError("Konsole-Profil wurde extern geändert.")
     if profile.exists():
         if profile.read_text() != content:
             raise RuntimeError("Konsole-Profil wurde extern geändert.")
-    else:
+    elif not preview:
         with profile.open("x") as out:
             out.write(content)
+        packages().record_created("konsole/" + profile.name)
     return profile.name

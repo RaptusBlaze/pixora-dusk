@@ -15,9 +15,14 @@ wallpapers can override this default.
 
 ## Theme Manager
 
-**Experimental.** The German-language manager applies changes to your
+**Experimental.** The manager applies changes to your
 current Plasma session. Its undo history covers changes it made itself.
 Keep the checkout in place while using the application menu entry.
+
+The language selector at the bottom of the sidebar follows your system’s
+preferred languages, with English as the fallback. Choose **Deutsch** or
+**English** to switch immediately and remember your choice. This only
+changes the manager.
 
 ![Pixora Theme Manager with live wallpaper controls](manager.png)
 
@@ -25,18 +30,61 @@ Run `python3 -B scripts/theme-manager.py` with PySide6 and KDE Plasma 6.
 To add it to the application menu, run `scripts/install-manager.sh` from
 a permanent checkout. The launcher points to this checkout.
 
-Use **Pakete** to install or update the local packages. Each appearance
-page applies independently. The wallpaper preview uses the real plugin.
-Choose monitors, a phase and animation settings before applying.
-**Vorherige Einstellung** restores the saved selection for that page
-or the checked monitors. The manager stores previous settings in
-`$XDG_STATE_HOME/pixora/settings.json` (normally under `~/.local/state`).
-It refuses to overwrite settings changed outside the manager.
-The system login screen still has its own installer.
+### Review and apply
 
-**Farben** selects Dusk (blue), Ember (amber) or Mint (teal) for KDE
-applications. The Plasma style has its own palette. **Konsole** can
-create a separate profile for a chosen fixed-width font and size.
+**Packages** lists the local files, installed versions that differ from
+the checkout, and missing KDE tools. Choose **Activate Pixora Dusk** for
+the default desktop settings. This installs the appearance packages
+and selects the global theme, icons, colors,
+Plasma style, cursor, window decoration, splash, switcher and day cycle.
+Missing icon themes are linked from the checkout when needed. Existing
+icon overrides are preserved. The panel layout and login screen stay
+unchanged. Some settings take effect at the next login.
+
+The wallpaper page controls which screens participate. The default
+activation uses the checked displays, or all connected screens on a
+fresh installation with no selection. Konsole and Kitty are optional in
+the review dialog. **Update packages** only updates files.
+
+Each appearance page can be applied independently. The day cycle and
+Pixora splash use their actual QML. Select a color scheme, try a font
+size, click the example tabs or switch windows in the preview. The
+terminal samples use the project palettes. The thumbnail grid uses
+sample images so your open windows stay private.
+
+Review the proposed changes before confirming. Cancel leaves the
+desktop untouched. If a reviewed setting or package changes, reopen the
+preview. **Restore previous** restores the saved selection for that
+page or the checked monitors with a backup. A failed operation may
+leave earlier steps applied. Review the current state before retrying.
+
+### Presets
+
+Choose **Presets → Export selection** to save the configured choices in
+a JSON file. The menu includes switches for the terminal profiles.
+**Load preset** populates the controls without changing Plasma.
+**Apply selection** reviews the chosen settings together with the
+Pixora desktop defaults. Check the monitor numbers when moving between
+machines. Presets contain screen numbers and choices, never commands,
+backup files or the contents of your terminal configuration.
+
+### Uninstall local packages
+
+Open **Packages → Uninstall local packages**. The preview lists settings
+to restore, package backups to put back, files to remove and items to
+keep. The manager checks its records in `$XDG_STATE_HOME/pixora/`
+(normally `~/.local/state/pixora/`). It stores settings in
+`settings.json` and file paths and fingerprints in `packages.json`.
+Locally edited files, external changes and recognized active dependencies
+are kept. Switch away from remaining Pixora components and remove any
+widgets that still use them before running cleanup again.
+
+Older installations have no receipt. Select the additional cleanup
+option to include exact matches to this checkout and matching links.
+Review the list carefully, especially the application launcher and icon
+themes. Unmatched files, separate system packages, custom icon overrides,
+presets and backup directories remain. The optional login, logout and
+standalone Kvantum integrations have their own setup instructions.
 
 ## Day cycle
 
@@ -204,9 +252,19 @@ Active and inactive title bars match the toolbar background. Inactive
 windows use lavender-gray buttons, titles and a quieter border. Hovering
 over a window button restores its action color.
 
-The global theme defaults to Breeze so it can be used without extra
-packages. For Pixora controls in Qt Widgets applications such as Dolphin,
-install Kvantum for Qt 6 and run this after activating the global theme.
+The Theme Manager preserves your current Qt application style when
+activating Pixora Dusk or applying a preset. With the Qt 6 Kvantum plugin
+installed, select **Use Pixora Dusk with Kvantum** in the review dialog
+to switch both the application style and the Kvantum theme. This choice
+is local to the dialog. If Pixora Dusk is already active in Kvantum,
+the dialog shows its status and leaves the files and settings alone.
+Without the plugin, Breeze is the fallback for an unset style or an
+unavailable Kvantum selection. Other styles stay selected.
+
+The manager records changes for uninstall and preserves custom Kvantum
+files. Applying the global theme directly through Plasma uses Breeze.
+For Pixora controls in Qt Widgets applications such as Dolphin, install
+Kvantum for Qt 6 and run this after direct Plasma activation.
 
 ```sh
 scripts/enable-kvantum.sh
@@ -258,6 +316,31 @@ Open `konsole --profile PixoraDusk` to try the profile, or choose it in
 Konsole settings. It includes normal, intense and faint ANSI colors and
 uses DepartureMono Nerd Font at 10 pt. The manager can set the profile
 as the default for new windows.
+
+## Kitty
+
+Pixora Dusk shares Konsole’s 16 ANSI colors and adds a gold cursor,
+blue selection, split borders, tab colors and search highlights.
+
+In the Theme Manager, select **Kitty → Apply**. The manager
+installs the [palette](kitty/themes/Pixora%20Dusk.conf) and switches the
+theme include in `kitty.conf`. Restart Kitty to see the new colors.
+**Restore previous** restores the previous include. The manager
+leaves `current-theme.conf` untouched.
+
+If Kitty is installed, `scripts/install-global-theme.sh` registers the
+palette without activating it. To install just the palette from the
+checkout, copy it into Kitty’s themes directory and use the
+[Kitty theme picker](https://sw.kovidgoyal.net/kitty/kittens/themes/).
+
+```sh
+dir=${KITTY_CONFIG_DIRECTORY:-${XDG_CONFIG_HOME:-$HOME/.config}/kitty}
+install -Dm644 'kde/kitty/themes/Pixora Dusk.conf' "$dir/themes/Pixora Dusk.conf"
+kitten themes 'Pixora Dusk'
+```
+
+For automatic light and dark themes, use `kitten themes` interactively
+and save Pixora Dusk as the dark theme.
 
 ## Notifications
 
@@ -381,9 +464,11 @@ scripts/install-global-theme.sh
 plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 
-The installer checks all package destinations before copying and skips
+Run `scripts/install-global-theme.sh --dry-run` to inspect destinations
+without writing files. The installer uses Python 3.10 or later.
+It checks all package destinations before copying and skips
 identical packages. To update, use `scripts/install-global-theme.sh --update`.
-It moves differing Pixora packages to a unique backup
+It copies differing Pixora packages to a unique backup
 directory named `pixora-backup-*` under the data directory and prints
 its location. Keep this directory if you have local customizations.
 It preserves Pixora Dark overrides and links the pointer theme into

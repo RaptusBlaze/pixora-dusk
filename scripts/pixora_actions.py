@@ -1,0 +1,314 @@
+"""Read-only change plans shared by the preview and the confirmation step."""
+from dataclasses import dataclass, field
+import json
+import os
+from pathlib import Path
+import shutil
+
+import pixora_theme as theme
+from pixora_packages import CURSOR, ICONS, KITTY, KVANTUM, PACKAGES, Item
+
+DESKTOP = {
+    "global": "org.pixora.dusk", "icons": "pixora-dark",
+    "cursor": "PixoraDusk", "library": "org.kde.kwin.aurorae",
+    "decoration": "__aurorae__svg__Pixora", "border": "Tiny", "automatic": "false",
+}
+OPTIONS = {
+    "splash": ("org.pixora.dusk", "org.kde.breeze.desktop"),
+    "palette": ("PixoraDusk", "PixoraEmber", "PixoraMint", "BreezeDark"),
+    "style": ("pixora-dusk", "default"),
+    "switcher": ("org.pixora.dusk", "thumbnail_grid"),
+}
+TOOLS = {"palette": "plasma-apply-colorscheme", "style": "plasma-apply-desktoptheme",
+         "cursor": "plasma-apply-cursortheme", "wallpaper": "qdbus6", "switcher": "qdbus6",
+         "library": "qdbus6", "decoration": "qdbus6", "border": "qdbus6", "automatic": "qdbus6"}
+BASE = {"version": 1, **{k: values[0] for k, values in OPTIONS.items()},
+        "mode": 0, "panorama": True, "animate": True, "screens": [],
+        "terminal": False, "font": "DepartureMono Nerd Font", "size": 10, "kitty": False}
+
+
+def validate(preset):
+    if (not isinstance(preset, dict) or preset.keys() != BASE.keys()
+            or any(type(preset[k]) is not type(v) for k, v in BASE.items())
+            or preset["version"] != 1 or any(preset[k] not in choices for k, choices in OPTIONS.items())
+            or preset["mode"] not in range(5) or not 7 <= preset["size"] <= 32
+            or not 1 <= len(preset["font"]) <= 128 or not preset["font"].isprintable()
+            or "," in preset["font"] or not preset["font"].strip()
+            or any(type(i) is not int or i < 0 for i in preset["screens"])
+            or len(set(preset["screens"])) != len(preset["screens"])):
+        raise ValueError("Ungültige Voreinstellung.")
+    return preset
+
+
+def load_preset(path):
+    if path.stat().st_size > 16384:
+        raise ValueError("Ungültige Voreinstellung.")
+    try:
+        return validate(json.loads(path.read_text()))
+    except (RecursionError, json.JSONDecodeError) as exc:
+        raise ValueError("Ungültige Voreinstellung.") from exc
+
+
+def dependencies(keys):
+    keys = set(keys) - {"kitty"}
+    tools = {TOOLS[k] for k in keys if k in TOOLS}
+    if keys - {"wallpaper"}:
+        tools.update(("kreadconfig6", "kwriteconfig6"))
+    missing = [tool for tool in tools if not shutil.which(tool)]
+    if "decoration" in keys:
+        roots = [Path("/usr/lib/qt6/plugins"), Path("/usr/lib64/qt6/plugins"),
+                 *Path("/usr/lib").glob("*/qt6/plugins")]
+        roots.extend(Path(p) for p in os.getenv("QT_PLUGIN_PATH", "").split(":") if p)
+        if not any(list(root.glob("org.kde.kdecoration*/org.kde.kwin.aurorae*.so")) for root in roots):
+            missing.append("Aurorae")
+    return sorted(missing)
+
+
+@dataclass
+class Plan:
+    action: str
+    preset: dict
+    keys: tuple
+    legacy: bool = False
+    use_kvantum: bool = False
+    kvantum_status: str = ""
+    changes: dict = field(default_factory=dict)
+    files: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+    kept: list = field(default_factory=list)
+
+
+def kvantum_available():
+    # Check what this Qt 6 installation can load, even without kvantummanager.
+    try:
+        from PySide6.QtWidgets import QStyleFactory
+    except ImportError:
+        return False
+    return any(key.casefold() == "kvantum" for key in QStyleFactory.keys())
+
+
+def application_style(plan, packages):
+    current = theme.read("widget")
+    uses_kvantum = current.casefold() in ("kvantum", "kvantum-dark")
+    if not kvantum_available():
+        if plan.use_kvantum:
+            plan.errors.append("Kvantum (Qt 6)")
+        if current in ("", theme.MISSING) or uses_kvantum:
+            return {"widget": "Breeze"}
+        return {}
+
+    if uses_kvantum and theme.read("kvantum") == "PixoraDusk":
+        plan.kvantum_status = "active"
+        return {}
+    plan.kvantum_status = "available"
+    if not plan.use_kvantum:
+        return {}
+
+    item = packages.inspect(KVANTUM)
+    plan.files.append(item)
+    if item.action == "blocked":
+        plan.errors.append(str(item.path))
+    config = packages.config / theme.KEYS["kvantum"][0]
+    if config.is_symlink():
+        plan.errors.append(str(config))
+    # Select the theme before switching Qt to the plugin.
+    return {"kvantum": "PixoraDusk", "widget": current if uses_kvantum else "kvantum"}
+
+
+def protected_files(values, screens):
+    """Keep packages still referenced after restoration, including older Pixora installs."""
+    keep = set()
+    if values["kvantum"] == "PixoraDusk":
+        keep.add(KVANTUM)
+    if values["global"] == "org.pixora.dusk" or values["splash"] == "org.pixora.dusk":
+        keep.update(("plasma/look-and-feel/org.pixora.dusk", "wallpapers/PixoraDawn", "wallpapers/PixoraDusk"))
+    if values["icons"] in ICONS:
+        keep.update(f"icons/{name}" for name in ICONS)
+    if values["cursor"] == "PixoraDusk":
+        keep.update((CURSOR, "icons/PixoraDusk"))
+    if values["decoration"] == DESKTOP["decoration"]:
+        keep.add("aurorae/themes/Pixora")
+    if values["switcher"] == "org.pixora.dusk":
+        keep.add("kwin/tabbox/org.pixora.dusk")
+    if values["style"] == "pixora-dusk":
+        keep.update(("plasma/desktoptheme/pixora-dusk", "color-schemes/PixoraDusk.colors"))
+    keep.add(f'color-schemes/{values["palette"]}.colors')
+    if values["terminal"].startswith("Pixora"):
+        keep.update(("konsole/" + values["terminal"], "konsole/PixoraDusk.colorscheme"))
+    if theme.KITTY_THEME in values["kitty"] or values["kitty"] == "unknown":
+        keep.add(KITTY)
+    else:
+        _, config_text, block = theme.kitty_config()
+        if block:
+            config_text = config_text[:block.start()] + config_text[block.end():]
+        if theme.KITTY_THEME in config_text:
+            keep.add(KITTY)
+    for screen in screens:
+        keep.add("plasma/wallpapers/" + screen["plugin"])
+        keep.update(n for n in PACKAGES if n.startswith("wallpapers/") and n in screen.get("image", ""))
+    config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
+    applets = config / "plasma-org.kde.plasma.desktop-appletsrc"
+    if applets.exists():
+        content = applets.read_text()
+        if "org.pixora." in content:
+            keep.update(n for n in PACKAGES if n.startswith(("ksysguard/", "plasma/plasmoids/"))
+                        and Path(n).name in content)
+            if "org.pixora.dashboard" in content:
+                keep.update(n for n in PACKAGES if n.startswith("ksysguard/"))
+    if (theme.DATA / "dbus-1/services/org.kde.LogoutPrompt.service").exists():
+        keep.add("plasma/shells/org.pixora.dusk")
+    return keep
+
+
+def build(action, preset=None, keys=(), legacy=False, *, use_kvantum=False):
+    """No file creation, config writes or installation while building a plan."""
+    preset = validate(BASE if preset is None else preset)
+    plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy, use_kvantum)
+    packages = theme.packages()
+    if action in ("install", "all"):
+        plan.files = packages.install_plan(icons=action == "all")
+        plan.errors.extend(str(item.path) for item in plan.files if item.action == "blocked")
+        if action == "install":
+            return plan
+    history = theme.history()
+    if action in ("restore", "remove"):
+        targets = list(history) if action == "remove" else [k for k in keys if k in history]
+        screens = {d["id"]: d for d in theme.desktops()} if (
+            action == "remove" or any(k.startswith("screen-") for k in targets)) else {}
+        values = {k: theme.read(k) for k in theme.KEYS} if action == "remove" else {}
+        if action == "remove":
+            try:
+                values["kitty"] = theme.read("kitty")
+            except (RuntimeError, ValueError, OSError):
+                # Kitty may use a symlinked dotfile or an unmanaged theme block.
+                values["kitty"] = "unknown"
+        for key in targets:
+            entry = history[key]
+            before, after = entry["before"], entry["after"]
+            if key.startswith("screen-"):
+                current = screens.get(before["id"])
+                safe = current and (theme.matches(current, after) or theme.matches(current, before))
+                if safe:
+                    screens[before["id"]] = before
+            else:
+                current = values[key] if key in values else theme.read(key)
+                safe = current in (before, after)
+                if safe:
+                    values[key] = before
+            if safe:
+                plan.changes[key] = (current, before)
+            elif action == "remove":
+                plan.kept.append(key)
+            else:
+                plan.errors.append(key)
+        if action == "remove":
+            keep = protected_files(values, screens.values())
+            if any(k.startswith("screen-") for k in plan.kept):
+                keep.update(n for n in PACKAGES if "wallpapers/" in n)
+            plan.files = packages.removal_plan(legacy, keep)
+        plan.errors.extend(dependencies("wallpaper" if k.startswith("screen-") else k for k in plan.changes))
+        return plan
+
+    if action == "apply":
+        prerequisites = {
+            "wallpaper": "plasma/wallpapers/org.pixora.daycycle/metadata.json",
+            "terminal": "konsole/PixoraDusk.profile",
+            "style": "plasma/desktoptheme/pixora-dusk/metadata.json",
+            "palette": f'color-schemes/{preset["palette"]}.colors',
+            "switcher": "kwin/tabbox/org.pixora.dusk/metadata.json",
+            "splash": "plasma/look-and-feel/org.pixora.dusk/metadata.json",
+        }
+        for key in keys:
+            if key in prerequisites and (key not in OPTIONS or preset[key] != OPTIONS[key][-1]):
+                roots = [theme.DATA, *map(Path, (os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"))]
+                if key in ("terminal", "wallpaper"):
+                    roots = [theme.DATA]
+                if not any((root / prerequisites[key]).is_file() for root in roots):
+                    plan.errors.append("Bitte zuerst die Pixora-Pakete installieren.")
+    if action == "all":
+        keys = [*DESKTOP, *OPTIONS, *(k for k in ("terminal", "kitty") if preset[k])]
+        if preset["screens"]:
+            keys.append("wallpaper")
+    plan.errors.extend(dependencies(keys))
+    if plan.errors:
+        return plan
+    desktop = DESKTOP
+    if action == "all":
+        style = application_style(plan, packages)
+        desktop = {**DESKTOP, **style}
+        keys.extend(style)
+    for key in keys:
+        if key == "wallpaper":
+            by_screen = {d["screen"]: d for d in theme.desktops() if d["screen"] >= 0}
+            if (not preset["screens"] and action != "all") or not set(preset["screens"]).issubset(by_screen):
+                plan.errors.append("Bildschirm und Tageszeit auswählen.")
+            for screen in preset["screens"]:
+                if screen not in by_screen:
+                    continue
+                old = by_screen[screen]
+                name = f'screen-{old["id"]}'
+                new = dict(old, plugin=theme.CYCLE, **{k: preset[k] for k in ("mode", "panorama", "animate")})
+                if name in history and not theme.matches(old, history[name]["after"]):
+                    plan.errors.append("Dieser Hintergrund wurde außerhalb von Pixora geändert.")
+                if not theme.matches(old, new):
+                    plan.changes[name] = (old, new)
+            continue
+        old = theme.read(key)
+        if key == "kitty":
+            theme.check_kitty()
+            new = theme.KITTY_BLOCK
+            if not any(item.name == KITTY for item in plan.files):
+                item = packages.inspect(KITTY)
+                if item.action == "blocked":
+                    plan.errors.append(str(item.path))
+                plan.files.append(item)
+        elif key == "terminal":
+            new = theme.terminal_profile(preset["font"], preset["size"], preview=True)
+            target = theme.DATA / "konsole" / new
+            if new != "PixoraDusk.profile" and not target.exists() and old != new:
+                plan.files.append(Item("konsole/" + new, target, "profile", None))
+        else:
+            new = desktop[key] if key in desktop else preset[key]
+            if key == "library" and old == "org.kde.kwin.aurorae.v2":
+                new = old
+        if old != new:
+            if key in history and old != history[key]["after"]:
+                plan.errors.append("Extern geändert. Bitte zuerst den gespeicherten Stand prüfen.")
+            plan.changes[key] = (old, new)
+    return plan
+
+
+def execute(plan):
+    """Re-read settings and fingerprints so a stale dialog cannot authorize new changes."""
+    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy,
+                                    use_kvantum=plan.use_kvantum):
+        raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
+    packages = theme.packages()
+    if plan.action in ("remove", "restore"):
+        theme.restore(plan.changes)
+        if plan.action == "remove":
+            # A restored wallpaper or KConfig default can resolve to a different
+            # effective package. Never remove anything that became active.
+            checked = build("remove", legacy=plan.legacy)
+            if checked.files != plan.files:
+                raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
+            packages.remove(plan.files)
+        return
+    if plan.action in ("install", "all"):
+        packages.install([item for item in plan.files if item.action != "profile"], update=True)
+    elif plan.action == "apply" and "kitty" in plan.keys and "kitty" not in plan.changes:
+        theme.apply_kitty()
+    preset = plan.preset
+    screens = []
+    for key, (old, new) in plan.changes.items():
+        if key.startswith("screen-"):
+            screens.append(old["id"])
+        elif key == "kitty":
+            theme.apply_kitty()
+        elif key == "terminal":
+            theme.change(key, theme.terminal_profile(preset["font"], preset["size"]))
+        else:
+            theme.change(key, new)
+    if screens:
+        theme.wallpaper(screens, preset["mode"], preset["panorama"], preset["animate"])
+    return packages.backup

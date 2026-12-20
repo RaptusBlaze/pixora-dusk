@@ -1,30 +1,39 @@
 #!/usr/bin/env python3
 """Pixora desktop appearance manager for Plasma 6."""
+from pathlib import Path
+import json
+import shutil
 import subprocess
 import sys
 
-from PySide6.QtCore import Qt, QTimer, QUrl, QSize
-from PySide6.QtGui import QFont, QIcon, QPixmap
+from PySide6.QtCore import QIODevice, QSaveFile, QLocale, QSettings, Qt, QTimer, QUrl, QSize
+from PySide6.QtGui import QFont, QIcon
 from PySide6.QtQuickWidgets import QQuickWidget
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QFontComboBox, QFormLayout,
-    QFrame, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPushButton, QSpinBox,
+    QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QTreeWidget,
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
 import pixora_theme as theme
+import pixora_actions as actions
+import pixora_preview
+from pixora_packages import APP_ICON, LAUNCHER
+from pixora_review import Review, name, row
+from pixora_i18n import ENGLISH, NOTES, system_language
 
-KDE = theme.ROOT / "kde"
 PAGES = [
     ("Tageszeiten", "Hintergrund", "preferences-desktop-wallpaper"),
     ("Startbild", "Plasma-Start", "start-here-kde"),
     ("Farben", "Farbschema", "preferences-desktop-color"),
-    ("KRunner", "Plasma-Stil", "system-search"),
+    ("Plasma-Stil", "Plasma-Stil", "system-search"),
     ("Konsole", "Terminalprofil", "utilities-terminal"),
+    ("Kitty", "Kitty-Farbschema", "kitty"),
     ("Alt + Tab", "Fensterumschalter", "preferences-system-windows"),
     ("Pakete", "Installation", "arch-update"),
 ]
-KEYS = [None, "splash", "palette", "style", "terminal", "switcher", None]
+KEYS = [None, "splash", "palette", "style", "terminal", "kitty", "switcher", None]
+PHASES = ("Automatisch", "Morgen", "Tag", "Abend", "Nacht")
 STYLE = """
 QWidget {color:#f5ecdf;background:#211e29;font-size:14px}
 QFrame#side, QFrame#side QLabel {background:#2d2936}
@@ -40,8 +49,18 @@ QPushButton#nav:checked {background:#365982;border-left:3px solid #fbb954;color:
 QPushButton#apply {background:#8fd3ff;color:#211e29;font-weight:bold;border:1px solid #8fd3ff}
 QPushButton#apply:hover {background:#bde6ff}
 QPushButton:disabled {color:#968ca2}
+QPushButton#apply:disabled {background:#393346;color:#b1a6bd;border-color:#625565}
+QPushButton:focus, QComboBox:focus, QSpinBox:focus {border-color:#fbb954}
+QFrame#side QComboBox {padding:6px 8px}
 QComboBox QAbstractItemView {background:#2d2936;selection-background-color:#365982}
 QCheckBox {spacing:8px}
+QPushButton#remove {color:#ffaba5;border-color:#985e68}
+QTreeWidget {border:1px solid #51485b;outline:none}
+QTreeWidget::item {padding:5px}
+QTreeWidget::item:selected, QMenu::item:selected {background:#365982}
+QHeaderView::section {background:#393346;padding:6px;border:0;text-align:left}
+QMenu {background:#2d2936;border:1px solid #625565}
+QMenu::item {padding:8px 18px}
 """
 
 
@@ -61,11 +80,20 @@ def combo(items):
 
 
 class Manager(QMainWindow):
-    def __init__(self, preview=False):
+    def __init__(self, preview=False, settings=None):
         super().__init__()
         self.preview = preview
+        self.settings = settings or QSettings(QSettings.IniFormat, QSettings.UserScope, "pixora", "theme-manager")
+        self.system_code = system_language(QLocale.system().uiLanguages())
+        self.captions = []
+        self.message = ("",)
+        self.saved_keys = set()
+        self.drafts = set()
+        self.screen_numbers = {}
+        self.include = {}
+        self.package_items = []
         self.setWindowTitle("Pixora Theme Manager")
-        self.setWindowIcon(QIcon(str(KDE / "plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg")))
+        self.setWindowIcon(QIcon(str(APP_ICON)))
         self.resize(930, 666)
         self.setStyleSheet(STYLE)
         root = QWidget()
@@ -77,7 +105,13 @@ class Manager(QMainWindow):
         sidebar.setFixedWidth(204)
         nav = QVBoxLayout(sidebar)
         nav.setContentsMargins(14, 24, 14, 20)
-        nav.addWidget(label("  PIXORA", "brand"))
+        brand = QHBoxLayout()
+        brand.setContentsMargins(8, 0, 0, 0)
+        logo = QLabel()
+        logo.setPixmap(self.windowIcon().pixmap(32, 32))
+        brand.addWidget(logo)
+        brand.addWidget(label("PIXORA", "brand"), 1)
+        nav.addLayout(brand)
         nav.addWidget(label("   Theme Manager"))
         nav.addSpacing(24)
         self.buttons = QButtonGroup(self)
@@ -90,22 +124,57 @@ class Manager(QMainWindow):
             self.buttons.addButton(button, i)
             nav.addWidget(button)
         nav.addStretch()
+        self.presets = QPushButton()
+        menu = QMenu(self.presets)
+        self.preset_actions = []
+        for title, slot in [
+                ("Auswahl anwenden …", lambda: self.review("all", self.preset())),
+                ("Voreinstellung laden …", self.import_preset),
+                ("Auswahl exportieren …", self.export_preset)]:
+            action = menu.addAction(title)
+            action.triggered.connect(slot)
+            self.preset_actions.append((action, title))
+        menu.addSeparator()
+        for key, title in (("terminal", "Konsole einbeziehen"), ("kitty", "Kitty einbeziehen")):
+            action = menu.addAction(title)
+            action.setCheckable(True)
+            self.include[key] = action
+            self.preset_actions.append((action, title))
+        self.presets.setMenu(menu)
+        nav.addWidget(self.presets)
+        nav.addSpacing(8)
+        self.language = combo([(f"System ({self.system_code.upper()})", "system"),
+                               ("Deutsch", "de"), ("English", "en")])
+        preference = "de" if preview else self.settings.value("language", "system")
+        self.language.setCurrentIndex(max(0, self.language.findData(preference)))
+        language_label = self.caption("Sprache")
+        language_label.setBuddy(self.language)
+        nav.addWidget(language_label)
+        nav.addWidget(self.language)
+        nav.addSpacing(8)
         nav.addWidget(label("   KDE Plasma 6"))
         layout.addWidget(sidebar)
         body = QVBoxLayout()
         body.setContentsMargins(24, 20, 28, 22)
         body.setSpacing(14)
         layout.addLayout(body, 1)
+        heading = QHBoxLayout()
         self.title = label("", "title")
-        body.addWidget(self.title)
+        heading.addWidget(self.title, 1)
+        self.example = self.caption("Interaktive Vorschau")
+        self.example.setObjectName("note")
+        heading.addWidget(self.example)
+        body.addLayout(heading)
         self.view = QStackedWidget()
         self.view.setFixedHeight(264)
         self.scene = QQuickWidget()
         self.scene.setResizeMode(QQuickWidget.SizeRootObjectToView)
-        self.picture = QLabel()
-        self.picture.setAlignment(Qt.AlignCenter)
         self.view.addWidget(self.scene)
-        self.view.addWidget(self.picture)
+        self.inventory = QTreeWidget()
+        self.inventory.setRootIsDecorated(False)
+        self.inventory.setColumnCount(2)
+        self.inventory.setColumnWidth(0, 208)
+        self.view.addWidget(self.inventory)
         body.addWidget(self.view)
         self.note = label("")
         body.addWidget(self.note)
@@ -120,19 +189,20 @@ class Manager(QMainWindow):
             form.setVerticalSpacing(10)
             self.forms.addWidget(panel)
             if i == 0:
-                self.mode = combo([(name, n) for n, name in enumerate(
-                    ("Automatisch", "Morgen", "Tag", "Abend", "Nacht"))])
-                self.animate = QCheckBox("Animationen")
+                self.mode = combo([(name, n) for n, name in enumerate(PHASES)])
+                self.animate = QCheckBox()
                 self.panorama = QCheckBox("Panorama")
                 self.animate.setChecked(True)
                 self.screens = QHBoxLayout()
+                self.screens.setSpacing(22)
                 self.targets = {}
-                form.addRow("Tageszeit", self.mode)
-                form.addRow("Bildschirme", self.screens)
+                form.addRow(self.caption("Tageszeit"), self.mode)
+                form.addRow(self.caption("Bildschirme"), self.screens)
                 toggles = QHBoxLayout()
+                toggles.setSpacing(22)
                 toggles.addWidget(self.panorama)
                 toggles.addWidget(self.animate)
-                form.addRow("Darstellung", toggles)
+                form.addRow(self.caption("Darstellung"), toggles)
                 self.mode.currentIndexChanged.connect(self.refresh_scene)
                 self.animate.toggled.connect(self.refresh_scene)
                 self.panorama.toggled.connect(self.refresh_scene)
@@ -143,34 +213,60 @@ class Manager(QMainWindow):
                 self.sizebox = QSpinBox()
                 self.sizebox.setRange(7, 32)
                 self.sizebox.setValue(10)
-                self.sample = label("pixora  ~/Projekte  ❯  ls --color", "status")
-                form.addRow("Schrift", self.fontbox)
-                form.addRow("Punktgröße", self.sizebox)
-                form.addRow("Beispiel", self.sample)
+                self.sample = label("", "status")
+                form.addRow(self.caption("Schrift"), self.fontbox)
+                form.addRow(self.caption("Punktgröße"), self.sizebox)
+                form.addRow(self.caption("Beispiel"), self.sample)
                 self.fontbox.currentFontChanged.connect(self.font_preview)
                 self.sizebox.valueChanged.connect(self.font_preview)
                 self.font_preview()
-            elif i == 6:
-                form.addRow(label("Quelle\n" + str(theme.ROOT)))
+            elif KEYS[i] == "kitty":
+                palette = pixora_preview.terminal(True)
+                samples = QHBoxLayout()
+                for text, fg, bg in [
+                    ("Aktiver Tab", "active_tab_foreground", "active_tab_background"),
+                    ("Inaktiver Tab", "inactive_tab_foreground", "inactive_tab_background"),
+                    ("Auswahl", "selection_foreground", "selection_background"),
+                    ("Cursor", "cursor_text_color", "cursor"),
+                ]:
+                    swatch = self.caption(text)
+                    swatch.setAlignment(Qt.AlignCenter)
+                    swatch.setStyleSheet(f"color:{palette[fg]}; background:{palette[bg]}; padding:7px")
+                    samples.addWidget(swatch)
+                form.addRow("Pixora Dusk", samples)
+            elif KEYS[i] is None:
+                source = QLabel()
+                source.setTextFormat(Qt.PlainText)
+                source.setText(source.fontMetrics().elidedText(str(theme.ROOT), Qt.ElideMiddle, 420))
+                source.setToolTip(str(theme.ROOT))
+                form.addRow(self.caption("Quelle"), source)
+                self.full = QPushButton()
+                self.full.clicked.connect(self.activate)
+                form.addRow(self.full)
+                self.remove = QPushButton()
+                self.remove.setObjectName("remove")
+                self.remove.clicked.connect(lambda: self.review("remove"))
+                form.addRow(self.remove)
             else:
                 choices = {
                     1: [("Pixora Dawn", "org.pixora.dusk"), ("Breeze", "org.kde.breeze.desktop")],
-                    2: [(name, name) for name in ["PixoraDusk", "PixoraEmber", "PixoraMint", "BreezeDark"]],
+                    2: [(name, name.replace(" ", "")) for name in
+                        ("Pixora Dusk", "Pixora Ember", "Pixora Mint", "Breeze Dark")],
                     3: [("Pixora Dusk", "pixora-dusk"), ("Breeze", "default")],
-                    5: [("Pixora Dusk", "org.pixora.dusk"), ("Vorschauraster", "thumbnail_grid")],
+                    6: [("Pixora Dusk", "org.pixora.dusk"), ("Vorschauraster", "thumbnail_grid")],
                 }
                 self.options[i] = combo(choices[i])
-                form.addRow(PAGES[i][1], self.options[i])
+                form.addRow(self.caption(PAGES[i][1]), self.options[i])
                 if i == 2:
                     self.swatches = QLabel()
-                    form.addRow("Akzente", self.swatches)
+                    form.addRow(self.caption("Akzente"), self.swatches)
                     self.options[i].currentIndexChanged.connect(self.colors)
                     self.colors()
         self.status = label("", "status")
         body.addWidget(self.status)
         buttons = QHBoxLayout()
-        self.undo = QPushButton("Vorherige Einstellung")
-        self.apply = QPushButton("Übernehmen")
+        self.undo = QPushButton()
+        self.apply = QPushButton()
         self.apply.setObjectName("apply")
         self.undo.clicked.connect(lambda: self.execute(True))
         self.apply.clicked.connect(lambda: self.execute(False))
@@ -178,8 +274,98 @@ class Manager(QMainWindow):
         buttons.addStretch()
         buttons.addWidget(self.apply)
         body.addLayout(buttons)
+        for index, box in self.options.items():
+            box.activated.connect(lambda _, page=index: self.drafts.add(page))
+            box.currentIndexChanged.connect(self.render_preview)
+        self.sizebox.valueChanged.connect(self.render_preview)
+        self.fontbox.currentFontChanged.connect(self.render_preview)
+        self.sizebox.valueChanged.connect(lambda: self.drafts.add(4))
+        self.fontbox.currentFontChanged.connect(lambda: self.drafts.add(4))
+        self.mode.activated.connect(lambda: self.drafts.add(0))
+        self.panorama.clicked.connect(lambda: self.drafts.add(0))
+        self.animate.clicked.connect(lambda: self.drafts.add(0))
         self.buttons.idClicked.connect(self.select)
+        self.language.currentIndexChanged.connect(self.change_language)
+        self.retranslate()
+        if not preview:
+            self.read_choices()
         self.select(0)
+
+    def read_choices(self):
+        for index, box in self.options.items():
+            try:
+                position = box.findData(theme.read(KEYS[index]))
+                box.setCurrentIndex(max(0, position))
+            except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
+                # Page selection reports the detailed error without blocking the other pages.
+                continue
+
+    def caption(self, text):
+        widget = QLabel()
+        self.captions.append((widget, text))
+        return widget
+
+    def translate(self, text):
+        return ENGLISH.get(text, text) if self.english else text
+
+    def change_language(self):
+        if not self.preview:
+            self.settings.setValue("language", self.language.currentData())
+        self.retranslate()
+        self.render_preview()
+
+    def retranslate(self):
+        code = self.language.currentData()
+        self.english = (self.system_code if code == "system" else code) == "en"
+        self.presets.setText(self.translate("Voreinstellungen"))
+        for action, title in self.preset_actions:
+            action.setText(self.translate(title))
+        self.full.setText(self.translate("Pixora Dusk aktivieren …"))
+        self.remove.setText(self.translate("Lokale Installation entfernen …"))
+        if self.package_items:
+            self.inventory_text()
+        self.language.setAccessibleName(self.translate("Sprache"))
+        for index, (name, _, _) in enumerate(PAGES):
+            self.buttons.button(index).setText("  " + self.translate(name))
+        for widget, text in self.captions:
+            widget.setText(self.translate(text))
+        for index, phase in enumerate(PHASES):
+            self.mode.setItemText(index, self.translate(phase))
+        self.animate.setText(self.translate("Animationen"))
+        self.sample.setText("pixora  ~/Projects  ❯  ls --color" if self.english else "pixora  ~/Projekte  ❯  ls --color")
+        self.options[6].setItemText(1, self.translate("Vorschauraster"))
+        self.undo.setText(self.translate("Vorherige Einstellung"))
+        self.page_text(self.forms.currentIndex())
+        self.show_status(*self.message)
+
+    def page_text(self, index):
+        self.title.setText(self.translate(PAGES[index][1]))
+        self.example.setVisible(1 < index < 7)
+        self.note.setText(NOTES[index][int(self.english)])
+        packages = index != 0 and KEYS[index] is None
+        self.undo.setVisible(not packages)
+        self.apply.setText(self.translate("Pakete aktualisieren" if packages else "Übernehmen"))
+
+    def show_status(self, text="", *values):
+        self.message = (text, *values)
+        translated = self.translate(text)
+        if values:
+            translated = translated.format(*(self.translate(value) for value in values))
+        self.status.setText(translated)
+
+    def update_actions(self):
+        index = self.forms.currentIndex()
+        if index == 0:
+            selected = [ident for ident, box in self.targets.items() if box.isChecked()]
+            self.apply.setEnabled(bool(selected))
+            self.undo.setEnabled(any(f"screen-{ident}" in self.saved_keys for ident in selected))
+            if not selected:
+                self.show_status("Mindestens einen Bildschirm auswählen.")
+            else:
+                self.show_status()
+        else:
+            self.apply.setEnabled(True)
+            self.undo.setEnabled(KEYS[index] in self.saved_keys)
 
     def colors(self):
         values = [("#365982", "#8fd3ff"), ("#854539", "#fbb954"),
@@ -189,6 +375,19 @@ class Manager(QMainWindow):
 
     def font_preview(self):
         self.sample.setStyleSheet(f'font: {self.sizebox.value()}pt "{self.fontbox.currentFont().family()}"')
+
+    def render_preview(self):
+        index = self.forms.currentIndex()
+        if index == 7:
+            self.scene.setSource(QUrl())
+            return
+        try:
+            pixora_preview.update(self.scene, index, self.options, self.english,
+                                  self.fontbox.currentFont().family(), self.sizebox.value())
+            self.refresh_scene()
+        except (RuntimeError, ValueError, OSError, KeyError) as exc:
+            self.scene.setSource(QUrl())
+            self.show_status(str(exc))
 
     def refresh_scene(self):
         item = self.scene.rootObject()
@@ -201,6 +400,7 @@ class Manager(QMainWindow):
         while self.screens.count():
             self.screens.takeAt(0).widget().deleteLater()
         self.targets.clear()
+        self.screen_numbers.clear()
         rows = ([dict(id=n, screen=n, plugin=theme.CYCLE, panorama=True, mode=0, animate=True)
                  for n in range(2)] if self.preview else theme.desktops())
         for row in rows:
@@ -209,6 +409,9 @@ class Manager(QMainWindow):
             check = QCheckBox("Monitor " + str(row["screen"] + 1))
             active = row["plugin"] == theme.CYCLE
             check.setChecked(active or "PixoraDuskPanorama" in row.get("image", ""))
+            self.screen_numbers[row["id"]] = row["screen"]
+            check.clicked.connect(lambda: self.drafts.add(0))
+            check.toggled.connect(self.update_actions)
             self.targets[row["id"]] = check
             self.screens.addWidget(check)
         active = next((row for row in rows if row["plugin"] == theme.CYCLE), None)
@@ -222,34 +425,27 @@ class Manager(QMainWindow):
     def select(self, index):
         self.buttons.button(index).setChecked(True)
         self.forms.setCurrentIndex(index)
-        self.title.setText(PAGES[index][1])
-        self.note.setText([
-            "Ab 05 Uhr Morgenlicht, ab 09 Uhr Tag, ab 17 Uhr Abend und ab 21 Uhr Nacht. Panorama verbindet Querformat links und Hochformat rechts.",
-            "Pixora Dawn wird beim Start der Sitzung mit jeder Ladestufe heller. Die Vorschau zeigt Stufe vier von sechs.",
-            "Die Akzentfarbe gilt für KDE-Anwendungen. Plasma und Kvantum verwenden teilweise eigene Farben.",
-            "KRunner verwendet den Plasma-Stil. Die Auswahl ändert auch Startmenü, Systemleiste und Plasma-Widgets.",
-            "Farbe und Schrift gelten für neue Konsole-Fenster. Bestehende Profile bleiben erhalten.",
-            "Das Raster zeigt die geöffneten Fenster beim Wechsel mit Alt + Tab.",
-            "Installiert die lokalen Pixora-Pakete und sichert abweichende Versionen vor der Aktualisierung. Die systemweite Anmeldung bleibt unverändert."
-        ][index])
-        self.undo.setVisible(index != 6)
-        self.apply.setText("Pakete aktualisieren" if index == 6 else "Übernehmen")
-        self.status.setText("")
-        self.view.setCurrentIndex(0 if index < 2 else 1)
-        if index < 2:
-            source = ["plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml",
-                      "plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml"][index]
-            self.scene.setSource(QUrl.fromLocalFile(str(KDE / source)))
-            if index == 1 and self.scene.rootObject():
-                self.scene.rootObject().setProperty("stage", 4)
-        else:
-            self.scene.setSource(QUrl())
-            image = QPixmap(str(KDE / (["", "", "controls", "runner", "konsole", "switcher", "desktop"][index] + ".png")))
-            self.picture.setPixmap(image.scaled(650, 264, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.page_text(index)
+        self.show_status()
+        self.apply.setEnabled(False)
+        self.undo.setEnabled(False)
+        self.saved_keys.clear()
+        self.view.setCurrentIndex(1 if index == 7 else 0)
+        self.render_preview()
         try:
             if index == 0:
-                self.load_screens()
+                if 0 not in self.drafts:
+                    self.load_screens()
                 self.refresh_scene()
+            elif index == 7:
+                self.package_items = theme.packages().install_plan()
+                self.inventory_text()
+            elif KEYS[index] == "kitty":
+                active = theme.read("kitty")
+                if active == theme.KITTY_BLOCK:
+                    self.show_status("Aktiv · {}", "Pixora Dusk")
+                else:
+                    self.show_status("Kitty verwendet die bisherige Farbauswahl.")
             elif KEYS[index]:
                 active = theme.read(KEYS[index])
                 if index == 4 and active.startswith("Pixora") and "/" not in active:
@@ -258,46 +454,142 @@ class Manager(QMainWindow):
                         font = QFont()
                         if font.fromString(theme.run("kreadconfig6", "--file", str(profile),
                                                    "--group", "Appearance", "--key", "Font")):
-                            self.fontbox.setCurrentFont(font)
-                            self.sizebox.setValue(font.pointSize())
-                self.status.setText("Aktiv · " + ("KDE-Standard" if active == theme.MISSING else active))
+                            if 4 not in self.drafts:
+                                self.fontbox.setCurrentFont(font)
+                                self.sizebox.setValue(font.pointSize())
+                                self.drafts.discard(4)
+                            active = f"Pixora · {font.family()} {font.pointSize()} pt"
                 if index in self.options and self.options[index].findData(active) >= 0:
-                    self.options[index].setCurrentIndex(self.options[index].findData(active))
-            history = theme.history()
-            self.undo.setEnabled(any(k.startswith("screen-") for k in history) if index == 0 else KEYS[index] in history)
+                    box = self.options[index]
+                    position = box.findData(active)
+                    if index not in self.drafts:
+                        box.setCurrentIndex(position)
+                    active = "Vorschauraster" if active == "thumbnail_grid" else box.itemText(position)
+                self.show_status("Aktiv · {}", "KDE-Standard" if active == theme.MISSING else active)
+            self.saved_keys = set(theme.history())
+            self.update_actions()
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
-            self.status.setText(str(exc))
+            self.show_status(str(exc))
+
+    def inventory_text(self):
+        self.inventory.clear()
+        en = self.english
+        self.inventory.setHeaderLabels(("Status", ("Paket / Programm", "Package / tool")[en]))
+        missing = actions.dependencies([*actions.DESKTOP, *actions.OPTIONS, "wallpaper"])
+        for tool in missing:
+            row(self.inventory, ("Fehlt", "Missing")[en], tool)
+        if not missing:
+            row(self.inventory, ("Verfügbar", "Available")[en], ("KDE-Werkzeuge", "KDE tools")[en])
+        kvantum = ("Verfügbar", "Available") if actions.kvantum_available() else ("Optional · fehlt", "Optional · missing")
+        row(self.inventory, kvantum[en], "Kvantum (Qt 6)")
+        for app in ("konsole", "kitty"):
+            if not shutil.which(app):
+                row(self.inventory, ("Optional · fehlt", "Optional · missing")[en], app)
+        for item in sorted(self.package_items, key=lambda it: it.action == "same"):
+            status = {"replace": ("Abweichend", "Different"), "add": ("Nicht installiert", "Not installed")}
+            text = status[item.action][en] if item.action in status else name(item.action, en)
+            row(self.inventory, text, item.name).setToolTip(1, str(item.path))
+
+    def preset(self):
+        return dict(actions.BASE, **{KEYS[i]: box.currentData() for i, box in self.options.items()},
+                    **{key: option.isChecked() for key, option in self.include.items()},
+                    mode=self.mode.currentIndex(), panorama=self.panorama.isChecked(),
+                    animate=self.animate.isChecked(), font=self.fontbox.currentFont().family(),
+                    size=self.sizebox.value(),
+                    screens=[self.screen_numbers[k] for k, box in self.targets.items() if box.isChecked()])
+
+    def activate(self):
+        screens = self.preset()["screens"]
+        if not screens and 0 not in self.drafts:
+            screens = list(self.screen_numbers.values())
+        self.review("all", dict(actions.BASE, screens=screens, panorama=len(screens) > 1))
+
+    def export_preset(self):
+        path, _ = QFileDialog.getSaveFileName(self, self.translate("Auswahl exportieren …"), "Pixora.json", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            content = json.dumps(actions.validate(self.preset()), indent=2).encode()
+            out = QSaveFile(path)
+            if not out.open(QIODevice.WriteOnly) or out.write(content) != len(content) or not out.commit():
+                raise OSError(out.errorString())
+            self.show_status("Voreinstellung gespeichert.")
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
+
+    def import_preset(self):
+        path, _ = QFileDialog.getOpenFileName(self, self.translate("Voreinstellung laden …"), "", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            self.load_preset(actions.load_preset(Path(path)))
+        except (ValueError, OSError) as exc:
+            QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
+
+    def load_preset(self, preset):
+        actions.validate(preset)
+        if not set(preset["screens"]).issubset(self.screen_numbers.values()):
+            raise ValueError("Bildschirm nicht mehr verfügbar.")
+        self.drafts.update([0, 4, *self.options])
+        for key, option in self.include.items():
+            option.setChecked(preset[key])
+        for index, box in self.options.items():
+            box.setCurrentIndex(box.findData(preset[KEYS[index]]))
+        self.mode.setCurrentIndex(preset["mode"])
+        self.panorama.setChecked(preset["panorama"])
+        self.animate.setChecked(preset["animate"])
+        self.fontbox.setCurrentFont(QFont(preset["font"]))
+        self.sizebox.setValue(preset["size"])
+        for ident, box in self.targets.items():
+            box.setChecked(self.screen_numbers[ident] in preset["screens"])
+        self.select(0)
+        self.show_status("Geladen. Mit „Auswahl anwenden“ prüfen und aktivieren.")
 
     def execute(self, undo):
-        if self.preview:
-            return
         index = self.forms.currentIndex()
         key = KEYS[index]
-        ids = [k for k, box in self.targets.items() if box.isChecked()]
+        if undo:
+            keys = [f"screen-{k}" for k, box in self.targets.items() if box.isChecked()] if index == 0 else [key]
+            self.review("restore", keys=keys)
+        elif index == 7:
+            self.review("install")
+        else:
+            self.review("apply", self.preset(), [key or "wallpaper"])
+
+    def review(self, action, preset=None, keys=()):
+        if self.preview:
+            return
         try:
-            if undo:
-                keys = [f"screen-{n}" for n in ids] if index == 0 else [key]
-                if not any(k in theme.history() for k in keys):
-                    raise ValueError("Für diese Auswahl ist keine Sicherung vorhanden.")
-                theme.restore(keys)
-            elif index == 0:
-                theme.wallpaper(ids, self.mode.currentIndex(), self.panorama.isChecked(), self.animate.isChecked())
-            elif index == 6:
-                result = theme.run(str(theme.ROOT / "scripts/install-global-theme.sh"), "--update")
-                self.status.setText(result)
+            dialog = Review(self, actions.build(action, preset, keys))
+            if not dialog.exec():
                 return
-            elif index == 4:
-                theme.change(key, theme.terminal_profile(self.fontbox.currentFont().family(), self.sizebox.value()))
+            backup = actions.execute(dialog.plan)
+            index = self.forms.currentIndex()
+            if action in ("all", "remove"):
+                self.drafts.clear()
+                self.read_choices()
+                if action == "all":
+                    for key, option in self.include.items():
+                        option.setChecked(dialog.plan.preset[key])
+                if index != 0:
+                    self.load_screens()
             else:
-                theme.change(key, self.options[index].currentData())
+                self.drafts.discard(index)
             self.select(index)
-            self.status.setText("Vorherige Einstellung wiederhergestellt." if undo else "Auswahl übernommen.")
+            if backup:
+                self.show_status("Sicherung · {}", str(backup))
+            else:
+                self.show_status({"restore": "Vorherige Einstellung wiederhergestellt.",
+                                  "install": "Pakete installiert.", "remove": "Entfernung abgeschlossen."
+                                 }.get(action, "Auswahl übernommen."))
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
-            QMessageBox.warning(self, "Pixora", str(exc))
+            QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
+    app.setDesktopFileName(Path(LAUNCHER).stem)
+    app.setWindowIcon(QIcon(str(APP_ICON)))
     demo = "--preview" in sys.argv
     window = Manager(preview=demo)
     window.show()
@@ -307,5 +599,6 @@ if __name__ == "__main__":
         def capture():
             window.grab().save(sys.argv[sys.argv.index("--preview") + 1])
             app.quit()
-        QTimer.singleShot(800, capture)
+        # Allow the initial three-second automatic wallpaper transition to finish.
+        QTimer.singleShot(3400, capture)
     sys.exit(app.exec())

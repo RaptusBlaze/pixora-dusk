@@ -23,7 +23,7 @@ class PlasmaStyleTest(unittest.TestCase):
         metadata = json.loads((ROOT / "kde" / shell / "metadata.json").read_text())
         self.assertEqual(metadata["KPackageStructure"], "Plasma/Shell")
         self.assertEqual(metadata["KPlugin"]["Id"], shell.name)
-        installer = (ROOT / "scripts/install-global-theme.sh").read_text()
+        installer = (ROOT / "scripts/dusk-packages.txt").read_text()
         self.assertIn(str(shell), installer)
         service = Path("dbus-1/services/org.kde.LogoutPrompt.service")
         self.assertNotIn(str(service), installer)
@@ -51,7 +51,7 @@ class PlasmaStyleTest(unittest.TestCase):
         package = ROOT / "kde/kwin/effects/pixorafocus"
         metadata = json.loads((package / "metadata.json").read_text())
         self.assertFalse(metadata["KPlugin"]["EnabledByDefault"])
-        self.assertNotIn("pixorafocusEnabled", (ROOT / "scripts/install-global-theme.sh").read_text())
+        self.assertNotIn("pixorafocusEnabled", (ROOT / "scripts/dusk-packages.txt").read_text())
         defaults = ElementTree.parse(package / "contents/config/main.xml")
         ui = ElementTree.parse(package / "contents/ui/config.ui")
         for name, value in (("Saturation", "45"), ("Brightness", "92"), ("Duration", "150")):
@@ -68,10 +68,10 @@ class PlasmaStyleTest(unittest.TestCase):
         self.assertEqual(metadata["KPlugin"]["Id"], name)
         self.assertTrue((package / "contents/ui/main.qml").is_file())
         self.assertIn(str(package.relative_to(ROOT / "kde")),
-                      (ROOT / "scripts/install-global-theme.sh").read_text())
+                      (ROOT / "scripts/dusk-packages.txt").read_text())
 
     def test_sensor_faces(self):
-        installer = (ROOT / "scripts/install-global-theme.sh").read_text()
+        installer = (ROOT / "scripts/dusk-packages.txt").read_text()
         for name in ("coregrid", "cpupixels", "pixelring", "memorygrid", "network", "gpu", "dashboard"):
             face = ROOT / "kde/ksysguard/sensorfaces" / ("org.pixora." + name)
             with self.subTest(face=name):
@@ -83,7 +83,7 @@ class PlasmaStyleTest(unittest.TestCase):
                     self.assertTrue((face / "contents" / path).is_file(), path)
 
     def test_monitor_presets(self):
-        installer = (ROOT / "scripts/install-global-theme.sh").read_text()
+        installer = (ROOT / "scripts/dusk-packages.txt").read_text()
         for name in ("gpu", "dashboard"):
             app = ROOT / "kde/plasma/plasmoids" / ("org.pixora." + name)
             metadata = json.loads((app / "metadata.json").read_text())
