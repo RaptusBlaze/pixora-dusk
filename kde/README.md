@@ -2,8 +2,8 @@
 
 ![Illustrative preview of Pixora Dusk](plasma/look-and-feel/org.pixora.dusk/contents/previews/preview.png)
 
-Install Pixora Dark first. This package uses Plasma 6, the Breeze application
-style and KWin's Aurorae SVG decoration engine. The ivory and gold cursor
+Install Pixora Dark first. This package uses Plasma 6 and KWin's Aurorae
+SVG decoration engine. The optional Qt Widgets style requires Kvantum. The ivory and gold cursor
 theme includes 36 designs, with animated wait and progress indicators.
 Breeze supplies a fallback for unknown cursor names. Run
 `node scripts/generate-cursors.mjs` from the repository root to rebuild
@@ -40,8 +40,29 @@ to any screen edge. The preview shows example app icons and states.
 The style supplies SVGs for panels, task buttons, separators, tooltips, buttons,
 checkboxes, radio buttons, switches, sliders, progress bars, scrollbars, busy
 indicators, text fields and list items. It applies to Plasma components such
-as the volume popup. Ordinary application controls still use Breeze.
+as the volume popup and the segmented volume and brightness indicators.
 Launcher icons and panel layouts remain user settings.
+
+## Application style
+
+Active and inactive title bars match the toolbar background. Inactive
+windows use lavender-gray buttons, titles and a quieter border. Hovering
+over a window button restores its action color.
+
+The global theme defaults to Breeze so it can be used without extra
+packages. For Pixora controls in Qt Widgets applications such as Dolphin,
+install Kvantum for Qt 6 and run this after activating the global theme.
+
+```sh
+scripts/enable-kvantum.sh
+```
+
+This installs the style under `$XDG_CONFIG_HOME/Kvantum` (normally
+`~/.config/Kvantum`), selects PixoraDusk in Kvantum and sets the KDE
+application style. Reopen applications to pick up the change. Select
+Breeze in System Settings → Application Style to switch back. Applications
+drawing their own controls or using GTK may look different.
+Regenerate the SVG with `node scripts/generate-kvantum.mjs`.
 
 ## Application launcher and system tray
 
