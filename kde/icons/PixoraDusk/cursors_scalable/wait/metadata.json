@@ -1,0 +1,58 @@
+[
+  {
+    "filename": "wait-0.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-1.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-2.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-3.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-4.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-5.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-6.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  },
+  {
+    "filename": "wait-7.svg",
+    "hotspot_x": 7,
+    "hotspot_y": 7,
+    "nominal_size": 16,
+    "delay": 90
+  }
+]
