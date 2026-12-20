@@ -42,6 +42,28 @@ wallpaper packages installed alongside the plugin.
 Plasma continues to provide the clock, password field and media controls.
 Choosing the lock wallpaper leaves the desktop and login screen unchanged.
 
+## Logout screen
+
+![Pixora session menu with sleep, restart, shutdown, logout and cancel actions](logout.png)
+
+The logout prompt uses the Pixora sunset, large action tiles and a gold focus
+marker. Plasma decides which options are available. It still handles keyboard
+navigation, Escape, countdowns, update choices and warnings about other users.
+On a pair of landscape and portrait displays the background uses the two
+panorama crops. The controls follow the pointer between screens.
+
+On Plasma 6.8 with the standard desktop shell under `/usr/share`, run
+`scripts/enable-logout.sh` after installing the theme. It adds a user-level
+`org.kde.LogoutPrompt.service` that starts KDE's normal logout greeter with
+`PLASMA_DEFAULT_SHELL=org.pixora.dusk` for that process only. The desktop,
+lock screen and login manager keep their existing shell settings.
+
+This override persists across global theme changes. Run
+`scripts/enable-logout.sh --disable` before removing Pixora to restore the
+distribution's prompt. The script refuses to overwrite unrelated service
+files. The styling depends on the structure of Plasma's installed QML.
+Recheck the preview after Plasma upgrades.
+
 ## Panels and controls
 
 ![Plasma controls and example task states](controls.png)
@@ -235,14 +257,15 @@ python3 scripts/update-readme.py --kde-only --check
 ```
 
 To render the desktop, controls, launcher and tray, notification, transfer,
-Alt+Tab grid and volume indicator again, run `scripts/render-previews.sh`.
+Alt+Tab grid, logout prompt and volume indicator again, run `scripts/render-previews.sh`.
 It renders [sample scenes](../scripts/previews) with the checkout's theme
 in a private D-Bus session and updates the gallery. It does not capture
-open windows, send desktop notifications or apply the theme.
+open windows, send desktop notifications or apply the theme. The logout
+preview uses a sample profile and has no session actions connected.
 
 The renderer was tested on Plasma 6.8 with Qt 6, the Plasma notifications
-applet, KI18n QML development headers, a C++17 compiler, pkg-config and
-dbus-run-session. It uses the applet's bundled QML, which can vary by
+applet, the standard Plasma desktop shell, KI18n QML development headers,
+a C++17 compiler, pkg-config and dbus-run-session. It uses the applet's bundled QML, which can vary by
 Plasma version. Fonts, translations and scaling can also affect the output.
 The Qt Widgets demo, dashboard examples and panorama are separate PNG
 inputs. Replace those files when the corresponding designs change.

@@ -32,11 +32,13 @@ kf_include=$(pkg-config --variable=prefix Qt6Core)/include/KF6
     render.cpp -o "$tmp/render" $(pkg-config --cflags --libs Qt6Quick Qt6Widgets) -lKF6I18nQml
 export XDG_RUNTIME_DIR="$tmp/runtime" XDG_CONFIG_HOME="$tmp/config" XDG_CACHE_HOME="$tmp/cache"
 export XDG_DATA_HOME="$tmp/data" HOME="$tmp" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$tmp/no-system-bus"
+unset SESSION_MANAGER
 if locale -a | grep -Eix "de_DE.utf-?8" >/dev/null; then export LC_ALL=de_DE.UTF-8; fi
 export QT_QPA_PLATFORMTHEME=kde KIRIGAMI_PLATFORM=Plasma QT_FORCE_STDERR_LOGGING=1
 unset QT_SCALE_FACTOR QT_SCREEN_SCALE_FACTORS QT_FONT_DPI DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS QT_STYLE_OVERRIDE
 # Desktop embeds the transfer popup, so render that first.
-for scene in Controls Popups Notification Transfer Switcher Volume Desktop; do
+for scene in Controls Popups Notification Transfer Switcher Volume Logout Desktop; do
     echo "Rendering $scene"
     timeout -k 2 15 dbus-run-session --config-file="$tmp/bus.conf" -- \
         "$tmp/render" "$scene" "$tmp/output" > "$tmp/log" 2>&1 || { cat "$tmp/log" >&2; exit 1; }

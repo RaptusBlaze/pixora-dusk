@@ -14,6 +14,10 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![Panorama across the two displays](panorama.png)](panorama.png)
 
+## [Logout screen](README.md#logout-screen)
+
+[![Pixora session menu with sleep, restart, shutdown, logout and cancel actions](logout.png)](logout.png)
+
 ## [Panels and controls](README.md#panels-and-controls)
 
 [![Plasma controls and example task states](controls.png)](controls.png)
