@@ -276,6 +276,9 @@ class ManagerUiTest(unittest.TestCase):
                     self.app.processEvents()
                     preview = window.scene.rootObject().findChild(QObject, "kittyTabsPreview")
                     self.assertEqual(preview.property("current"), 0)
+                    samples = preview.property("samples").toVariant()
+                    ssh = next(sample for sample in samples if sample[3].startswith("ssh "))
+                    self.assertEqual(ssh[4].split()[0], "demo@nas")
                     row = preview.findChild(QObject, "kittyTabRow")
                     buttons = {b.property("text"): b for b in row.childItems()}
                     for title, mark in (("LazyVim", ""), ("api · just build", "✓"), ("web · just build", "✗")):

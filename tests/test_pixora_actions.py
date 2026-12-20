@@ -219,6 +219,46 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(dusk.read_text(), "# custom")
         self.assertEqual(rc.read_text(), original)
 
+    def test_kitty_undo_separates_later_settings(self):
+        for key in ("kitty", *theme.KITTY_EXTRAS):
+            for ending in ("", "\n", "\r\n"):
+                with self.subTest(key=key, ending=ending):
+                    self.conf.write_bytes(b"font_size 12" + ending.encode())
+                    actions.execute(actions.build("apply", keys=[key]))
+                    with self.conf.open("ab") as out:
+                        out.write(b"background_opacity 0.62\n")
+                    actions.execute(actions.build("restore", keys=[key]))
+                    self.assertEqual(self.conf.read_bytes(),
+                                     b"font_size 12" + (ending or "\n").encode() + b"background_opacity 0.62\n")
+
+    def test_uninstall_skips_redirected_kitty_and_preserves_referenced_files(self):
+        actions.execute(actions.build("install"))
+        keys = ("kitty", *theme.KITTY_EXTRAS)
+        for key in keys:
+            actions.execute(actions.build("apply", keys=[key]))
+        stale = actions.build("remove")
+        original = self.conf.read_bytes()
+        dotfile = self.home / "kitty-dotfile"
+        self.conf.rename(dotfile)
+        self.conf.symlink_to(dotfile)
+        with self.assertRaises(RuntimeError):
+            actions.execute(stale)
+        plan = actions.build("remove", legacy=True)
+        self.assertFalse(plan.errors)
+        self.assertEqual(set(plan.kept), set(keys))
+        actions.execute(plan)
+        self.assertEqual(self.conf.readlink(), dotfile)
+        self.assertEqual(dotfile.read_bytes(), original)
+        self.assertEqual(set(theme.history()), set(keys))
+        self.assertFalse((theme.DATA / "konsole/PixoraDusk.profile").exists())
+        for name in (KITTY, TAB_BAR, WATCHER):
+            self.assertTrue(theme.packages().destination(name).is_file())
+        self.conf.unlink()
+        dotfile.rename(self.conf)
+        actions.execute(actions.build("remove"))
+        self.assertEqual(self.conf.read_bytes(), b"font_size 12\n")
+        self.assertFalse(theme.history())
+
     def test_tab_bar_wins_in_either_order_and_restores_independently(self):
         original = "tab_bar_style fade\nbackground_opacity 0.62"
         self.conf.write_text(original)

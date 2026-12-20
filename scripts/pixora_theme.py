@@ -104,10 +104,13 @@ def write_kitty(value, key="kitty"):
     if value == MISSING:
         if not block:
             return
-        # Remove the separator too, even if another extra was appended later.
-        appended = "\n" + block[0] + "\n"
-        if appended in text:
-            updated = text.replace(appended, "", 1)
+        # Undo the surrounding newlines we added, keeping a separator if the
+        # user appended a setting to a file that originally had no final LF.
+        before, appended, after = text.partition("\n" + block[0] + "\n")
+        if appended:
+            if before and after and not before.endswith("\n") and not after.startswith(("\n", "\r\n")):
+                before += "\n"
+            updated = before + after
             if not updated and history().get(key, {}).get("created") == str(path):
                 path.unlink()
                 return

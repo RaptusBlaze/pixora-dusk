@@ -9,7 +9,7 @@ import shutil
 import folder_colors
 import pixora_theme as theme
 from pixora_kvantum import ACCENTS
-from pixora_packages import (CURSOR, ICONS, KITTY_EXTRA_FILES, KITTY_PALETTES, LAZYVIM,
+from pixora_packages import (CURSOR, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAZYVIM,
                              LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item)
 
 DESKTOP = {
@@ -152,8 +152,8 @@ def protected_files(values, screens):
     keep.add(f'color-schemes/{values["palette"]}.colors')
     if values["terminal"].startswith("Pixora"):
         keep.update(("konsole/" + values["terminal"], "konsole/PixoraDusk.colorscheme"))
-    if values["kitty"] == "unknown":
-        keep.update(KITTY_PALETTES.values())
+    if values["kitty"] is None:
+        keep.update(KITTY_FILES)
     else:
         _, config_text, block = theme.kitty_config()
         if block:
@@ -309,11 +309,13 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
             action == "remove" or any(k.startswith("screen-") for k in targets)) else {}
         values = {k: theme.read(k) for k in theme.KEYS} if action == "remove" else {}
         if action == "remove":
+            kitty_keys = ("kitty", *theme.KITTY_EXTRAS)
             try:
-                values["kitty"] = theme.read("kitty")
+                values.update({key: theme.read(key) for key in kitty_keys})
             except (RuntimeError, ValueError, OSError):
-                # Kitty may use a symlinked dotfile or an unmanaged theme block.
-                values["kitty"] = "unknown"
+                # All these blocks share kitty.conf. Leave them and their
+                # assets intact if the file is linked or cannot be parsed.
+                values.update(dict.fromkeys(kitty_keys))
         for key in targets:
             entry = history[key]
             before, after = entry["before"], entry["after"]
@@ -341,7 +343,7 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
                 if current == theme.MISSING or ".p10k-dusk.zsh" in current:
                     keep.add(P10K)
             for key, asset in KITTY_EXTRA_FILES.items():
-                if asset not in packages.entries:
+                if asset in keep or asset not in packages.entries:
                     continue
                 _, text, block = theme.kitty_config(key)
                 if block and key in plan.changes:
