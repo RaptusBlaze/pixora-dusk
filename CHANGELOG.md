@@ -1,5 +1,19 @@
 # Pixora Dusk changelog
 
+## Unreleased
+
+- Added Schauschwein and Hoardenschwein icons, Plasma System Monitor page
+  icons and Kate actions for projects, editing, search and split views.
+- Expanded application, folder and drive icons, including KDE Connect,
+  KeePassXC, LibreOffice and SteamVR.
+- Added dashboard system load, adjustable CPU smoothing and network history.
+- Added German and English Theme Manager controls, previews and presets.
+  The manager can restore Kitty settings and skips linked configuration
+  files during removal.
+- Added matching Kitty and Neovim themes and an optional Powerlevel10k profile.
+- Fixed stepped corners and tooltip shadows in Plasma and Kvantum.
+- Distinguished Arch development builds from the last published package.
+
 ## 0.1.0 · First Light
 
 First public preview of [Pixora Dusk](https://github.com/RaptusBlaze/pixora-dusk).

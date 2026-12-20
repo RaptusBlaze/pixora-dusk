@@ -48,24 +48,41 @@ jobs:
       - run: pacman -Syu --noconfirm --needed git
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Build this commit in a clean Arch environment
         shell: bash
         run: |
           set -euo pipefail
           useradd -m builder
-          cp -r aur/pixora-dusk /tmp/recipe
           mkdir -p /tmp/recipe/src
-          git -c safe.directory="$PWD" archive --prefix=pixora-dusk/ HEAD | bsdtar -xf - -C /tmp/recipe/src
+          repo=$PWD
+          repo_git() { git -c safe.directory="$repo" -C "$repo" "$@"; }
+          repo_git archive --prefix=pixora-dusk/ HEAD | bsdtar -xf - -C /tmp/recipe/src
+          cp /tmp/recipe/src/pixora-dusk/aur/pixora-dusk/{PKGBUILD,.SRCINFO} /tmp/recipe/
           chown -R builder /tmp/recipe
           cd /tmp/recipe
           runuser -u builder -- makepkg --printsrcinfo > /tmp/metadata
           diff -u .SRCINFO /tmp/metadata
-          # The checkout supplies the source before the release tag exists.
+          # Keep the release version for its tag and for a new pre-tag recipe.
+          # Later commits must not reuse a published package name and version.
+          version=$(awk '$1 == "pkgver" {print $3}' /tmp/metadata)
+          tag="refs/tags/v$version"
+          commit=$(repo_git rev-parse HEAD)
+          if repo_git show-ref --verify --quiet "$tag" && [[ $(repo_git rev-parse "$tag^{commit}") != "$commit" ]]; then
+            distance=$(repo_git rev-list --count "$tag..$commit")
+            snapshot="$version.r$distance.g${commit:0:12}"
+            runuser -u builder -- sed -i -e "s/^pkgver=.*/pkgver=$snapshot/" \
+              -e 's/#tag=v\$pkgver/#commit='"$commit"'/' PKGBUILD
+            runuser -u builder -- makepkg --printsrcinfo > /tmp/snapshot
+            grep -Fxq $'\tpkgver = '"$snapshot" /tmp/snapshot
+            grep -Fq "#commit=$commit" /tmp/snapshot
+          fi
           # The package contains only data, with no build-time use of Plasma.
           runuser -u builder -- makepkg --noextract --nodeps --noconfirm
           pacman -Qip ./*.pkg.tar.zst
           sha256sum pixora-dusk-*.pkg.tar.zst > SHA256SUMS
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pixora-dusk-arch

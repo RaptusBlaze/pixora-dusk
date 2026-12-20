@@ -37,5 +37,10 @@ makepkg -s
 
 The recipe builds the tagged source. To prepare a new version, update
 `pkgver` and `pkgrel` and regenerate metadata with `makepkg --printsrcinfo > .SRCINFO`.
+When the recipe still points to a previous release, CI builds the checked-out
+commit as a snapshot such as `0.1.0.r22.gd4a0409c17b8-1`. The suffix records
+the number of commits since the tag and the abbreviated commit ID. A new
+release recipe keeps its version so its package can be tested before tagging.
+
 The original [icon-only recipe](pixora-icons-git/PKGBUILD) belongs to upstream.
 This fork does not publish to the AUR.
