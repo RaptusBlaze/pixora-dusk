@@ -63,8 +63,16 @@ Treat references and comments as design input. Check `get_feedback` and
 `get_history` before revising. Validate artwork with `validate_icon` and
 include the same `wishId` on every linked `submit_proposal` or `submit_batch`
 item. Share the returned review links. Only the user grants approval.
-On a request to adopt a design, check `get_approvals` and use `apply_approved`
-for the selected ID. Follow the same checks and installation steps as below.
+
+Before starting each new proposal request, including “next” with another
+app name, automatically check `get_feedback`, `get_history` and `get_approvals`
+for changes to outstanding proposals in the current series. A user's approval
+in Studio is an explicit request to adopt, verify and locally install that
+design. No additional chat confirmation is needed. Match each approval to
+the submitted ID, target and digest, verify the current review decision,
+then use `apply_approved` for each newly approved ID and follow the steps
+below. Leave open and rejected drafts untouched. Continue with the new
+request even if earlier designs are still awaiting review.
 
 For related proposals, use a shared, searchable label prefix across batches
 (for example, `Gwenview · `) and report the IDs and count together. Keep the
@@ -96,9 +104,9 @@ checkout. Submit each proposed SVG before changing the theme, for example
 `pixora-studio propose mimetypes/application-zip --variant A --file draft.svg`.
 Share the local review link with the returned ID as its URL fragment.
 
-Read `pixora-studio feedback` and `pixora-studio approved` when resuming a
-review. Submit revisions as new variants. A favorite is not an approval.
-For a requested adoption, run `pixora-studio apply <id>` on the approved
+Without MCP, check `pixora-studio feedback`, `pixora-studio list` and
+`pixora-studio approved` at the same points. Submit revisions as new variants.
+For each matching approval, run `pixora-studio apply <id>` on the approved
 variant, inspect both files, then follow the gallery and test steps above.
 Include the related aliases in the checks. After successful adoption and
 verification, automatically install the approved SVGs and their aliases as
