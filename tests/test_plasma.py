@@ -1,0 +1,76 @@
+"""Check the element names Plasma 6 consumes in Pixora Dusk."""
+
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+from xml.etree import ElementTree
+
+
+ROOT = Path(__file__).resolve().parents[1]
+STYLE = Path("kde/plasma/desktoptheme/pixora-dusk")
+GENERATOR = Path("scripts/generate-plasma.mjs")
+PARTS = "topleft top topright left center right bottomleft bottom bottomright".split()
+
+
+class PlasmaStyleTest(unittest.TestCase):
+    def elements(self, name, variant=""):
+        svg = ROOT / STYLE / variant / "widgets" / (name + ".svg")
+        tree = ElementTree.parse(svg)
+        ids = [node.get("id") for node in tree.iter() if "id" in node.attrib]
+        self.assertEqual(len(ids), len(set(ids)), svg)
+        return set(ids)
+
+    def check_frames(self, ids, prefixes):
+        for prefix in prefixes:
+            for part in PARTS:
+                self.assertIn(f"{prefix}-{part}" if prefix else part, ids)
+
+    def test_panels(self):
+        for variant in ("", "opaque", "solid", "translucent"):
+            self.check_frames(self.elements("panel-background", variant), ["", "mask", "shadow", "thick"])
+            self.check_frames(self.elements("tooltip", variant), ["", "mask", "shadow"])
+        tasks = self.elements("tasks")
+        for edge in ("", "north-", "east-", "west-"):
+            for state in ("normal", "focus", "hover", "attention", "minimized", "progress"):
+                self.check_frames(tasks, [edge + state])
+
+    def test_controls(self):
+        frames = {
+            "button": "normal hover pressed focus shadow toolbutton-hover toolbutton-focus toolbutton-pressed",
+            "lineedit": "base hover focus focusframe",
+            "listitem": "normal pressed hover section",
+            "viewitem": "normal hover selected selected+hover",
+            "slider": "groove groove-highlight",
+            "switch": "active inactive",
+            "scrollbar": "background-horizontal background-vertical slider mouseover-slider",
+            "bar_meter_horizontal": "bar-active bar-inactive",
+            "bar_meter_vertical": "bar-active bar-inactive",
+        }
+        for name, prefixes in frames.items():
+            self.check_frames(self.elements(name), prefixes.split())
+        for name, expected in {
+            "switch": "handle handle-active handle-hover handle-pressed handle-focus handle-shadow hint-bar-size",
+            "checkmarks": "checkbox radiobutton",
+            "radiobutton": "normal symbol checked hover focus shadow hint-size",
+            "scrollbar": "hint-scrollbar-size",
+            "busywidget": "busywidget",
+            "line": "horizontal-line vertical-line",
+        }.items():
+            self.assertFalse(set(expected.split()) - self.elements(name), name)
+        slider = self.elements("slider")
+        for axis in ("horizontal", "vertical"):
+            for state in ("handle", "focus", "hover", "shadow"):
+                self.assertIn(f"{axis}-slider-{state}", slider)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js required to regenerate artwork")
+    def test_generated_svgs_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            (dest / GENERATOR).parent.mkdir()
+            shutil.copyfile(ROOT / GENERATOR, dest / GENERATOR)
+            subprocess.run(["node", dest / GENERATOR], check=True)
+            for generated in (dest / STYLE).rglob("*.svg"):
+                relative = generated.relative_to(dest)
+                self.assertEqual((ROOT / relative).read_bytes(), generated.read_bytes(), relative)

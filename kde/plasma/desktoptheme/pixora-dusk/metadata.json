@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "pixora-dusk",
+        "Name": "Pixora Dusk",
+        "Description": "Dark Plasma style with Pixora colors",
+        "Version": "0.1",
+        "License": "CC-BY-4.0"
+    },
+    "X-Plasma-API": "5.0"
+}
