@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KSysguard/SensorFace",
+    "KPlugin": {
+        "Id": "org.pixora.pixelring",
+        "Icon": "office-chart-pie",
+        "Name": "Pixora Pixel Ring",
+        "Name[de]": "Pixora – Pixelring",
+        "License": "CC-BY-4.0",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

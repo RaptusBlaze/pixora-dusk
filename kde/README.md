@@ -64,6 +64,11 @@ For per-core load, select **Pixora Core Grid** in the System Monitor widget's
 appearance settings. Each tile shows the sensor value and a ten-segment
 meter. The meter turns gold at 70% and coral at 90%.
 
+Select **Pixora Pixel Ring** to draw the chart in whole square pixels.
+The colored arcs show each sensor's share of the sum of the displayed
+values. The center displays the first configured total sensor, such as
+physical memory usage in percent. Use the same unit for all arc sensors.
+
 KDE saves chart colors and labels per widget. The matching network colors
 are mint (`#70dacf`) for downloads and gold (`#fbb954`) for uploads.
 For memory, use sky blue (`#8fd3ff`) for RAM and gold for swap. The installer
