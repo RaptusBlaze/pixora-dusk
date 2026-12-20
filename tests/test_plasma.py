@@ -30,6 +30,15 @@ class PlasmaStyleTest(unittest.TestCase):
             for part in PARTS:
                 self.assertIn(f"{prefix}-{part}" if prefix else part, ids)
 
+    def test_desktop_widgets(self):
+        for variant in ("", "opaque", "solid", "translucent"):
+            ids = self.elements("background", variant)
+            self.check_frames(ids, ["", "mask", "blurred", "blurred-mask"])
+            for prefix in ("", "blurred-"):
+                for side in ("left", "right", "top", "bottom"):
+                    for kind in ("margin", "inset"):
+                        self.assertIn(f"{prefix}hint-{side}-{kind}", ids)
+
     def test_panels(self):
         for variant in ("", "opaque", "solid", "translucent"):
             self.check_frames(self.elements("panel-background", variant), ["", "mask", "shadow", "thick"])

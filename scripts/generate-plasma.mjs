@@ -132,7 +132,31 @@ function popup(variant, alpha) {
   save('background',variant,'dialogs');
 }
 
+// Plasma reserves eight pixels around desktop applets and six for content.
+// Its wallpaper blur uses a separate mask, including the transparent gutter.
+function desktopWidget(variant, alpha) {
+  hint('hint-stretch-borders');
+  for (const prefix of ['', 'blurred']) {
+    const edge = (x,y,n) => {
+      const u = Math.min(x,n-1-x)-8, v = Math.min(y,n-1-y)-8;
+      return u<0 || v<0 ? clear : popupEdge(u,v);
+    };
+    frame(prefix,16,(x,y,n)=>{
+      const border = edge(x,y,n);
+      if (border) return border;
+      if (y===9) return '#51485b';
+      if (y===n-10) return deep;
+      return '#262334'+alpha;
+    });
+    frame(join(prefix,'mask'),16,(x,y,n)=>edge(x,y,n)===clear ? clear : ink);
+    margins(prefix,14);
+    margins(prefix,8,8,'inset');
+  }
+  save('background',variant);
+}
+
 for (const [variant,alpha] of [['','/0.94'],['translucent','/0.86'],['opaque',''],['solid','']]) {
+  desktopWidget(variant,alpha);
   surface('panel-background',variant,plum+alpha,trim,true);
   surface('tooltip',variant,'#362f41'+alpha,muted,false);
   popup(variant,alpha);
