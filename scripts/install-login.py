@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Install static Pixora artwork for KDE Plasma Login, or stage a private preview."""
+
+import argparse
+import configparser
+import os
+from pathlib import Path
+import pwd
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = Path("/var/lib/plasmalogin")
+CONFIG = Path("/etc/plasmalogin.conf")
+WALLPAPER = Path("wallpapers/PixoraDawn")
+STYLE = Path("plasma/desktoptheme/pixora-dusk")
+ICONS = Path("icons/pixora-login")
+
+
+def assets():
+    # Read before dropping privileges. The greeter needs no access to the checkout.
+    files = {}
+    for package in (WALLPAPER, STYLE):
+        for path in (ROOT / "kde" / package).rglob("*"):
+            if path.is_file() and (path.suffix in (".svg", ".json", ".png") or path.name in ("colors", "plasmarc")):
+                files[path.relative_to(ROOT / "kde")] = path.read_bytes()
+    files[ICONS / "index.theme"] = b"""[Icon Theme]
+Name=Pixora Login
+Inherits=breeze-dark,hicolor
+Directories=scalable
+
+[scalable]
+Type=Scalable
+Size=16
+MinSize=8
+MaxSize=512
+"""
+    names = {name: "actions/" + name for name in (
+        "system-shutdown", "system-reboot", "system-suspend", "system-user-prompt",
+        "go-next", "go-previous")}
+    names.update({"user-identity": "places/user-identity", "input-keyboard": "devices/input-keyboard",
+                  "system-user-list": "actions/system-users", "system-hibernate": "actions/system-suspend-hibernate",
+                  "password-show-on": "actions/view-visible", "password-show-off": "actions/view-hidden"})
+    for name, source in names.items():
+        files[ICONS / f"scalable/{name}.svg"] = (ROOT / f"pixora/scalable/{source}.svg").read_bytes()
+    return files
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+        out.write(data)
+    try:
+        if path.exists():
+            os.chmod(out.name, path.stat().st_mode & 0o777)
+        os.replace(out.name, path)
+    finally:
+        Path(out.name).unlink(missing_ok=True)
+
+
+def merge(original, settings):
+    """Replace only named KConfig entries, preserving unrelated lines and comments."""
+    pending = {group: dict(entries) for group, entries in settings.items()}
+    result = []
+    group = None
+    for line in original.decode().splitlines(keepends=True):
+        if line.startswith("["):
+            group = line.strip()[1:-1]
+        key = line.partition("=")[0].strip()
+        if "=" in line and key in settings.get(group, {}):
+            line = f"{key}={settings[group][key]}\n"
+            pending[group].pop(key, None)
+        result.append(line)
+    for section, entries in pending.items():
+        if not entries:
+            continue
+        heading = f"[{section}]"
+        index = next((i for i, line in enumerate(result) if line.strip() == heading), None)
+        if index is None:
+            result.append(("\n" if result else "") + heading + "\n")
+            index = len(result) - 1
+        if not result[index].endswith("\n"):
+            result[index] += "\n"
+        result[index+1:index+1] = [f"{k}={v}\n" for k, v in entries.items()]
+    return "".join(result).encode()
+
+
+def plan(path, settings, restore):
+    """Check for conflicts before changing either side of the greeter setup."""
+    backup = path.with_name(path.name + ".pixora-before")
+    for file in (path, backup):
+        if file.is_symlink() or (file.exists() and not file.is_file()):
+            raise SystemExit(f"Unsupported configuration path: {file}")
+    current = path.read_bytes() if path.exists() else b""
+    if backup.exists():
+        before = backup.read_bytes()
+        if current != merge(before, settings):
+            raise SystemExit(f"Configuration has changed. Compare {path} with {backup} before proceeding.")
+    updated = merge(current, settings) if not restore else None
+
+    def apply():
+        if (path.read_bytes() if path.exists() else b"") != current:
+            raise SystemExit(f"Concurrent change to {path}")
+        if restore and backup.exists():
+            write(path, before)
+            backup.unlink()
+        elif not restore and updated != current:
+            write(backup, current)
+            write(path, updated)
+
+    return apply
+
+
+def configure(home, files, restore):
+    data = home / ".local/share"
+    colors = configparser.ConfigParser(interpolation=None)
+    colors.optionxform = str
+    colors.read_string(files[STYLE / "colors"].decode())
+    palette = {group: dict(colors[group]) for group in colors if group.startswith("Colors:")}
+    palette.update({"Icons": {"Theme": ICONS.name}, "General": {"ColorScheme": "PixoraDusk"}})
+    globals_change = plan(home / ".config/kdeglobals", palette, restore)
+    theme_change = plan(home / ".config/plasmarc", {"Theme": {"name": STYLE.name}}, restore)
+    if not restore:
+        for name, content in files.items():
+            path = data / name
+            if path.is_symlink() or (path.exists() and path.read_bytes() != content):
+                raise SystemExit(f"Conflicting login asset: {path}")
+        for name, content in files.items():
+            if not (data / name).exists():
+                write(data / name, content)
+    globals_change()
+    theme_change()
+
+
+def wallpaper_change(config, home, restore):
+    wallpaper = home / ".local/share" / WALLPAPER
+    return plan(config, {
+        "Greeter": {"WallpaperPluginId": "org.kde.image", "ShowClock": "true"},
+        "Greeter][Wallpaper][org.kde.image][General": {"Image": wallpaper.as_uri() + "/", "FillMode": "2"},
+    }, restore)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--stage", type=Path, help="create a preview tree without touching system files")
+    mode.add_argument("--install", action="store_true")
+    mode.add_argument("--restore", action="store_true", help="restore settings, keeping the static assets")
+    args = parser.parse_args()
+    files = assets()
+    home, config = HOME, CONFIG
+    if args.stage:
+        home = args.stage.resolve() / "home"
+        config = args.stage.resolve() / "etc/plasmalogin.conf"
+        system_change = wallpaper_change(config, home, False)
+        configure(home, files, False)
+    else:
+        if os.geteuid() != 0:
+            parser.error("Run with sudo to change the system login screen.")
+        account = pwd.getpwnam("plasmalogin")
+        if (account.pw_dir != str(HOME) or account.pw_uid == 0 or HOME.stat().st_uid != account.pw_uid
+                or not CONFIG.is_file() or CONFIG.is_symlink() or CONFIG.stat().st_uid != 0
+                or not Path("/usr/lib/plasma-login-greeter").is_file()):
+            parser.error("Expected a standard Plasma Login installation with /etc/plasmalogin.conf.")
+        system_change = wallpaper_change(config, home, args.restore)
+        # Never write into the login user's home as root.
+        pid = os.fork()
+        if pid == 0:
+            os.setgroups([])
+            os.setgid(account.pw_gid)
+            os.setuid(account.pw_uid)
+            configure(home, files, args.restore)
+            return
+        if os.waitpid(pid, 0)[1]:
+            raise SystemExit("Greeter setup failed. System configuration left untouched.")
+    system_change()
+    print("Pixora Login settings restored." if args.restore else f"Pixora Dawn configured in {config}.")
+
+
+if __name__ == "__main__":
+    main()
