@@ -252,14 +252,24 @@ Active and inactive title bars match the toolbar background. Inactive
 windows use lavender-gray buttons, titles and a quieter border. Hovering
 over a window button restores its action color.
 
-The Theme Manager preserves your current Qt application style when
-activating Pixora Dusk or applying a preset. With the Qt 6 Kvantum plugin
-installed, select **Use Pixora Dusk with Kvantum** in the review dialog
-to switch both the application style and the Kvantum theme. This choice
-is local to the dialog. If Pixora Dusk is already active in Kvantum,
-the dialog shows its status and leaves the files and settings alone.
-Without the plugin, Breeze is the fallback for an unset style or an
-unavailable Kvantum selection. Other styles stay selected.
+In the Theme Manager, open **Application style** between **Colors** and
+**Plasma style**. Try the editable filename, format selector, slider,
+checkbox and reset button. These are working Qt controls. The sample
+does not save any files or change the desktop.
+
+Choose **Keep current style** (the default), **Pixora Dusk (Kvantum)**
+or **Breeze**. The Pixora option requires the Qt 6 Kvantum plugin.
+**Match Colors** takes the accent from the selected KDE scheme when
+you apply the style, with Dusk as the fallback. You can also pick Dusk,
+Ember or Mint independently. The manager builds the selected variant
+from the shared artwork under `$XDG_CONFIG_HOME/Kvantum/`.
+
+**Apply** on this page changes only the application style and its
+Kvantum theme. **Restore previous** restores both saved settings.
+Full desktop activation and exported presets use the same style choice.
+Older presets keep the current style. If Kvantum is unavailable,
+full activation falls back to Breeze for an unset or unavailable
+Kvantum style. An explicit Kvantum request requires the plugin.
 
 The manager records changes for uninstall and preserves custom Kvantum
 files. Applying the global theme directly through Plasma uses Breeze.

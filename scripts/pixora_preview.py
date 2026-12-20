@@ -56,15 +56,15 @@ def update(scene, page, options, english, family, size):
         item.setProperty("alternate", alternate)
         if page == 1:
             item.setProperty("breezePath", "file:///usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/splash/images")
-        elif page in (2, 3):
+        elif page in (2, 4):
             colors = options[2].currentData() if page == 2 else "BreezeDark" if alternate else "PixoraDusk"
             item.setProperty("paletteData", scheme(colors))
-            if page == 3:
+            if page == 4:
                 frame = (SYSTEM / "plasma/desktoptheme/default/dialogs/background.svgz" if alternate else
                          KDE / "plasma/desktoptheme/pixora-dusk/dialogs/background.svg")
                 item.setProperty("framePath", str(frame))
-        elif page in (4, 5):
-            item.setProperty("paletteData", terminal(page == 5))
-            item.setProperty("family", family if page == 4 else "monospace")
-            item.setProperty("points", size if page == 4 else 11)
+        elif page in (5, 6):
+            item.setProperty("paletteData", terminal(page == 6))
+            item.setProperty("family", family if page == 5 else "monospace")
+            item.setProperty("points", size if page == 5 else 11)
         item.setProperty("page", page)

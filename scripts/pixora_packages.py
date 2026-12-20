@@ -9,10 +9,12 @@ import re
 import shutil
 import tempfile
 
+import pixora_kvantum as kvantum
+
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = (ROOT / "scripts/dusk-packages.txt").read_text().splitlines()
 KITTY = "kitty/themes/Pixora Dusk.conf"
-KVANTUM = "Kvantum/PixoraDusk"
+KVANTUM = kvantum.STYLES[0]
 CURSOR = ".icons/PixoraDusk"
 LAUNCHER = "applications/org.pixora.ThemeManager.desktop"
 APP_ICON = ROOT / "favicon.svg"
@@ -89,7 +91,7 @@ class Packages:
             return Path.home() / CURSOR
         if name == KITTY:
             return self.kitty / name.removeprefix("kitty/")
-        if name == KVANTUM:
+        if name in kvantum.STYLES:
             return self.config / name
         if name in PACKAGES or name in self.links or name == LAUNCHER or PROFILE.fullmatch(name):
             return self.data / name
@@ -97,7 +99,7 @@ class Packages:
 
     def safe_parent(self, name, path):
         base = Path.home() if name == CURSOR else self.kitty if name == KITTY else self.data
-        if name == KVANTUM:
+        if name in kvantum.STYLES:
             base = self.config
         parent = path.parent.resolve()
         return (parent.is_relative_to(base.resolve()) and not parent.is_relative_to(ROOT)
@@ -155,6 +157,14 @@ class Packages:
             same = path.is_symlink() and os.readlink(path) == str(target)
             action = "same" if same else "blocked" if old else "add"
             return Item(name, path, action, old)
+        if name in kvantum.STYLES:
+            # Hash the expected two-file directory without writing during review.
+            expected = hashlib.sha256(b".\0D")
+            for filename, content in sorted(kvantum.files(path.name).items()):
+                expected.update(os.fsencode(filename) + b"\0F" + hashlib.sha256(content).digest())
+            new = expected.hexdigest()
+            action = "add" if not old else "same" if old == new else "blocked"
+            return Item(name, path, action, old, new)
         new = digest(ROOT / "kde" / name)
         if not new or path.is_symlink() or (old and path.is_dir() != (ROOT / "kde" / name).is_dir()):
             action = "blocked"
@@ -162,9 +172,6 @@ class Packages:
             action = "add"
         elif old == new:
             action = "same"
-        elif name == KVANTUM:
-            # Match enable-kvantum.sh: never overwrite a customized style.
-            action = "blocked"
         else:
             action = "replace"
         return Item(name, path, action, old, new)
@@ -199,7 +206,10 @@ class Packages:
                 if name in self.links:
                     stage.symlink_to(self.links[name])
                 else:
-                    copy_item(ROOT / "kde" / name, stage)
+                    if name in kvantum.STYLES:
+                        kvantum.write(stage, path.name)
+                    else:
+                        copy_item(ROOT / "kde" / name, stage)
                     if digest(stage) != item.new:
                         raise RuntimeError(f"Changed · {name}")
                 if digest(path) != item.old:
@@ -230,8 +240,7 @@ class Packages:
 
     def removal_plan(self, legacy=False, protected=()):
         names = [CURSOR, *reversed(PACKAGES), KITTY, LAUNCHER, *(f"icons/{n}" for n in ICONS)]
-        if KVANTUM in self.entries:
-            names.append(KVANTUM)
+        names.extend(name for name in kvantum.STYLES if name in self.entries)
         names.extend(n for n in self.entries if PROFILE.fullmatch(n))
         items = []
         for name in names:

@@ -6,7 +6,8 @@ from pathlib import Path
 import shutil
 
 import pixora_theme as theme
-from pixora_packages import CURSOR, ICONS, KITTY, KVANTUM, PACKAGES, Item
+from pixora_kvantum import ACCENTS
+from pixora_packages import CURSOR, ICONS, KITTY, PACKAGES, Item
 
 DESKTOP = {
     "global": "org.pixora.dusk", "icons": "pixora-dark",
@@ -22,7 +23,7 @@ OPTIONS = {
 TOOLS = {"palette": "plasma-apply-colorscheme", "style": "plasma-apply-desktoptheme",
          "cursor": "plasma-apply-cursortheme", "wallpaper": "qdbus6", "switcher": "qdbus6",
          "library": "qdbus6", "decoration": "qdbus6", "border": "qdbus6", "automatic": "qdbus6"}
-BASE = {"version": 1, **{k: values[0] for k, values in OPTIONS.items()},
+BASE = {"version": 2, "widget": "keep", "accent": "auto", **{k: values[0] for k, values in OPTIONS.items()},
         "mode": 0, "panorama": True, "animate": True, "screens": [],
         "terminal": False, "font": "DepartureMono Nerd Font", "size": 10, "kitty": False}
 
@@ -30,7 +31,9 @@ BASE = {"version": 1, **{k: values[0] for k, values in OPTIONS.items()},
 def validate(preset):
     if (not isinstance(preset, dict) or preset.keys() != BASE.keys()
             or any(type(preset[k]) is not type(v) for k, v in BASE.items())
-            or preset["version"] != 1 or any(preset[k] not in choices for k, choices in OPTIONS.items())
+            or preset["widget"] not in ("keep", "kvantum", "Breeze")
+            or preset["accent"] not in ("auto", *ACCENTS)
+            or preset["version"] != 2 or any(preset[k] not in choices for k, choices in OPTIONS.items())
             or preset["mode"] not in range(5) or not 7 <= preset["size"] <= 32
             or not 1 <= len(preset["font"]) <= 128 or not preset["font"].isprintable()
             or "," in preset["font"] or not preset["font"].strip()
@@ -44,7 +47,11 @@ def load_preset(path):
     if path.stat().st_size > 16384:
         raise ValueError("Ungültige Voreinstellung.")
     try:
-        return validate(json.loads(path.read_text()))
+        preset = json.loads(path.read_text())
+        if (isinstance(preset, dict) and type(preset.get("version")) is int and preset["version"] == 1
+                and preset.keys() == BASE.keys() - {"widget", "accent"}):
+            preset.update(version=2, widget="keep", accent="auto")
+        return validate(preset)
     except (RecursionError, json.JSONDecodeError) as exc:
         raise ValueError("Ungültige Voreinstellung.") from exc
 
@@ -70,8 +77,6 @@ class Plan:
     preset: dict
     keys: tuple
     legacy: bool = False
-    use_kvantum: bool = False
-    kvantum_status: str = ""
     changes: dict = field(default_factory=dict)
     files: list = field(default_factory=list)
     errors: list = field(default_factory=list)
@@ -87,24 +92,29 @@ def kvantum_available():
     return any(key.casefold() == "kvantum" for key in QStyleFactory.keys())
 
 
+def selected_accent(preset):
+    if preset["accent"] != "auto":
+        return preset["accent"]
+    return preset["palette"] if preset["palette"] in ACCENTS else "PixoraDusk"
+
+
 def application_style(plan, packages):
     current = theme.read("widget")
+    choice = plan.preset["widget"]
     uses_kvantum = current.casefold() in ("kvantum", "kvantum-dark")
-    if not kvantum_available():
-        if plan.use_kvantum:
-            plan.errors.append("Kvantum (Qt 6)")
-        if current in ("", theme.MISSING) or uses_kvantum:
+    if choice == "Breeze":
+        return {"widget": "Breeze"}
+    if choice == "keep":
+        if plan.action == "all" and (current in ("", theme.MISSING) or uses_kvantum) and not kvantum_available():
             return {"widget": "Breeze"}
         return {}
-
-    if uses_kvantum and theme.read("kvantum") == "PixoraDusk":
-        plan.kvantum_status = "active"
+    if not kvantum_available():
+        plan.errors.append("Kvantum (Qt 6)")
         return {}
-    plan.kvantum_status = "available"
-    if not plan.use_kvantum:
+    accent = selected_accent(plan.preset)
+    if uses_kvantum and theme.read("kvantum") == accent:
         return {}
-
-    item = packages.inspect(KVANTUM)
+    item = packages.inspect("Kvantum/" + accent)
     plan.files.append(item)
     if item.action == "blocked":
         plan.errors.append(str(item.path))
@@ -112,14 +122,14 @@ def application_style(plan, packages):
     if config.is_symlink():
         plan.errors.append(str(config))
     # Select the theme before switching Qt to the plugin.
-    return {"kvantum": "PixoraDusk", "widget": current if uses_kvantum else "kvantum"}
+    return {"kvantum": accent, "widget": current if uses_kvantum else "kvantum"}
 
 
 def protected_files(values, screens):
     """Keep packages still referenced after restoration, including older Pixora installs."""
     keep = set()
-    if values["kvantum"] == "PixoraDusk":
-        keep.add(KVANTUM)
+    if values["kvantum"] in ACCENTS:
+        keep.add("Kvantum/" + values["kvantum"])
     if values["global"] == "org.pixora.dusk" or values["splash"] == "org.pixora.dusk":
         keep.update(("plasma/look-and-feel/org.pixora.dusk", "wallpapers/PixoraDawn", "wallpapers/PixoraDusk"))
     if values["icons"] in ICONS:
@@ -160,10 +170,10 @@ def protected_files(values, screens):
     return keep
 
 
-def build(action, preset=None, keys=(), legacy=False, *, use_kvantum=False):
+def build(action, preset=None, keys=(), legacy=False):
     """No file creation, config writes or installation while building a plan."""
     preset = validate(BASE if preset is None else preset)
-    plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy, use_kvantum)
+    plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy)
     packages = theme.packages()
     if action in ("install", "all"):
         plan.files = packages.install_plan(icons=action == "all")
@@ -233,10 +243,10 @@ def build(action, preset=None, keys=(), legacy=False, *, use_kvantum=False):
     if plan.errors:
         return plan
     desktop = DESKTOP
-    if action == "all":
+    if action == "all" or "widget" in keys:
         style = application_style(plan, packages)
         desktop = {**DESKTOP, **style}
-        keys.extend(style)
+        keys = [k for k in keys if k != "widget"] + list(style)
     for key in keys:
         if key == "wallpaper":
             by_screen = {d["screen"]: d for d in theme.desktops() if d["screen"] >= 0}
@@ -280,8 +290,7 @@ def build(action, preset=None, keys=(), legacy=False, *, use_kvantum=False):
 
 def execute(plan):
     """Re-read settings and fingerprints so a stale dialog cannot authorize new changes."""
-    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy,
-                                    use_kvantum=plan.use_kvantum):
+    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
     if plan.action in ("remove", "restore"):
@@ -294,7 +303,7 @@ def execute(plan):
                 raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
             packages.remove(plan.files)
         return
-    if plan.action in ("install", "all"):
+    if plan.action in ("install", "all") or "widget" in plan.keys:
         packages.install([item for item in plan.files if item.action != "profile"], update=True)
     elif plan.action == "apply" and "kitty" in plan.keys and "kitty" not in plan.changes:
         theme.apply_kitty()

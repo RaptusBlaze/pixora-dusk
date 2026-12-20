@@ -21,7 +21,7 @@ Rectangle {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: [null, breeze, colors, plasma, terminal, terminal, switcher][demo.page] ?? null
+        sourceComponent: [null, breeze, colors, null, plasma, terminal, terminal, switcher][demo.page] ?? null
     }
 
     Component {
@@ -128,15 +128,15 @@ Rectangle {
         id: terminal
         Rectangle {
             id: pane
-            readonly property bool python: demo.page === 5 && demo.kittyTab === 1
+            readonly property bool python: demo.page === 6 && demo.kittyTab === 1
             color: demo.paletteData.background
             Rectangle {
-                visible: demo.page === 5
+                visible: demo.page === 6
                 width: parent.width; height: 32
                 color: demo.paletteData.tab_bar_background || demo.paletteData.background
                 Row {
                     Repeater {
-                        model: demo.page === 5 ? ["Shell", "Python"] : []
+                        model: demo.page === 6 ? ["Shell", "Python"] : []
                         Controls.TabButton {
                             id: tab
                             required property int index
@@ -201,7 +201,7 @@ Rectangle {
             Column {
                 objectName: "shellPreview"
                 visible: !pane.python
-                x: 20; y: demo.page === 5 ? 54 : 26
+                x: 20; y: demo.page === 6 ? 54 : 26
                 width: parent.width - 40
                 spacing: 14
                 Text {

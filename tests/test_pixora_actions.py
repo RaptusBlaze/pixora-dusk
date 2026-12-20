@@ -101,7 +101,6 @@ class ReviewTest(unittest.TestCase):
                     actions, "kvantum_available", return_value=plugin):
                 self.settings["widget"] = current
                 plan = actions.build("all", self.preset)
-                self.assertEqual(plan.kvantum_status, "available" if plugin else "")
                 self.assertNotIn("kvantum", plan.changes)
                 self.assertEqual(plan.changes.get("widget"), (current, expected) if expected else None)
                 self.assertNotIn(KVANTUM, [item.name for item in plan.files])
@@ -110,7 +109,6 @@ class ReviewTest(unittest.TestCase):
     def test_active_kvantum_is_untouched(self, _):
         self.settings.update(widget="kvantum", kvantum="PixoraDusk")
         plan = actions.build("all")
-        self.assertEqual(plan.kvantum_status, "active")
         self.assertNotIn("widget", plan.changes)
         self.assertNotIn("kvantum", plan.changes)
         self.assertNotIn(KVANTUM, [item.name for item in plan.files])
@@ -119,13 +117,13 @@ class ReviewTest(unittest.TestCase):
     def test_opt_in_and_restore_kvantum(self, _):
         self.settings.update(widget="Fusion", kvantum="Previous")
         target = theme.packages().destination(KVANTUM)
-        plan = actions.build("all", use_kvantum=True)
+        plan = actions.build("all", dict(actions.BASE, widget="kvantum"))
         self.assertFalse(target.exists())
         self.assertEqual(plan.changes["widget"], ("Fusion", "kvantum"))
         self.assertEqual(plan.changes["kvantum"], ("Previous", "PixoraDusk"))
         actions.execute(plan)
         self.assertTrue((target / "PixoraDusk.kvconfig").is_file())
-        self.assertEqual(actions.build("all").kvantum_status, "active")
+        self.assertNotIn("widget", actions.build("all").changes)
         actions.execute(actions.build("remove"))
         self.assertEqual(self.settings["widget"], "Fusion")
         self.assertEqual(self.settings["kvantum"], "Previous")
@@ -138,7 +136,7 @@ class ReviewTest(unittest.TestCase):
         custom = target / "PixoraDusk.svg"
         custom.write_text("custom")
         self.assertFalse(actions.build("all").errors)
-        plan = actions.build("all", use_kvantum=True)
+        plan = actions.build("all", dict(actions.BASE, widget="kvantum"))
         self.assertIn(str(target), plan.errors)
         with self.assertRaises(RuntimeError):
             actions.execute(plan)
@@ -235,3 +233,42 @@ class ReviewTest(unittest.TestCase):
                          dict(style="../foreign"), dict(command="anything"), dict(kitty=1)):
             with self.assertRaises(ValueError):
                 actions.validate({**self.preset, **override})
+
+    @patch.object(actions, "kvantum_available", return_value=True)
+    def test_independent_application_style_and_accents(self, _):
+        self.settings.update(widget="Fusion", kvantum="Previous")
+        for accent in ("PixoraDusk", "PixoraMint", "PixoraEmber"):
+            preset = dict(actions.BASE, widget="kvantum", palette=accent)
+            plan = actions.build("apply", preset, ["widget"])
+            self.assertFalse(plan.errors)
+            self.assertEqual(plan.changes["kvantum"][1], accent)
+            self.assertEqual(len(plan.files), 1)
+            self.assertNotIn("palette", plan.changes)
+            actions.execute(plan)
+            target = theme.packages().destination("Kvantum/" + accent)
+            self.assertTrue((target / (accent + ".svg")).is_file())
+            self.assertEqual(self.settings["kvantum"], accent)
+            self.assertEqual(self.settings["widget"], "kvantum")
+        actions.execute(actions.build("apply", dict(actions.BASE, widget="Breeze"), ["widget"]))
+        self.assertEqual(self.settings["widget"], "Breeze")
+        actions.execute(actions.build("restore", keys=["kvantum", "widget"]))
+        self.assertEqual(self.settings["widget"], "Fusion")
+        self.assertEqual(self.settings["kvantum"], "Previous")
+        actions.execute(actions.build("remove"))
+        self.assertFalse(theme.packages().entries)
+
+    @patch.object(actions, "kvantum_available", return_value=False)
+    def test_unavailable_explicit_kvantum_and_old_presets(self, _):
+        preset = dict(actions.BASE, widget="kvantum", accent="PixoraMint")
+        plan = actions.build("apply", preset, ["widget"])
+        self.assertTrue(plan.errors)
+        with self.assertRaises(RuntimeError):
+            actions.execute(plan)
+        path = self.home / "old.json"
+        previous = dict(actions.BASE, version=1)
+        del previous["widget"], previous["accent"]
+        path.write_text(json.dumps(previous))
+        self.assertEqual(actions.load_preset(path), actions.BASE)
+        for override in (dict(widget="unknown"), dict(accent="../../elsewhere")):
+            with self.assertRaises(ValueError):
+                actions.validate({**preset, **override})

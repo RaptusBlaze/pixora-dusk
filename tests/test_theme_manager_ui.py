@@ -50,7 +50,7 @@ class ManagerUiTest(unittest.TestCase):
             window = self.manager(preview=True, settings=self.settings)
             self.addCleanup(window.close)
             window.show()
-            window.select(5)
+            window.select(6)
             self.app.processEvents()
             self.assertFalse(window.windowIcon().pixmap(32, 32).isNull())
             root = window.scene.rootObject()
@@ -89,17 +89,17 @@ class ManagerUiTest(unittest.TestCase):
             self.assertTrue(window.apply.isEnabled())
             self.assertTrue(window.undo.isEnabled())
             self.assertEqual(window.status.text(), "")
-            for index, title in enumerate(("Wallpaper", "Plasma startup", "Color scheme", "Plasma style",
+            for index, title in enumerate(("Wallpaper", "Plasma startup", "Color scheme", "Application style", "Plasma style",
                                            "Terminal profile", "Kitty color scheme", "Task switcher", "Installation")):
                 window.select(index)
                 self.assertEqual(window.title.text(), title)
             self.assertEqual(window.apply.text(), "Update packages")
             self.assertTrue(window.undo.isHidden())
-            window.select(6)
+            window.select(7)
             self.assertEqual(window.status.text(), "Active · Thumbnail grid")
-            window.options[6].setCurrentIndex(0)
+            window.options[7].setCurrentIndex(0)
             window.language.setCurrentIndex(window.language.findData("de"))
-            self.assertEqual(window.options[6].currentData(), "org.pixora.dusk")
+            self.assertEqual(window.options[7].currentData(), "org.pixora.dusk")
             self.assertEqual(window.status.text(), "Aktiv · Vorschauraster")
             reopened = self.manager(settings=self.settings)
             self.addCleanup(reopened.close)
@@ -128,7 +128,7 @@ class ManagerUiTest(unittest.TestCase):
             window.select(2)
             window.options[2].setCurrentIndex(2)
             window.options[2].activated.emit(2)
-            window.select(7)
+            window.select(8)
             output = root / "preset.json"
             with patch.object(QFileDialog, "getSaveFileName", return_value=(str(output), "")):
                 window.export_preset()
@@ -145,21 +145,63 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(self.theme.STATE.exists())
             self.assertFalse(self.theme.DATA.exists())
             with patch.object(Review, "exec", return_value=QDialog.Accepted):
-                window.select(7)
+                window.select(8)
                 window.apply.click()
                 self.assertTrue((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
                 with patch.object(actions, "kvantum_available", return_value=True):
-                    dialog = Review(window, actions.build("all", saved))
+                    dialog = Review(window, actions.build("all", dict(saved, widget="kvantum")))
                     self.assertTrue(dialog.confirm.isEnabled())
-                    self.assertFalse(dialog.kvantum.isChecked())
-                    dialog.kvantum.click()
                     dialog.options["kitty"].click()
                     self.assertTrue(dialog.plan.preset["kitty"])
-                    self.assertEqual(dialog.plan.changes["kvantum"][1], "PixoraDusk")
+                    self.assertEqual(dialog.plan.changes["kvantum"][1], "PixoraMint")
                     self.assertNotIn("screen-2", dialog.plan.changes)
-                    dialog.kvantum.click()
-                    self.assertNotIn("widget", dialog.plan.changes)
                     dialog.reject()
                 window.remove.click()
                 self.assertFalse(self.theme.packages().receipt.exists())
                 self.assertFalse((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
+
+    def test_application_style_preview_and_undo(self):
+        import pixora_actions as actions
+        with patch.object(self.theme, "history", return_value={"kvantum": {}}), \
+             patch.object(self.theme, "read", return_value="Fusion"), \
+             patch.object(actions, "kvantum_available", return_value=False):
+            window = self.manager(preview=True, settings=self.settings)
+            self.addCleanup(window.close)
+            window.select(3)
+            self.assertFalse(window.app_style.model().item(1).isEnabled())
+            self.assertFalse(window.apply.isEnabled())
+            self.assertTrue(window.undo.isEnabled())
+            window.app_style.setCurrentIndex(2)
+            self.assertEqual(window.preset()["widget"], "Breeze")
+            window.controls.slider.setValue(52)
+            window.controls.reset.click()
+            self.assertEqual(window.controls.slider.value(), 100)
+            with patch.object(window, "review") as review:
+                window.undo.click()
+                review.assert_called_once_with("restore", keys=["kvantum", "widget"])
+                window.activate()
+                self.assertEqual(review.call_args.args[1]["widget"], "Breeze")
+
+    def test_native_kvantum_preview(self):
+        from PySide6.QtGui import QPalette
+        import pixora_actions as actions
+        if not actions.kvantum_available():
+            self.skipTest("Qt 6 Kvantum is optional")
+        with patch.object(self.theme, "history", return_value={}), \
+             patch.object(self.theme, "read", return_value="Breeze"):
+            window = self.manager(preview=True, settings=self.settings)
+            self.addCleanup(window.close)
+            home = os.environ["XDG_CONFIG_HOME"]
+            window.select(3)
+            window.app_style.setCurrentIndex(1)
+            for i, color in enumerate(("#365982", "#854539", "#24625d")):
+                window.options[2].setCurrentIndex(i)
+                self.assertEqual(window.controls.panel.palette().color(QPalette.Active, QPalette.Highlight).name(), color)
+                self.assertEqual(os.environ["XDG_CONFIG_HOME"], home)
+            window.accent.setCurrentIndex(2)
+            saved = window.preset()
+            window.app_style.setCurrentIndex(0)
+            window.load_preset(saved)
+            window.select(3)
+            self.assertEqual(window.preset()["widget"], "kvantum")
+            self.assertEqual(window.controls.panel.palette().color(QPalette.Active, QPalette.Highlight).name(), "#854539")

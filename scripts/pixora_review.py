@@ -72,16 +72,8 @@ class Review(QDialog):
         heading.setObjectName("title")
         layout.addWidget(heading)
         self.options = {}
-        self.kvantum = None
         if plan.action == "all":
             toggles = QHBoxLayout()
-            if plan.kvantum_status == "active":
-                toggles.addWidget(QLabel(("Kvantum · Pixora Dusk aktiv", "Kvantum · Pixora Dusk active")[en]))
-            elif plan.kvantum_status == "available":
-                self.kvantum = QCheckBox(("Pixora Dusk mit Kvantum", "Use Pixora Dusk with Kvantum")[en])
-                self.kvantum.setChecked(plan.use_kvantum)
-                self.kvantum.toggled.connect(self.rebuild)
-                toggles.addWidget(self.kvantum)
             for key, app in (("terminal", "Konsole"), ("kitty", "Kitty")):
                 box = QCheckBox((app + " einbeziehen", "Include " + app)[en])
                 box.setChecked(plan.preset[key])
@@ -122,8 +114,7 @@ class Review(QDialog):
         try:
             preset = dict(self.plan.preset, **{k: box.isChecked() for k, box in self.options.items()})
             legacy = self.plan.action == "remove" and self.legacy.isChecked()
-            self.plan = actions.build(self.plan.action, preset, self.plan.keys, legacy,
-                                      use_kvantum=self.kvantum is not None and self.kvantum.isChecked())
+            self.plan = actions.build(self.plan.action, preset, self.plan.keys, legacy)
             self.populate()
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
             self.tree.clear()
