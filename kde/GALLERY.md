@@ -14,6 +14,10 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![Panorama across the two displays](panorama.png)](panorama.png)
 
+## [Lock screen](README.md#lock-screen)
+
+[![Twilight lock screen with a pixel clock and date over the lake](lock.png)](lock.png)
+
 ## [Login screen](README.md#login-screen)
 
 [![Pixora Dawn with Plasma Login controls and a sample account](login.png)](login.png)

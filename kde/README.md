@@ -32,6 +32,8 @@ the drawing code and overwrites any direct SVG edits.
 
 ## Lock screen
 
+![Twilight lock screen with a pixel clock and date over the lake](lock.png)
+
 The installer also adds **Pixora Twilight** (German **Pixora Abendhimmel**)
 to Plasma's wallpaper picker. In System Settings → Screen Locking, choose
 it as the wallpaper type. It follows the screen orientation and adds a
@@ -39,8 +41,16 @@ dim overlay and optional twinkling stars. Enable **Panorama** for the
 landscape-left and portrait-right arrangement above. Keep the four Pixora
 wallpaper packages installed alongside the plugin.
 
-Plasma continues to provide the clock, password field and media controls.
-Choosing the lock wallpaper leaves the desktop and login screen unchanged.
+For the **Pixel clock**, enable that option in the lock wallpaper settings
+and set Plasma's own **Show clock** to **Never** to avoid a second clock.
+Twilight uses KDE's fixed-width font and local date and time formats.
+The preview uses DepartureMono Nerd Font. The clock is part of the
+wallpaper, so it fades into the background when Plasma blurs the scene
+for the unlock prompt. Plasma provides the unlock form and media controls.
+
+To switch back, turn off **Pixel clock** and set **Show clock** to **Always**.
+The wallpaper clock defaults to off and has separate settings on the
+desktop. The login and logout screens do not use this clock.
 
 ## Login screen
 
@@ -293,7 +303,8 @@ python3 scripts/update-readme.py --kde-only --check
 ```
 
 To render the desktop, controls, launcher and tray, notification, transfer,
-Alt+Tab grid, login screen, logout prompt and volume indicator again, run `scripts/render-previews.sh`.
+Alt+Tab grid, login and lock screens, logout prompt and volume indicator
+again, run `scripts/render-previews.sh`.
 It renders [sample scenes](../scripts/previews) with the checkout's theme
 in a private D-Bus session and updates the gallery. It does not capture
 open windows, send desktop notifications or apply the theme. The logout

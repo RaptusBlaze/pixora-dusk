@@ -39,10 +39,15 @@ if locale -a | grep -Eix "de_DE.utf-?8" >/dev/null; then export LC_ALL=de_DE.UTF
 export QT_QPA_PLATFORMTHEME=kde KIRIGAMI_PLATFORM=Plasma QT_FORCE_STDERR_LOGGING=1
 unset QT_SCALE_FACTOR QT_SCREEN_SCALE_FACTORS QT_FONT_DPI DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS QT_STYLE_OVERRIDE
 # Desktop embeds the transfer popup, so render that first.
-for scene in Controls Popups Notification Transfer Switcher Volume Logout Desktop Login; do
+for scene in Controls Popups Notification Transfer Switcher Volume Lock Logout Desktop Login; do
     echo "Rendering $scene"
     (
-        if [[ "$scene" == Login ]]; then
+        if [[ "$scene" == Lock ]]; then
+            export XDG_CONFIG_HOME="$tmp/lock-config"
+            cp -r "$tmp/config" "$XDG_CONFIG_HOME"
+            # Only the fixture pins a font. The real wallpaper follows KDE's fixed-width setting.
+            kwriteconfig6 --file kdeglobals --group General --key fixed 'DepartureMono Nerd Font,10,-1,5,400,0,0,0,0,0'
+        elif [[ "$scene" == Login ]]; then
             export HOME="$tmp/login/home"
             export XDG_DATA_HOME="$HOME/.local/share" XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache"
         fi
