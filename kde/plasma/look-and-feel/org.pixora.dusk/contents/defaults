@@ -24,3 +24,6 @@ BorderSizeAuto=false
 
 [ksplashrc][KSplash]
 Theme=org.pixora.dusk
+
+[kwinrc][WindowSwitcher]
+LayoutName=org.pixora.dusk

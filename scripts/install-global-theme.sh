@@ -12,6 +12,7 @@ packages=(
     aurorae/themes/Pixora
     color-schemes/PixoraDusk.colors
     icons/PixoraDusk
+    kwin/tabbox/org.pixora.dusk
     ksysguard/sensorfaces/org.pixora.coregrid
     ksysguard/sensorfaces/org.pixora.cpupixels
     ksysguard/sensorfaces/org.pixora.pixelring

@@ -17,6 +17,18 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 
 
 class PlasmaStyleTest(unittest.TestCase):
+    def test_window_switcher(self):
+        defaults = configparser.ConfigParser()
+        defaults.read(ROOT / "kde/plasma/look-and-feel/org.pixora.dusk/contents/defaults")
+        name = defaults["kwinrc][WindowSwitcher"]["LayoutName"]
+        package = ROOT / "kde/kwin/tabbox" / name
+        metadata = json.loads((package / "metadata.json").read_text())
+        self.assertEqual(metadata["KPackageStructure"], "KWin/WindowSwitcher")
+        self.assertEqual(metadata["KPlugin"]["Id"], name)
+        self.assertTrue((package / "contents/ui/main.qml").is_file())
+        self.assertIn(str(package.relative_to(ROOT / "kde")),
+                      (ROOT / "scripts/install-global-theme.sh").read_text())
+
     def test_sensor_faces(self):
         installer = (ROOT / "scripts/install-global-theme.sh").read_text()
         for name in ("coregrid", "cpupixels", "pixelring", "memorygrid", "network", "gpu", "dashboard"):

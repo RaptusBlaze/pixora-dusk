@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "org.pixora.dusk",
+        "Name": "Pixora Dusk",
+        "Description": "Pixel icons and window titles with a gold selection marker",
+        "Description[de]": "Pixelsymbole und Fenstertitel mit goldener Auswahlmarkierung",
+        "Icon": "preferences-system-windows-switcher-big-icons",
+        "License": "CC-BY-4.0"
+    }
+}

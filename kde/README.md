@@ -101,6 +101,21 @@ space around the text and actions. Transfer notifications use the segmented
 Plasma progress bar. The examples use synthetic data rendered with Plasma's
 notification applet. Plasma handles urgency, timeouts and the action buttons.
 
+## Alt+Tab window switcher
+
+![Pixora Dusk window grid with example windows](switcher.png)
+
+The global theme selects **Pixora Dusk** as KWin's main task switcher.
+To choose it separately, open System Settings → Window Management → Task
+Switcher and select it on the Main tab. The alternative shortcut keeps its
+own layout. Existing sorting and filters are preserved.
+
+Hold Alt and press Tab or use the arrow keys to move between windows.
+The gold line indicates the current selection. Three short dashes mark
+minimized windows. The footer shows the selected title and position.
+The grid adapts to the screen and scrolls when there are too many rows.
+The example uses the installed QML grid with sample titles and icons.
+
 ## Desktop widgets
 
 Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.
