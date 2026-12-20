@@ -12,7 +12,7 @@ optdepends=('kvantum: matching Qt application style' 'konsole: terminal profile'
             'kitty: terminal color theme' 'neovim: editor color scheme')
 provides=('pixora-icons')
 conflicts=('pixora-icons' 'pixora-icons-git')
-options=('!strip')
+options=('!strip' '!debug')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 
@@ -25,4 +25,6 @@ package() {
     cp -a kde/{kitty,nvim} "$share/"
     cp -a LICENSE.md LICENSES ATTRIBUTION.md "$share/licenses/$pkgname/"
     install -m644 README.md CHANGELOG.md "$share/doc/$pkgname/"
+    # git archive can supply group-writable files and directories.
+    chmod -R go-w "$share"
 }

@@ -41,3 +41,5 @@ class DuskPackageTest(unittest.TestCase):
                 if path.is_symlink():
                     self.assertFalse(path.readlink().is_absolute(), path)
                     self.assertTrue(path.resolve(strict=True).is_relative_to(share), path)
+                else:
+                    self.assertEqual(path.stat().st_mode & 0o022, 0, path)
