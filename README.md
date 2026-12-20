@@ -567,7 +567,7 @@ xdg-mime install --mode user --novendor mime/application-x-safetensors.xml
 xdg-mime install --mode user mime/pixora-filetypes.xml
 ```
 
-The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Other compressed tar archives keep their existing icons. It also gives the Opus MIME type priority for `.opus` files. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
+The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Standard TAR archives show their compression format on the icon. It also gives the Opus MIME type priority for `.opus` files. Python GUI scripts (`.pyw`) use the Python source icon. Python wheels (`.whl`) and ZIP applications (`.pyz` and `.pyzw`) have distinct icons and inherit ZIP archive associations. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
 
 ## Update the gallery
 
