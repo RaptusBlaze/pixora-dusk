@@ -70,6 +70,12 @@ Enable **Show percentages** to display numeric readings on larger tiles.
 This option defaults to off. Tiles too small for the
 grid use a single color whose intensity follows the load.
 
+Tiles follow logical CPU numbers. On Intel hybrid systems, enter the CPU
+list from `/sys/bus/event_source/devices/cpu_atom/cpus` in **E-core IDs**
+in the face settings. Ranges and comma-separated IDs are supported.
+E-cores have mint borders and an E when space permits. Leave this field
+empty for uniform styling. The list is saved per widget.
+
 Select **Pixora Pixel Ring** to draw the chart in whole square pixels.
 The colored arcs show each sensor's share of the sum of the displayed
 values. The center displays the first configured total sensor, such as
