@@ -10,7 +10,7 @@ A fork of [Pixora](https://github.com/tsora1603/pixora-icons) for KDE Plasma. Th
 
 [![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](kde/desktop.png)](kde/GALLERY.md)
 
-[Explore all 12 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
+[Explore all 13 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
 
 <!-- dusk:end -->
 

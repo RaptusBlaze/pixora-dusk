@@ -42,6 +42,42 @@ wallpaper packages installed alongside the plugin.
 Plasma continues to provide the clock, password field and media controls.
 Choosing the lock wallpaper leaves the desktop and login screen unchanged.
 
+## Login screen
+
+![Pixora Dawn with Plasma Login controls and a sample account](login.png)
+
+**Pixora Dawn** pairs the evening logout scene with sunrise over the lake.
+KDE's image plugin selects the [landscape](wallpapers/PixoraDawn/contents/images/3840x2160.png)
+or [portrait](wallpapers/PixoraDawn/contents/images/1080x1920.png) composition for each display.
+The [landscape SVG](artwork/dawn.svg) and [portrait SVG](artwork/dawn-portrait.svg)
+use the panorama generation and export scripts.
+
+This optional installation targets **KDE Plasma Login 6.8**, with the
+`plasmalogin` account under `/var/lib/plasmalogin` and an existing
+`/etc/plasmalogin.conf`. It applies to all users at the next login screen.
+Run the following from the repository root.
+
+```sh
+sudo /usr/bin/python3 -I scripts/install-login.py --install
+```
+
+The installer places static images, a small Pixora icon set and the Plasma
+style in the greeter account. It sets the palette, clock and wallpaper.
+Plasma owns the form, authentication, sessions and power actions. This
+command leaves the display manager running. It does not configure SDDM.
+
+To restore the previous appearance, use the same checkout and run
+`sudo /usr/bin/python3 -I scripts/install-login.py --restore`. The installer
+keeps a `.pixora-before` copy beside each changed configuration file and
+refuses to overwrite later edits. Restoration leaves the static files in
+the greeter account for reuse.
+
+The preview renders KDE's controls with a fixed clock, a sample account
+and a read-only password field. The real layout, background blur, available
+actions and avatar depend on Plasma and the machine. To inspect a staged
+installation without privileges, use `python3 scripts/install-login.py --stage DIR`
+with an empty directory.
+
 ## Logout screen
 
 ![Pixora session menu with sleep, restart, shutdown, logout and cancel actions](logout.png)
@@ -235,7 +271,7 @@ The installer checks all package destinations before copying and skips
 identical packages. If a destination differs, review it before replacing it.
 It preserves Pixora Dark overrides and links the pointer theme into
 `~/.icons/PixoraDusk` for Xcursor. Activation changes appearance settings
-for your session. No panel layout, login screen or system settings are bundled.
+for your session. The system login screen has its own [optional installer](#login-screen).
 To switch back, select the previous global theme in System Settings and
 reselect any individual overrides you had set.
 
@@ -257,7 +293,7 @@ python3 scripts/update-readme.py --kde-only --check
 ```
 
 To render the desktop, controls, launcher and tray, notification, transfer,
-Alt+Tab grid, logout prompt and volume indicator again, run `scripts/render-previews.sh`.
+Alt+Tab grid, login screen, logout prompt and volume indicator again, run `scripts/render-previews.sh`.
 It renders [sample scenes](../scripts/previews) with the checkout's theme
 in a private D-Bus session and updates the gallery. It does not capture
 open windows, send desktop notifications or apply the theme. The logout

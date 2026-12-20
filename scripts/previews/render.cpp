@@ -50,6 +50,11 @@ int main(int argc, char **argv)
     }
     // Allow layouts and Plasma's popup transitions to settle before grabbing this window.
     QTimer::singleShot(750, [&] {
+        if (scene == "Login" && !window->property("ready").toBool()) {
+            qCritical() << "Plasma did not load the staged login wallpaper.";
+            app.exit(1);
+            return;
+        }
         if (scene == "Logout" && (!window->findChild<QObject *>("pixoraSessionPanel")
                                   || !window->findChild<QObject *>("pixoraSessionTile"))) {
             qCritical() << "Unsupported Plasma logout layout. Refusing to capture the native user profile.";

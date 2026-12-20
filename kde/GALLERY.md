@@ -14,6 +14,10 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![Panorama across the two displays](panorama.png)](panorama.png)
 
+## [Login screen](README.md#login-screen)
+
+[![Pixora Dawn with Plasma Login controls and a sample account](login.png)](login.png)
+
 ## [Logout screen](README.md#logout-screen)
 
 [![Pixora session menu with sleep, restart, shutdown, logout and cancel actions](logout.png)](logout.png)
