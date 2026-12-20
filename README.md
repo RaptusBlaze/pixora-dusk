@@ -6,11 +6,11 @@ A fork of [Pixora](https://github.com/tsora1603/pixora-icons) for KDE Plasma. Th
 
 ## Icon gallery
 
-Select an icon to open its SVG. The gallery shows artwork added on this branch. The alias list includes additional names that point to existing Pixora artwork.
+Select an icon to open its SVG. The gallery shows artwork added or redesigned on this branch. The alias list includes additional names that point to existing Pixora artwork.
 
 <!-- gallery:start -->
 
-**96 new designs** · **69 aliases**
+**186 new designs** · **133 aliases**
 
 ### Applications
 
@@ -42,6 +42,8 @@ Select an icon to open its SVG. The gallery shows artwork added on this branch. 
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code-nightly.svg"><img src="pixora/scalable/apps/t3code-nightly.svg" alt="t3code-nightly" width="48" height="48"></a><br>T3 Code Nightly</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/youtube-music.svg"><img src="pixora/scalable/apps/youtube-music.svg" alt="youtube-music" width="48" height="48"></a><br>YouTube Music · Pear</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-classic.svg"><img src="pixora/scalable/apps/zen-browser-classic.svg" alt="zen-browser-classic" width="48" height="48"></a><br>Zen Browser · Classic</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-graphite.svg"><img src="pixora/scalable/apps/zen-browser-graphite.svg" alt="zen-browser-graphite" width="48" height="48"></a><br>Zen Browser · Graphite</td>
 </tr>
 </table>
 
@@ -55,37 +57,173 @@ Select an icon to open its SVG. The gallery shows artwork added on this branch. 
   <td align="center" width="160"><a href="pixora/scalable/actions/arrow-up-symbolic.svg"><img src="pixora/scalable/actions/arrow-up-symbolic.svg" alt="arrow-up-symbolic" width="48" height="48"></a><br>Arrow up</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/blur.svg"><img src="pixora/scalable/actions/blur.svg" alt="blur" width="48" height="48"></a><br>Blur</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/chronometer.svg"><img src="pixora/scalable/actions/chronometer.svg" alt="chronometer" width="48" height="48"></a><br>Chronometer</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/edit-clear-history.svg"><img src="pixora/scalable/actions/edit-clear-history.svg" alt="edit-clear-history" width="48" height="48"></a><br>Clear history</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/edit-clear-locationbar-rtl.svg"><img src="pixora/scalable/actions/edit-clear-locationbar-rtl.svg" alt="edit-clear-locationbar-rtl" width="48" height="48"></a><br>Clear text ←</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/edit-clear-locationbar-ltr.svg"><img src="pixora/scalable/actions/edit-clear-locationbar-ltr.svg" alt="edit-clear-locationbar-ltr" width="48" height="48"></a><br>Clear text →</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-clear-locationbar-ltr.svg"><img src="pixora/scalable/actions/edit-clear-locationbar-ltr.svg" alt="edit-clear-locationbar-ltr" width="48" height="48"></a><br>Clear text →</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/clock.svg"><img src="pixora/scalable/actions/clock.svg" alt="clock" width="48" height="48"></a><br>Clock</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/color-picker.svg"><img src="pixora/scalable/actions/color-picker.svg" alt="color-picker" width="48" height="48"></a><br>Color picker</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/dialog-ok.svg"><img src="pixora/scalable/actions/dialog-ok.svg" alt="dialog-ok" width="48" height="48"></a><br>Dialog ok</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/distribute-horizontal-x.svg"><img src="pixora/scalable/actions/distribute-horizontal-x.svg" alt="distribute-horizontal-x" width="48" height="48"></a><br>Distribute horizontally</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/document-save.svg"><img src="pixora/scalable/actions/document-save.svg" alt="document-save" width="48" height="48"></a><br>Document save</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/document-save-as.svg"><img src="pixora/scalable/actions/document-save-as.svg" alt="document-save-as" width="48" height="48"></a><br>Document save as</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/document-scan.svg"><img src="pixora/scalable/actions/document-scan.svg" alt="document-scan" width="48" height="48"></a><br>Document scan</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/document-share.svg"><img src="pixora/scalable/actions/document-share.svg" alt="document-share" width="48" height="48"></a><br>Document share</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-arrow.svg"><img src="pixora/scalable/actions/draw-arrow.svg" alt="draw-arrow" width="48" height="48"></a><br>Draw arrow</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-ellipse.svg"><img src="pixora/scalable/actions/draw-ellipse.svg" alt="draw-ellipse" width="48" height="48"></a><br>Draw ellipse</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/draw-freehand.svg"><img src="pixora/scalable/actions/draw-freehand.svg" alt="draw-freehand" width="48" height="48"></a><br>Draw freehand</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-highlight.svg"><img src="pixora/scalable/actions/draw-highlight.svg" alt="draw-highlight" width="48" height="48"></a><br>Draw highlight</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-line.svg"><img src="pixora/scalable/actions/draw-line.svg" alt="draw-line" width="48" height="48"></a><br>Draw line</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-number.svg"><img src="pixora/scalable/actions/draw-number.svg" alt="draw-number" width="48" height="48"></a><br>Draw number</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-rectangle.svg"><img src="pixora/scalable/actions/draw-rectangle.svg" alt="draw-rectangle" width="48" height="48"></a><br>Draw rectangle</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/draw-text.svg"><img src="pixora/scalable/actions/draw-text.svg" alt="draw-text" width="48" height="48"></a><br>Draw text</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-copy.svg"><img src="pixora/scalable/actions/edit-copy.svg" alt="edit-copy" width="48" height="48"></a><br>Edit copy</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-copy-path.svg"><img src="pixora/scalable/actions/edit-copy-path.svg" alt="edit-copy-path" width="48" height="48"></a><br>Edit copy path</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-cut.svg"><img src="pixora/scalable/actions/edit-cut.svg" alt="edit-cut" width="48" height="48"></a><br>Edit cut</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-image.svg"><img src="pixora/scalable/actions/edit-image.svg" alt="edit-image" width="48" height="48"></a><br>Edit image</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-redo.svg"><img src="pixora/scalable/actions/edit-redo.svg" alt="edit-redo" width="48" height="48"></a><br>Edit redo</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-select.svg"><img src="pixora/scalable/actions/edit-select.svg" alt="edit-select" width="48" height="48"></a><br>Edit select</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-select-all.svg"><img src="pixora/scalable/actions/edit-select-all.svg" alt="edit-select-all" width="48" height="48"></a><br>Edit select all</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/edit-undo.svg"><img src="pixora/scalable/actions/edit-undo.svg" alt="edit-undo" width="48" height="48"></a><br>Edit undo</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/emblem-favorite.svg"><img src="pixora/scalable/actions/emblem-favorite.svg" alt="emblem-favorite" width="48" height="48"></a><br>Favorite</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/filename-divider.svg"><img src="pixora/scalable/actions/filename-divider.svg" alt="filename-divider" width="48" height="48"></a><br>Filename divider</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/fork.svg"><img src="pixora/scalable/actions/fork.svg" alt="fork" width="48" height="48"></a><br>Fork</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/get-hot-new-stuff.svg"><img src="pixora/scalable/actions/get-hot-new-stuff.svg" alt="get-hot-new-stuff" width="48" height="48"></a><br>Get add-ons</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/get-hot-new-stuff.svg"><img src="pixora/scalable/actions/get-hot-new-stuff.svg" alt="get-hot-new-stuff" width="48" height="48"></a><br>Get add-ons</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/object-group.svg"><img src="pixora/scalable/actions/object-group.svg" alt="object-group" width="48" height="48"></a><br>Group objects</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/help-hint.svg"><img src="pixora/scalable/actions/help-hint.svg" alt="help-hint" width="48" height="48"></a><br>Help hint</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/input-mouse-click-left.svg"><img src="pixora/scalable/actions/input-mouse-click-left.svg" alt="input-mouse-click-left" width="48" height="48"></a><br>Left click</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/link-copy.svg"><img src="pixora/scalable/actions/link-copy.svg" alt="link-copy" width="48" height="48"></a><br>Link copy</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/list-add.svg"><img src="pixora/scalable/actions/list-add.svg" alt="list-add" width="48" height="48"></a><br>List add</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/tab-new.svg"><img src="pixora/scalable/actions/tab-new.svg" alt="tab-new" width="48" height="48"></a><br>New tab</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/window-pin.svg"><img src="pixora/scalable/actions/window-pin.svg" alt="window-pin" width="48" height="48"></a><br>Pin window</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/pixelate.svg"><img src="pixora/scalable/actions/pixelate.svg" alt="pixelate" width="48" height="48"></a><br>Pixelate</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/question.svg"><img src="pixora/scalable/actions/question.svg" alt="question" width="48" height="48"></a><br>Question</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/list-remove.svg"><img src="pixora/scalable/actions/list-remove.svg" alt="list-remove" width="48" height="48"></a><br>Remove</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/tools-report-bug.svg"><img src="pixora/scalable/actions/tools-report-bug.svg" alt="tools-report-bug" width="48" height="48"></a><br>Report a bug</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/show-menu.svg"><img src="pixora/scalable/actions/show-menu.svg" alt="show-menu" width="48" height="48"></a><br>Show menu</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/show-menu.svg"><img src="pixora/scalable/actions/show-menu.svg" alt="show-menu" width="48" height="48"></a><br>Show menu</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/face-smile-big.svg"><img src="pixora/scalable/actions/face-smile-big.svg" alt="face-smile-big" width="48" height="48"></a><br>Smile</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/transform-browse.svg"><img src="pixora/scalable/actions/transform-browse.svg" alt="transform-browse" width="48" height="48"></a><br>Transform browse</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/transform-crop.svg"><img src="pixora/scalable/actions/transform-crop.svg" alt="transform-crop" width="48" height="48"></a><br>Transform crop</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-choose.svg"><img src="pixora/scalable/actions/view-choose.svg" alt="view-choose" width="48" height="48"></a><br>View choose</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-file-columns.svg"><img src="pixora/scalable/actions/view-file-columns.svg" alt="view-file-columns" width="48" height="48"></a><br>View file columns</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-group.svg"><img src="pixora/scalable/actions/view-group.svg" alt="view-group" width="48" height="48"></a><br>View group</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-hidden.svg"><img src="pixora/scalable/actions/view-hidden.svg" alt="view-hidden" width="48" height="48"></a><br>View hidden</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-left-close.svg"><img src="pixora/scalable/actions/view-left-close.svg" alt="view-left-close" width="48" height="48"></a><br>View left close</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-list-details.svg"><img src="pixora/scalable/actions/view-list-details.svg" alt="view-list-details" width="48" height="48"></a><br>View list details</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-list-icons.svg"><img src="pixora/scalable/actions/view-list-icons.svg" alt="view-list-icons" width="48" height="48"></a><br>View list icons</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-list-tree.svg"><img src="pixora/scalable/actions/view-list-tree.svg" alt="view-list-tree" width="48" height="48"></a><br>View list tree</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-preview.svg"><img src="pixora/scalable/actions/view-preview.svg" alt="view-preview" width="48" height="48"></a><br>View preview</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-restore.svg"><img src="pixora/scalable/actions/view-restore.svg" alt="view-restore" width="48" height="48"></a><br>View restore</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-right-close.svg"><img src="pixora/scalable/actions/view-right-close.svg" alt="view-right-close" width="48" height="48"></a><br>View right close</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-sort.svg"><img src="pixora/scalable/actions/view-sort.svg" alt="view-sort" width="48" height="48"></a><br>View sort</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-split-left-right.svg"><img src="pixora/scalable/actions/view-split-left-right.svg" alt="view-split-left-right" width="48" height="48"></a><br>View split left right</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/view-visible.svg"><img src="pixora/scalable/actions/view-visible.svg" alt="view-visible" width="48" height="48"></a><br>View visible</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/zoom.svg"><img src="pixora/scalable/actions/zoom.svg" alt="zoom" width="48" height="48"></a><br>Zoom</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-in.svg"><img src="pixora/scalable/actions/zoom-in.svg" alt="zoom-in" width="48" height="48"></a><br>Zoom in</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-original.svg"><img src="pixora/scalable/actions/zoom-original.svg" alt="zoom-original" width="48" height="48"></a><br>Zoom original</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-out.svg"><img src="pixora/scalable/actions/zoom-out.svg" alt="zoom-out" width="48" height="48"></a><br>Zoom out</td>
+</tr>
+</table>
+
+### File types
+
+<table>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-dotenv.svg"><img src="pixora/scalable/mimetypes/application-x-dotenv.svg" alt="application-x-dotenv" width="48" height="48"></a><br>.env</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-3mf.svg"><img src="pixora/scalable/mimetypes/model-3mf.svg" alt="model-3mf" width="48" height="48"></a><br>3MF</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-7z-compressed.svg"><img src="pixora/scalable/mimetypes/application-x-7z-compressed.svg" alt="application-x-7z-compressed" width="48" height="48"></a><br>7z</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.apache.parquet.svg"><img src="pixora/scalable/mimetypes/application-vnd.apache.parquet.svg" alt="application-vnd.apache.parquet" width="48" height="48"></a><br>Apache Parquet</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-avif.svg"><img src="pixora/scalable/mimetypes/image-avif.svg" alt="image-avif" width="48" height="48"></a><br>AVIF</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-blender.svg"><img src="pixora/scalable/mimetypes/application-x-blender.svg" alt="application-x-blender" width="48" height="48"></a><br>Blender</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-blender-cube.svg"><img src="pixora/scalable/mimetypes/application-x-blender-cube.svg" alt="application-x-blender-cube" width="48" height="48"></a><br>Blender · Cube (extra)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-pkix-cert.svg"><img src="pixora/scalable/mimetypes/application-pkix-cert.svg" alt="application-pkix-cert" width="48" height="48"></a><br>Certificate (CER / CRT)</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-ckpt.svg"><img src="pixora/scalable/mimetypes/application-x-ckpt.svg" alt="application-x-ckpt" width="48" height="48"></a><br>Checkpoint (CKPT)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-desktop.svg"><img src="pixora/scalable/mimetypes/application-x-desktop.svg" alt="application-x-desktop" width="48" height="48"></a><br>Desktop entry</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/audio-flac.svg"><img src="pixora/scalable/mimetypes/audio-flac.svg" alt="audio-flac" width="48" height="48"></a><br>FLAC</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.flatpak.svg"><img src="pixora/scalable/mimetypes/application-vnd.flatpak.svg" alt="application-vnd.flatpak" width="48" height="48"></a><br>Flatpak</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.flatpak.ref.svg"><img src="pixora/scalable/mimetypes/application-vnd.flatpak.ref.svg" alt="application-vnd.flatpak.ref" width="48" height="48"></a><br>Flatpak reference</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.flatpak.repo.svg"><img src="pixora/scalable/mimetypes/application-vnd.flatpak.repo.svg" alt="application-vnd.flatpak.repo" width="48" height="48"></a><br>Flatpak repository</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-gguf.svg"><img src="pixora/scalable/mimetypes/application-x-gguf.svg" alt="application-x-gguf" width="48" height="48"></a><br>GGUF</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-gltf-binary.svg"><img src="pixora/scalable/mimetypes/model-gltf-binary.svg" alt="model-gltf-binary" width="48" height="48"></a><br>glTF / GLB</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-jxl.svg"><img src="pixora/scalable/mimetypes/image-jxl.svg" alt="image-jxl" width="48" height="48"></a><br>JPEG XL</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-json.svg"><img src="pixora/scalable/mimetypes/application-json.svg" alt="application-json" width="48" height="48"></a><br>JSON</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-jsonl.svg"><img src="pixora/scalable/mimetypes/application-jsonl.svg" alt="application-jsonl" width="48" height="48"></a><br>JSON Lines</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/video-matroska.svg"><img src="pixora/scalable/mimetypes/video-matroska.svg" alt="video-matroska" width="48" height="48"></a><br>Matroska</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/video-mp4.svg"><img src="pixora/scalable/mimetypes/video-mp4.svg" alt="video-mp4" width="48" height="48"></a><br>MP4</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-nfo.svg"><img src="pixora/scalable/mimetypes/text-x-nfo.svg" alt="text-x-nfo" width="48" height="48"></a><br>NFO</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-npy.svg"><img src="pixora/scalable/mimetypes/application-x-npy.svg" alt="application-x-npy" width="48" height="48"></a><br>NumPy (NPY / NPZ)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-onnx.svg"><img src="pixora/scalable/mimetypes/application-x-onnx.svg" alt="application-x-onnx" width="48" height="48"></a><br>ONNX</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-x-exr.svg"><img src="pixora/scalable/mimetypes/image-x-exr.svg" alt="image-x-exr" width="48" height="48"></a><br>OpenEXR</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-openraster.svg"><img src="pixora/scalable/mimetypes/image-openraster.svg" alt="image-openraster" width="48" height="48"></a><br>OpenRaster</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/audio-x-opus%2Bogg.svg"><img src="pixora/scalable/mimetypes/audio-x-opus%2Bogg.svg" alt="audio-x-opus+ogg" width="48" height="48"></a><br>Opus</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-pacman.svg"><img src="pixora/scalable/mimetypes/application-x-pacman.svg" alt="application-x-pacman" width="48" height="48"></a><br>Pacman</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-vnd.adobe.photoshop.svg"><img src="pixora/scalable/mimetypes/image-vnd.adobe.photoshop.svg" alt="image-vnd.adobe.photoshop" width="48" height="48"></a><br>Photoshop (PSD)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-plain.svg"><img src="pixora/scalable/mimetypes/text-plain.svg" alt="text-plain" width="48" height="48"></a><br>Plain text</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-pytorch.svg"><img src="pixora/scalable/mimetypes/application-x-pytorch.svg" alt="application-x-pytorch" width="48" height="48"></a><br>PyTorch (PT)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.rar.svg"><img src="pixora/scalable/mimetypes/application-vnd.rar.svg" alt="application-vnd.rar" width="48" height="48"></a><br>RAR</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-safetensors.svg"><img src="pixora/scalable/mimetypes/application-x-safetensors.svg" alt="application-x-safetensors" width="48" height="48"></a><br>SafeTensors</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-shellscript.svg"><img src="pixora/scalable/mimetypes/text-x-shellscript.svg" alt="text-x-shellscript" width="48" height="48"></a><br>Shell script</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.sqlite3.svg"><img src="pixora/scalable/mimetypes/application-vnd.sqlite3.svg" alt="application-vnd.sqlite3" width="48" height="48"></a><br>SQLite</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-stl.svg"><img src="pixora/scalable/mimetypes/model-stl.svg" alt="model-stl" width="48" height="48"></a><br>STL</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-subrip.svg"><img src="pixora/scalable/mimetypes/application-x-subrip.svg" alt="application-x-subrip" width="48" height="48"></a><br>Subtitles (SRT / ASS)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-systemd-unit.svg"><img src="pixora/scalable/mimetypes/text-x-systemd-unit.svg" alt="text-x-systemd-unit" width="48" height="48"></a><br>Systemd and D-Bus services</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-obj.svg"><img src="pixora/scalable/mimetypes/model-obj.svg" alt="model-obj" width="48" height="48"></a><br>Wavefront OBJ</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-webp.svg"><img src="pixora/scalable/mimetypes/image-webp.svg" alt="image-webp" width="48" height="48"></a><br>WebP</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-zip.svg"><img src="pixora/scalable/mimetypes/application-zip.svg" alt="application-zip" width="48" height="48"></a><br>ZIP</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-zstd.svg"><img src="pixora/scalable/mimetypes/application-zstd.svg" alt="application-zstd" width="48" height="48"></a><br>Zstandard</td>
 </tr>
 </table>
 
@@ -93,18 +231,19 @@ Select an icon to open its SVG. The gallery shows artwork added on this branch. 
 
 <table>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/media-record.svg"><img src="pixora/scalable/actions/media-record.svg" alt="media-record" width="48" height="48"></a><br>Media record</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/emblem-music-symbolic.svg"><img src="pixora/scalable/actions/emblem-music-symbolic.svg" alt="emblem-music-symbolic" width="48" height="48"></a><br>Music</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/media-skip-forward.svg"><img src="pixora/scalable/actions/media-skip-forward.svg" alt="media-skip-forward" width="48" height="48"></a><br>Next track</td>
   <td align="center" width="160"><a href="pixora/scalable/status/media-playback-paused.svg"><img src="pixora/scalable/status/media-playback-paused.svg" alt="media-playback-paused" width="48" height="48"></a><br>Paused</td>
-  <td align="center" width="160"><a href="pixora/scalable/status/media-playback-playing.svg"><img src="pixora/scalable/status/media-playback-playing.svg" alt="media-playback-playing" width="48" height="48"></a><br>Playing</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/status/media-playback-playing.svg"><img src="pixora/scalable/status/media-playback-playing.svg" alt="media-playback-playing" width="48" height="48"></a><br>Playing</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/media-skip-backward.svg"><img src="pixora/scalable/actions/media-skip-backward.svg" alt="media-skip-backward" width="48" height="48"></a><br>Previous track</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/media-playlist-repeat.svg"><img src="pixora/scalable/actions/media-playlist-repeat.svg" alt="media-playlist-repeat" width="48" height="48"></a><br>Repeat</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/media-playlist-repeat-song.svg"><img src="pixora/scalable/actions/media-playlist-repeat-song.svg" alt="media-playlist-repeat-song" width="48" height="48"></a><br>Repeat one</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/media-playlist-shuffle.svg"><img src="pixora/scalable/actions/media-playlist-shuffle.svg" alt="media-playlist-shuffle" width="48" height="48"></a><br>Shuffle</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/media-playlist-shuffle.svg"><img src="pixora/scalable/actions/media-playlist-shuffle.svg" alt="media-playlist-shuffle" width="48" height="48"></a><br>Shuffle</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/media-playback-stop.svg"><img src="pixora/scalable/actions/media-playback-stop.svg" alt="media-playback-stop" width="48" height="48"></a><br>Stop</td>
   <td align="center" width="160"><a href="pixora/scalable/status/media-playback-stopped.svg"><img src="pixora/scalable/status/media-playback-stopped.svg" alt="media-playback-stopped" width="48" height="48"></a><br>Stopped</td>
 </tr>
@@ -176,29 +315,76 @@ Select an icon to open its SVG. The gallery shows artwork added on this branch. 
 | 100% | <a href="pixora/scalable/status/network-wireless-100.svg"><img src="pixora/scalable/status/network-wireless-100.svg" alt="network-wireless-100" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-locked.svg"><img src="pixora/scalable/status/network-wireless-100-locked.svg" alt="network-wireless-100-locked" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-limited.svg"><img src="pixora/scalable/status/network-wireless-100-limited.svg" alt="network-wireless-100-limited" width="48" height="48"></a> |
 
 <details>
-<summary>69 aliases by target</summary>
+<summary>133 aliases by target</summary>
 
 | Artwork | Additional icon names |
 | --- | --- |
-| [`arrow-down-symbolic`](pixora/scalable/actions/arrow-down-symbolic.svg) | `expand-symbolic`, `expand` |
+| [`arrow-down-symbolic`](pixora/scalable/actions/arrow-down-symbolic.svg) | `expand-symbolic`, `expand`, `showmore-symbolic`, `showmore` |
 | [`arrow-left-symbolic`](pixora/scalable/actions/arrow-left-symbolic.svg) | `go-previous-symbolic` |
 | [`arrow-right-symbolic`](pixora/scalable/actions/arrow-right-symbolic.svg) | `go-previous-symbolic-rtl` |
-| [`arrow-up-symbolic`](pixora/scalable/actions/arrow-up-symbolic.svg) | `collapse-symbolic`, `collapse` |
+| [`arrow-up-symbolic`](pixora/scalable/actions/arrow-up-symbolic.svg) | `collapse-symbolic`, `collapse`, `showfewer-symbolic`, `showfewer` |
+| [`blur`](pixora/scalable/actions/blur.svg) | `blur-symbolic` |
+| [`dialog-ok`](pixora/scalable/actions/dialog-ok.svg) | `dialog-ok-symbolic` |
+| [`document-save-as`](pixora/scalable/actions/document-save-as.svg) | `document-save-as-symbolic` |
+| [`document-save`](pixora/scalable/actions/document-save.svg) | `document-save-symbolic` |
+| [`document-scan`](pixora/scalable/actions/document-scan.svg) | `document-scan-symbolic` |
+| [`document-share`](pixora/scalable/actions/document-share.svg) | `document-share-symbolic` |
+| [`draw-arrow`](pixora/scalable/actions/draw-arrow.svg) | `draw-arrow-symbolic` |
+| [`draw-ellipse`](pixora/scalable/actions/draw-ellipse.svg) | `draw-ellipse-symbolic` |
+| [`draw-freehand`](pixora/scalable/actions/draw-freehand.svg) | `draw-freehand-symbolic` |
+| [`draw-highlight`](pixora/scalable/actions/draw-highlight.svg) | `draw-highlight-symbolic` |
+| [`draw-line`](pixora/scalable/actions/draw-line.svg) | `draw-line-symbolic` |
+| [`draw-number`](pixora/scalable/actions/draw-number.svg) | `draw-number-symbolic` |
+| [`draw-rectangle`](pixora/scalable/actions/draw-rectangle.svg) | `draw-rectangle-symbolic` |
+| [`draw-text`](pixora/scalable/actions/draw-text.svg) | `draw-text-symbolic` |
 | [`edit-clear-history`](pixora/scalable/actions/edit-clear-history.svg) | `edit-clear-history-symbolic` |
 | [`edit-clear-locationbar-ltr`](pixora/scalable/actions/edit-clear-locationbar-ltr.svg) | `edit-clear-locationbar-ltr-symbolic` |
 | [`edit-clear-locationbar-rtl`](pixora/scalable/actions/edit-clear-locationbar-rtl.svg) | `edit-clear-locationbar-rtl-symbolic` |
+| [`edit-copy-path`](pixora/scalable/actions/edit-copy-path.svg) | `edit-copy-path-symbolic` |
+| [`edit-copy`](pixora/scalable/actions/edit-copy.svg) | `edit-copy-symbolic` |
+| [`edit-cut`](pixora/scalable/actions/edit-cut.svg) | `edit-cut-symbolic` |
+| [`edit-image`](pixora/scalable/actions/edit-image.svg) | `edit-image-symbolic` |
+| [`edit-redo`](pixora/scalable/actions/edit-redo.svg) | `edit-redo-symbolic` |
+| [`edit-select-all`](pixora/scalable/actions/edit-select-all.svg) | `edit-select-all-symbolic`, `select-all-symbolic`, `select-all` |
+| [`edit-select`](pixora/scalable/actions/edit-select.svg) | `edit-select-symbolic` |
+| [`edit-undo`](pixora/scalable/actions/edit-undo.svg) | `edit-undo-symbolic` |
 | [`emblem-favorite`](pixora/scalable/actions/emblem-favorite.svg) | `emblem-favorite-symbolic` |
+| [`help-hint`](pixora/scalable/actions/help-hint.svg) | `help-hint-symbolic` |
+| [`link-copy`](pixora/scalable/actions/link-copy.svg) | `link-copy-symbolic` |
+| [`list-add`](pixora/scalable/actions/list-add.svg) | `list-add-symbolic` |
 | [`list-remove`](pixora/scalable/actions/list-remove.svg) | `list-remove-symbolic` |
 | [`media-playback-stop`](pixora/scalable/actions/media-playback-stop.svg) | `media-playback-stop-symbolic` |
 | [`media-playlist-repeat-song`](pixora/scalable/actions/media-playlist-repeat-song.svg) | `media-playlist-repeat-song-symbolic` |
 | [`media-playlist-repeat`](pixora/scalable/actions/media-playlist-repeat.svg) | `media-playlist-repeat-symbolic` |
 | [`media-playlist-shuffle`](pixora/scalable/actions/media-playlist-shuffle.svg) | `media-playlist-shuffle-symbolic` |
+| [`media-record`](pixora/scalable/actions/media-record.svg) | `media-record-symbolic` |
 | [`media-skip-backward`](pixora/scalable/actions/media-skip-backward.svg) | `media-skip-backward-symbolic` |
 | [`media-skip-forward`](pixora/scalable/actions/media-skip-forward.svg) | `media-skip-forward-symbolic` |
 | [`network-disconnect`](pixora/scalable/actions/network-disconnect.svg) | `network-disconnect-symbolic` |
+| [`pixelate`](pixora/scalable/actions/pixelate.svg) | `pixelate-symbolic` |
 | [`question`](pixora/scalable/actions/question.svg) | `question-symbolic` |
+| [`transform-browse`](pixora/scalable/actions/transform-browse.svg) | `transform-browse-symbolic` |
+| [`transform-crop`](pixora/scalable/actions/transform-crop.svg) | `transform-crop-symbolic` |
 | [`view-barcode-qr`](pixora/scalable/actions/view-barcode-qr.svg) | `view-barcode-qr-symbolic` |
+| [`view-choose`](pixora/scalable/actions/view-choose.svg) | `view-choose-symbolic` |
+| [`view-file-columns`](pixora/scalable/actions/view-file-columns.svg) | `view-file-columns-symbolic` |
+| [`view-group`](pixora/scalable/actions/view-group.svg) | `view-group-symbolic` |
+| [`view-hidden`](pixora/scalable/actions/view-hidden.svg) | `view-hidden-symbolic` |
+| [`view-left-close`](pixora/scalable/actions/view-left-close.svg) | `view-left-close-symbolic` |
+| [`view-list-details`](pixora/scalable/actions/view-list-details.svg) | `view-list-details-symbolic` |
+| [`view-list-icons`](pixora/scalable/actions/view-list-icons.svg) | `view-list-icons-symbolic` |
+| [`view-list-tree`](pixora/scalable/actions/view-list-tree.svg) | `view-list-tree-symbolic` |
+| [`view-preview`](pixora/scalable/actions/view-preview.svg) | `view-preview-symbolic` |
+| [`view-restore`](pixora/scalable/actions/view-restore.svg) | `view-restore-symbolic` |
+| [`view-right-close`](pixora/scalable/actions/view-right-close.svg) | `view-right-close-symbolic` |
+| [`view-sort`](pixora/scalable/actions/view-sort.svg) | `view-sort-symbolic` |
+| [`view-split-left-right`](pixora/scalable/actions/view-split-left-right.svg) | `view-split-left-right-symbolic` |
+| [`view-visible`](pixora/scalable/actions/view-visible.svg) | `view-visible-symbolic` |
 | [`window-pin`](pixora/scalable/actions/window-pin.svg) | `window-pin-symbolic` |
+| [`zoom-in`](pixora/scalable/actions/zoom-in.svg) | `zoom-in-symbolic` |
+| [`zoom-original`](pixora/scalable/actions/zoom-original.svg) | `zoom-original-symbolic` |
+| [`zoom-out`](pixora/scalable/actions/zoom-out.svg) | `zoom-out-symbolic` |
+| [`zoom`](pixora/scalable/actions/zoom.svg) | `zoom-symbolic` |
 | [`anydesk`](pixora/scalable/apps/anydesk.svg) | `AnyDesk` |
 | [`comfyui`](pixora/scalable/apps/comfyui.svg) | `ComfyUI` |
 | [`filezilla`](pixora/scalable/apps/filezilla.svg) | `FileZilla` |
@@ -217,9 +403,17 @@ Select an icon to open its SVG. The gallery shows artwork added on this branch. 
 | [`zone.lykos.stabilitymatrix`](pixora/scalable/apps/zone.lykos.stabilitymatrix.svg) | `StabilityMatrix.Avalonia` |
 | [`network-wireless-hotspot`](pixora/scalable/devices/network-wireless-hotspot.svg) | `network-wireless-hotspot-symbolic` |
 | [`network-wireless`](pixora/scalable/devices/network-wireless.svg) | `network-wireless-symbolic`, `network-wireless-on-symbolic`, `network-wireless-on` |
+| [`application-vnd.rar`](pixora/scalable/mimetypes/application-vnd.rar.svg) | `application-x-rar-compressed`, `archive-rar` |
+| [`application-x-npy`](pixora/scalable/mimetypes/application-x-npy.svg) | `application-x-npz` |
+| [`application-x-subrip`](pixora/scalable/mimetypes/application-x-subrip.svg) | `text-x-ssa` |
+| [`application-zstd`](pixora/scalable/mimetypes/application-zstd.svg) | `application-x-zstd-compressed-tar` |
+| [`model-gltf-binary`](pixora/scalable/mimetypes/model-gltf-binary.svg) | `model-gltf+json` |
+| [`text-x-systemd-unit`](pixora/scalable/mimetypes/text-x-systemd-unit.svg) | `text-x-dbus-service` |
 | [`folder-remote`](pixora/scalable/places/folder-remote.svg) | `knetattach` |
 | [`folder`](pixora/scalable/places/folder.svg) | `org.kde.plasma.folder` |
 | [`start-here-kde`](pixora/scalable/places/start-here-kde.svg) | `plasma-symbolic` |
+| [`user-trash`](pixora/scalable/places/user-trash.svg) | `edit-delete-symbolic`, `edit-delete` |
+| [`dialog-information`](pixora/scalable/status/dialog-information.svg) | `documentinfo-symbolic`, `documentinfo` |
 | [`dialog-password`](pixora/scalable/status/dialog-password.svg) | `system-user-prompt` |
 | [`media-playback-paused`](pixora/scalable/status/media-playback-paused.svg) | `media-playback-paused-symbolic` |
 | [`media-playback-playing`](pixora/scalable/status/media-playback-playing.svg) | `media-playback-playing-symbolic` |
@@ -265,9 +459,20 @@ kbuildsycoca6 --noincremental
 kiconfinder6 kate
 ```
 
+### File type icons
+
+Dolphin uses the detected MIME type to select an icon. File previews and launchers with custom icons can take precedence. To register additional file types for your account, run either or both commands from the repository root.
+
+```sh
+xdg-mime install --mode user --novendor mime/application-x-safetensors.xml
+xdg-mime install --mode user mime/pixora-filetypes.xml
+```
+
+The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Other compressed tar archives keep their existing icons. It also gives the Opus MIME type priority for `.opus` files. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
+
 ## Update the gallery
 
-Run `python3 scripts/update-readme.py` after adding, renaming or removing icons. The script compares `pixora/scalable/` with the common ancestor of this branch and `origin/main`, including untracked SVGs in the working tree. Use `--base upstream/main` for a different reference. The SVGs supply the previews directly, so design edits appear without regenerating screenshots.
+Run `python3 scripts/update-readme.py` after adding, editing, renaming or removing icons. The script compares `pixora/scalable/` with the common ancestor of this branch and `origin/main`, including untracked SVGs in the working tree. Use `--base upstream/main` for a different reference. The SVGs supply the previews directly, so design edits appear without regenerating screenshots.
 
 Run `python3 scripts/update-readme.py --check` to verify the gallery. GitHub Actions runs the same check for pushes and pull requests to `custom`.
 

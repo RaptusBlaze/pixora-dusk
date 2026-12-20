@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-gguf">
+    <comment>GGUF model</comment>
+    <glob pattern="*.gguf"/>
+  </mime-type>
+  <mime-type type="application/x-ckpt">
+    <comment>Model checkpoint</comment>
+    <glob pattern="*.ckpt"/>
+  </mime-type>
+  <mime-type type="application/x-onnx">
+    <comment>ONNX model</comment>
+    <glob pattern="*.onnx"/>
+  </mime-type>
+  <mime-type type="application/x-pytorch">
+    <comment>PyTorch data</comment>
+    <glob pattern="*.pt"/>
+  </mime-type>
+  <mime-type type="application/x-npy">
+    <comment>NumPy array</comment>
+    <glob pattern="*.npy"/>
+  </mime-type>
+  <mime-type type="application/x-npz">
+    <comment>NumPy archive</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.npz"/>
+  </mime-type>
+  <mime-type type="application/jsonl">
+    <comment>JSON Lines document</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.jsonl"/>
+  </mime-type>
+  <mime-type type="application/x-dotenv">
+    <comment>Environment variables</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".env"/>
+    <glob pattern="*.env"/>
+  </mime-type>
+  <mime-type type="application/vnd.sqlite3">
+    <glob pattern="*.sqlite"/>
+  </mime-type>
+  <mime-type type="audio/x-opus+ogg">
+    <glob pattern="*.opus" weight="60"/>
+  </mime-type>
+  <mime-type type="application/x-pacman">
+    <comment>Pacman package</comment>
+    <comment xml:lang="de">Pacman-Paket</comment>
+    <glob pattern="*.pacman"/>
+    <glob pattern=".pacman"/>
+  </mime-type>
+  <mime-type type="application/x-pacman-zstd">
+    <comment>Zstandard-compressed Pacman package</comment>
+    <sub-class-of type="application/x-zstd-compressed-tar"/>
+    <glob pattern="*.pkg.tar.zst"/>
+    <icon name="application-x-pacman"/>
+  </mime-type>
+  <mime-type type="application/x-pacman-xz">
+    <comment>XZ-compressed Pacman package</comment>
+    <sub-class-of type="application/x-xz-compressed-tar"/>
+    <glob pattern="*.pkg.tar.xz"/>
+    <icon name="application-x-pacman"/>
+  </mime-type>
+</mime-info>

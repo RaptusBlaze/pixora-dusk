@@ -19,6 +19,7 @@ class GalleryTest(unittest.TestCase):
         self.script.parent.mkdir()
         copyfile(Path(__file__).resolve().parents[1] / "scripts/update-readme.py", self.script)
         (self.icons / "original.svg").write_text("<svg/>")
+        (self.icons / "old-alias.svg").symlink_to("original.svg")
         self.git("init", "-q")
         self.git("add", ".")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
@@ -55,6 +56,25 @@ class GalleryTest(unittest.TestCase):
         renamed.unlink()
         self.generate()
         self.assertNotIn("renamed", self.readme.read_text())
+
+    def test_redesigned_upstream_icon(self):
+        original = self.icons / "original.svg"
+        original.write_text("<svg><path/></svg>")
+        self.generate()
+        self.assertIn('alt="original"', self.readme.read_text())
+        original.write_text("<svg/>")
+        self.generate()
+        self.assertNotIn('alt="original"', self.readme.read_text())
+
+    def test_replaced_alias_only_counts_new_artwork(self):
+        alias = self.icons / "old-alias.svg"
+        alias.unlink()
+        alias.write_text("<svg/>")
+        self.generate()
+        self.assertNotIn('alt="old-alias"', self.readme.read_text())
+        alias.write_text("<svg><rect/></svg>")
+        self.generate()
+        self.assertIn('alt="old-alias"', self.readme.read_text())
 
     def test_invalid_inputs_leave_readme_untouched(self):
         before = self.readme.read_text()

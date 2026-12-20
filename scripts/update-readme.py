@@ -14,6 +14,30 @@ THEME = Path("pixora/scalable")
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
 
 LABELS = {
+    "text-plain": "Plain text",
+    "text-x-shellscript": "Shell script",
+    "application-pkix-cert": "Certificate (CER / CRT)",
+    "application-vnd.flatpak.repo": "Flatpak repository",
+    "application-vnd.flatpak.ref": "Flatpak reference",
+    "application-vnd.flatpak": "Flatpak",
+    "application-vnd.rar": "RAR",
+    "application-x-7z-compressed": "7z",
+    "application-zip": "ZIP", "application-json": "JSON", "application-x-pacman": "Pacman",
+    "application-x-safetensors": "SafeTensors",
+    "application-x-blender-cube": "Blender · Cube (extra)",
+    "application-x-gguf": "GGUF", "application-x-ckpt": "Checkpoint (CKPT)",
+    "application-x-onnx": "ONNX", "application-x-pytorch": "PyTorch (PT)",
+    "application-x-npy": "NumPy (NPY / NPZ)", "application-jsonl": "JSON Lines",
+    "image-webp": "WebP", "image-avif": "AVIF", "image-jxl": "JPEG XL",
+    "image-vnd.adobe.photoshop": "Photoshop (PSD)", "application-x-blender": "Blender",
+    "image-x-exr": "OpenEXR", "image-openraster": "OpenRaster",
+    "model-stl": "STL", "model-obj": "Wavefront OBJ", "model-3mf": "3MF",
+    "model-gltf-binary": "glTF / GLB", "application-zstd": "Zstandard",
+    "application-vnd.sqlite3": "SQLite", "application-x-dotenv": ".env",
+    "text-x-systemd-unit": "Systemd and D-Bus services", "text-x-nfo": "NFO",
+    "application-x-desktop": "Desktop entry", "application-vnd.apache.parquet": "Apache Parquet",
+    "audio-flac": "FLAC", "audio-x-opus+ogg": "Opus", "video-matroska": "Matroska",
+    "video-mp4": "MP4", "application-x-subrip": "Subtitles (SRT / ASS)",
     "accessories-dictionary": "Dictionary", "fifteenpuzzle": "Sliding puzzle",
     "edit-clear-history": "Clear history", "emblem-favorite": "Favorite",
     "emblem-music-symbolic": "Music", "face-smile-big": "Smile",
@@ -29,6 +53,8 @@ LABELS = {
     "org.kde.plasma.pager": "Desktop pager", "rustdesk": "RustDesk",
     "showfoto": "Showfoto", "sillytavern": "SillyTavern",
     "sillytavern-tavern": "SillyTavern · Tavern", "t3code-nightly": "T3 Code Nightly",
+    "zen-browser-classic": "Zen Browser · Classic",
+    "zen-browser-graphite": "Zen Browser · Graphite",
     "youtube-music": "YouTube Music · Pear", "zone.lykos.stabilitymatrix": "Stability Matrix",
     "start-here-kde": "KDE launcher", "preferences-desktop-filetype-association": "File associations",
     "preferences-web-browser-shortcuts": "Web shortcuts", "preferences-online-accounts": "Online accounts",
@@ -47,9 +73,18 @@ def git(*args):
 
 def additions(base):
     ancestor = git("merge-base", "HEAD", base).strip()
-    original = set(git("ls-tree", "-rz", "--name-only", ancestor, "--", str(THEME)).split("\0"))
+    original, blobs = set(), set()
+    for entry in git("ls-tree", "-rz", ancestor, "--", str(THEME)).split("\0"):
+        if entry:
+            metadata, name = entry.split("\t", 1)
+            original.add(name)
+            blobs.add(metadata.split()[2])
     files = git("ls-files", "-zco", "--exclude-standard", "--", str(THEME))
-    for name in sorted(set(files.split("\0")) - original):
+    changed = git("diff", "--name-only", "-z", "--diff-filter=MT", ancestor, "--", str(THEME))
+    artwork = {name for name in changed.split("\0") if name and not (ROOT / name).is_symlink()}
+    # A former alias can now hold an unchanged upstream drawing moved from another name.
+    artwork = {name for name in artwork if git("hash-object", name).strip() not in blobs}
+    for name in sorted((set(files.split("\0")) - original) | artwork):
         path = ROOT / name
         if path.suffix != ".svg":
             continue
@@ -80,6 +115,7 @@ def gallery(paths):
             wifi[int(signal[1])][signal[2]] = preview(path)
             continue
         section = {"apps": "Applications", "actions": "Actions", "status": "Status",
+                   "mimetypes": "File types",
                    "places": "Places and devices", "devices": "Places and devices"}.get(path.parent.name, path.parent.name.title())
         if path.stem.startswith("network-") or path.stem == "view-barcode-qr":
             section = "Network"
