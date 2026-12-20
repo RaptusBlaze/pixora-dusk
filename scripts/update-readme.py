@@ -14,6 +14,12 @@ THEME = Path("pixora/scalable")
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
 
 LABELS = {
+    "application-x-python-wheel": "Python wheel",
+    "application-x-python-zipapp": "Python ZIP app",
+    "text-x-cython": "Cython",
+    "application-x-python-bytecode": "Python bytecode",
+    "application-x-ipynb+json": "Jupyter Notebook",
+    "text-x-python": "Python",
     "application-x-tar": "TAR", "application-x-compressed-tar": "TAR.GZ",
     "application-x-xz-compressed-tar": "TAR.XZ", "application-x-bzip2-compressed-tar": "TAR.BZ2",
     "application-x-zstd-compressed-tar": "TAR.ZST", "application-x-lzma-compressed-tar": "TAR.LZMA",

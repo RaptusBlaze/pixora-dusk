@@ -60,4 +60,18 @@
     <glob pattern="*.pkg.tar.xz"/>
     <icon name="application-x-pacman"/>
   </mime-type>
+  <mime-type type="text/x-python">
+    <glob pattern="*.pyw"/>
+  </mime-type>
+  <mime-type type="application/x-python-zipapp">
+    <comment>Python ZIP application</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.pyz"/>
+    <glob pattern="*.pyzw"/>
+  </mime-type>
+  <mime-type type="application/x-python-wheel">
+    <comment>Python wheel</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.whl"/>
+  </mime-type>
 </mime-info>
