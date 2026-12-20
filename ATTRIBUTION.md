@@ -1,7 +1,7 @@
 # Pixora Dusk credits and licenses
 
 This fork builds on [Pixora Icons by tsora1603 and contributors](https://github.com/tsora1603/pixora-icons).
-The custom branch adds and revises icons, aliases, Plasma components, wallpapers,
+Pixora Dusk adds and revises icons, aliases, Plasma components, wallpapers,
 desktop styles, installation tools and documentation. Development included AI assistance.
 
 ## Artwork and default license
@@ -26,9 +26,10 @@ contain separately licensed files. Their metadata lists both licenses.
   in mixed packages: [Splash.qml](kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml),
   [PixelClock.qml](kde/plasma/wallpapers/org.pixora.twilight/contents/ui/PixelClock.qml)
   and [Daycycle.qml](kde/plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml).
-* The [AUR build recipe](aur/pixora-icons-git/PKGBUILD) carries a
+* The [desktop package recipe](aur/pixora-dusk/PKGBUILD) and the
+  [upstream AUR recipe](aur/pixora-icons-git/PKGBUILD) carry a
   [GNU GPL version 3 or later](LICENSES/GPL-3.0-or-later.txt) notice.
-  The recipe packages the upstream icons separately from this fork's Plasma theme.
+  The upstream recipe packages the icons separately.
 
 KDE and Qt components are loaded from the system. The example typeface,
 DepartureMono Nerd Font, is also a system dependency. Font files are not bundled.

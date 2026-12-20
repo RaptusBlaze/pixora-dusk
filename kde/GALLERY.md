@@ -2,7 +2,7 @@
 
 # Pixora Dusk · Screenshot gallery
 
-[Theme guide](README.md) · [Installation](README.md#installation) · [Icon gallery](../README.md#icon-gallery)
+[Theme guide](README.md) · [Installation](README.md#installation) · [Icon gallery](../ICONS.md)
 
 Open an image at full size or follow a section link for setup details. The previews use sample windows, notifications and sensor readings.
 

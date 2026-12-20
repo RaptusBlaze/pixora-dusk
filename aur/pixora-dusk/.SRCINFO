@@ -1,0 +1,23 @@
+pkgbase = pixora-dusk
+	pkgdesc = Pixel art desktop for KDE Plasma with panoramic wallpapers, widgets, cursors and icons
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/RaptusBlaze/pixora-dusk
+	arch = any
+	license = CC-BY-4.0
+	license = GPL-2.0-or-later
+	license = CC0-1.0
+	makedepends = git
+	depends = plasma-workspace
+	depends = aurorae
+	depends = breeze
+	optdepends = kvantum: matching Qt application style
+	optdepends = konsole: terminal profile
+	provides = pixora-icons
+	conflicts = pixora-icons
+	conflicts = pixora-icons-git
+	options = !strip
+	source = pixora-dusk::git+https://github.com/RaptusBlaze/pixora-dusk.git#tag=v0.1.0
+	sha256sums = SKIP
+
+pkgname = pixora-dusk

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixora Dusk · Pixel art for KDE Plasma 6</title>
+  <meta name="description" content="Explore a pixel art desktop for KDE Plasma 6. Switch the mountain lake between four times of day and find an icon by name.">
+  <meta property="og:title" content="Pixora Dusk">
+  <meta property="og:description" content="A pixel art desktop for KDE Plasma 6">
+  <meta property="og:image" content="https://raptusblaze.github.io/pixora-dusk/social-preview.png">
+  <meta property="og:url" content="https://raptusblaze.github.io/pixora-dusk/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#home"><img src="mark.svg" width="32" height="32" alt="">Pixora Dusk</a>
+    <nav><a href="#desktop">Desktop</a><a href="#icons">Icons</a><a href="https://github.com/RaptusBlaze/pixora-dusk">GitHub ↗</a></nav>
+  </header>
+  <main id="home">
+    <section class="lake" aria-label="Wallpaper preview">
+      <img id="scene" src="dusk.png" alt="A cabin overlooking the lake at dusk">
+      <div class="intro">
+        <p class="eyebrow">KDE Plasma 6</p>
+        <h1>Pixora <span>Dusk</span></h1>
+        <p>A pixel art desktop that follows the sun.</p>
+      </div>
+      <div class="phases" role="group" aria-label="Time of day">
+        <button data-phase="dawn" aria-pressed="false">Dawn</button>
+        <button data-phase="day" aria-pressed="false">Day</button>
+        <button data-phase="dusk" aria-pressed="true">Dusk</button>
+        <button data-phase="night" aria-pressed="false">Night</button>
+      </div>
+    </section>
+    <div class="actions">
+      <a class="primary" href="https://github.com/RaptusBlaze/pixora-dusk#install">Install Pixora Dusk</a>
+      <a href="https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.1.0">First Light · v0.1.0 ↗</a>
+    </div>
+    <section id="desktop" class="wrap">
+      <p class="eyebrow">Desktop tour</p>
+      <h2>From the panel to the pointer</h2>
+      <p>Explore the window frames, widgets and controls. Select an image to see the full preview.</p>
+      <div class="tabs" role="group" aria-label="Desktop previews">
+        <button data-view="desktop" aria-pressed="true">Desktop</button>
+        <button data-view="dashboard" aria-pressed="false">Dashboard</button>
+        <button data-view="manager" aria-pressed="false">Theme Manager</button>
+        <button data-view="windows" aria-pressed="false">Windows</button>
+        <button data-view="switcher" aria-pressed="false">Alt+Tab</button>
+        <button data-view="lock" aria-pressed="false">Lock screen</button>
+      </div>
+      <a class="screen" href="desktop.png"><img alt="Pixora Dusk desktop" src="desktop.png"></a>
+      <a href="https://github.com/RaptusBlaze/pixora-dusk/blob/main/kde/GALLERY.md">All screenshots ↗</a>
+    </section>
+    <section id="icons" class="wrap">
+      <p class="eyebrow">Icon library</p>
+      <h2>Find an icon</h2>
+      <p>Search by name or alias. Select an icon to open its SVG on GitHub.</p>
+      <div class="filters">
+        <input type="search" aria-label="Search icons" placeholder="Try dolphin, wifi, or python…">
+        <select aria-label="Category"><option value="">All categories</option></select>
+      </div>
+      <p id="count" role="status"></p>
+      <div id="grid"></div>
+      <button id="more" hidden>Show more</button>
+      <noscript><a href="https://github.com/RaptusBlaze/pixora-dusk/blob/main/ICONS.md">Open the icon gallery</a></noscript>
+    </section>
+  </main>
+  <footer>
+    <span>Based on <a href="https://github.com/tsora1603/pixora-icons">Pixora Icons</a> by tsora1603 and contributors.</span>
+    <a href="https://github.com/RaptusBlaze/pixora-dusk/blob/main/ATTRIBUTION.md">Credits &amp; licenses</a>
+  </footer>
+</body>
+</html>

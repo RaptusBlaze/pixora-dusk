@@ -1,4 +1,4 @@
-# Pixora Icons · Custom
+# Pixora Dusk · Custom
 
 Work on `custom` for this fork. Check `git status -sb` before editing and preserve
 unrelated changes. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the design rules.
@@ -44,9 +44,9 @@ git diff --check
 ```
 
 The gallery includes untracked SVGs and compares against the common ancestor
-with `origin/main`. Use `--base upstream/main` for both gallery commands if needed.
+with `origin/upstream-icons`. Use `--base upstream/main` for both gallery commands if needed.
 Edit `LABELS` only when the generated display name needs correction. Keep the
-generated README section in sync with the icons included in the change.
+generated ICONS.md section in sync with the icons included in the change.
 
 ## Local design reviews
 

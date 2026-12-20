@@ -1,7 +1,7 @@
 # Contributing Guidelines
 
 Thank you for your interest in contributing to this project!
-Pixora-icons welcomes bug reports, pull and feature requests, and suggestions!
+Pixora Dusk welcomes bug reports, pull and feature requests, and suggestions!
 
 ## Bug Reports
 
@@ -30,11 +30,11 @@ Please keep PRs small and focused:
 
 ---
 
-# pixora-icons Design Guidelines
+# Pixora Dusk Icon Design Guidelines
 
 ***These Guidelines are still work-in-progress and are subject to change!***
 
-If you want to make icons for pixora-icons, these guidelines should point you to the right direction. Although they are not that strict, you should still keep them in mind for consistency reasons. <br>
+If you want to make icons for Pixora Dusk, these guidelines should point you to the right direction. Although they are not that strict, you should still keep them in mind for consistency reasons. <br>
 These guidelines apply to every app, be it Discord, Firefox, Steam (branded apps); or Settings, Accessibility, File Manager (non-branded apps).
 
 This fork welcomes fully AI-generated icons. The same design guidelines apply to all submissions. No AI disclosure is required.
@@ -44,7 +44,7 @@ This fork welcomes fully AI-generated icons. The same design guidelines apply to
 You're free to use any version you want from any app icon for reference, besides the really old ones if the app has been through many rebrandings. Also try to keep the designs consistent with existing ones!
 
 ## Color Palette
-pixora-icons uses a specific color palette. You can check it out by clicking [here](https://lospec.com/palette-list/resurrect-32)!
+Pixora Dusk uses a specific color palette. You can check it out by clicking [here](https://lospec.com/palette-list/resurrect-32)!
 This, together with the vectorizing rule, should be the only rule that is very strict. Please refrain from using any color outside of the 32 ones that Resurrect offers, as this would ruin the general aesthetic of your icon when comparing it with the rest.
 
 Be creative with your designs! If you're not that deep into art, many times you'll think that it's impossible to draw an icon without a specific color, but it is very much possible if you try hard enough. 
@@ -135,3 +135,36 @@ Start from an existing folder on the **16x16 grid** and keep its shape. Use `#E3
 # License Reminder
 By contributing, you agree that your contributions will be licensed under the same license as the project.
 
+
+
+## Update the gallery
+
+Run `python3 scripts/update-readme.py` after adding, editing, renaming or removing icons. The script compares `pixora/scalable/` with the common ancestor of this branch and `origin/upstream-icons`, including untracked SVGs in the working tree. Use `--base upstream/main` for a different reference. The SVGs supply the previews directly, so design edits appear without regenerating screenshots.
+
+The same command builds the Pixora Dusk README feature and the
+[Plasma screenshot gallery](kde/GALLERY.md) from [the KDE guide](kde/README.md).
+Use `--kde-only` to update the screenshots section without Git history.
+See [refreshing the previews](kde/README.md#refreshing-the-previews) for the optional renderer.
+
+GitHub Actions checks both galleries, generated folder aliases and the Python and QML tests on pushes and pull requests to `custom` and `main`. Run the same checks locally with Node.js, Python 3 and Plasma's Qt 6 modules installed. The Qt binary path below is for Arch Linux.
+
+```sh
+python3 scripts/generate-accent.py --check
+python3 scripts/update-readme.py --check
+python3 -B -m unittest discover -s tests
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/qml
+```
+
+## Branches and site
+
+Develop on `custom` or a short-lived `feature/*` branch. The public release branch
+is `main`. Keep `upstream-icons` as the gallery comparison point. Forks missing
+that branch can use `--base upstream/main` with the original icon repository
+configured as `upstream`.
+
+Run `python3 scripts/build-site.py` from the repository root and open
+`_site/index.html` to preview the site. The icon search index includes aliases.
+The Pages workflow publishes the site on pushes to `main`.
+Run `python3 scripts/generate-daycycle.py` with Pillow and librsvg to regenerate
+the artwork, README banner and social card. Upload the card in the repository's
+Social preview settings when the artwork changes.

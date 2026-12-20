@@ -1,13 +1,33 @@
-# AUR packaging
+# Pixora Dusk on Arch Linux
 
-Every push to `main` validates and publishes a new AUR version with Pixora, Pixora Dark and Pixora Accent. GitHub's packaging files are the source, and versions are calculated automatically.
+[First Light](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.1.0)
+includes a standalone Arch package and a SHA-256 checksum. Download both files
+to the same directory and follow the [installation instructions](../README.md#arch-linux).
+The package is distributed through GitHub Releases. It is unsigned. The checksum
+detects a damaged download. Check the release source before installing.
 
-To change the package:
+The package installs desktop resources, icon themes, cursors, Konsole and
+Kvantum files under `/usr/share`. It does not activate the theme or change
+your login screen. The optional Theme Manager and login installer run from
+a source checkout. User-local copies can take precedence over packaged files.
 
-1. Edit `aur/pixora-icons-git/PKGBUILD`;
-2. On Arch Linux, run `makepkg --printsrcinfo > .SRCINFO` from that directory;
-3. Run `python3 -m unittest discover -s tests` from the repository root and submit both packaging files together.
+The bundled icons conflict with `pixora-icons` and `pixora-icons-git`. Review
+pacman's transaction before proceeding. Choose one provider and avoid
+overwriting another package's files. For updates install a newer release
+with `pacman -U`. To remove the theme, switch to another theme first and
+run `sudo pacman -R pixora-dusk`.
 
-Publication requires the `AUR_KEY` secret in the `aur-packages` environment.
+## Build from the release tag
 
-Users update through an AUR helper; `pacman -Syu` alone does not check AUR updates.
+With Git and base-devel installed, inspect the [PKGBUILD](pixora-dusk/PKGBUILD)
+and run as a regular user from the checkout root.
+
+```sh
+cd aur/pixora-dusk
+makepkg -s
+```
+
+The recipe builds the tagged source. To prepare a new version, update
+`pkgver` and `pkgrel` and regenerate metadata with `makepkg --printsrcinfo > .SRCINFO`.
+The original [icon-only recipe](pixora-icons-git/PKGBUILD) belongs to upstream.
+This fork does not publish to the AUR.

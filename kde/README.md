@@ -1,6 +1,6 @@
 # Pixora Dusk for Plasma 6
 
-[Screenshot gallery](GALLERY.md) · [Installation](#installation) · [Icon gallery](../README.md#icon-gallery)
+[Screenshot gallery](GALLERY.md) · [Installation](#installation) · [Icon gallery](../ICONS.md)
 
 ![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](desktop.png)
 
@@ -46,9 +46,23 @@ Choose the Pixora day cycle wallpaper in Plasma. Automatic mode uses
 local time with dawn at 05:00, daylight at 09:00, dusk at 17:00 and
 night at 21:00. Each phase can also be selected manually. Toggle
 moving clouds and twinkling stars separately from the clock schedule.
-Enable panorama on the landscape and portrait displays to align their
-horizons using the layout below. Other displays can keep their own
-wallpapers. Regenerate the artwork with `python3 scripts/generate-daycycle.py`
+Enable **Panorama across displays** on each participating desktop and choose
+the same time of day. The preview uses all connected outputs in Plasma’s
+arrangement, including screens with other wallpapers. Day Cycle estimates
+relative physical sizes from Qt’s pixel densities, falling back to logical
+coordinates if measurements are unavailable. A shared, uniformly scaled
+landscape supports wide, stacked, offset and rotated displays.
+
+Drag display tiles in the preview to align the scenery, then choose **Save
+layout for all displays**. This saves only the crop offsets for the current
+output names and geometry in `$XDG_CONFIG_HOME/pixora-daycycle.ini`
+(default `~/.config/pixora-daycycle.ini`). Changes reach the wallpapers
+within two seconds. To remove corrections, reset and save the layout again.
+Plasma’s own display positions are unaffected. Apply wallpaper options in
+Plasma as usual. The original centered 2560 × 1440 + 1080 × 1920 pair
+also retains its landscape alignment controls.
+
+Regenerate the artwork with `python3 scripts/generate-daycycle.py`
 using Pillow and rsvg-convert.
 
 ## Portrait and panoramic wallpapers

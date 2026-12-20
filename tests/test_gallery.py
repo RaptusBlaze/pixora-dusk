@@ -13,8 +13,10 @@ class GalleryTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.icons = self.root / "pixora/scalable/apps"
         self.icons.mkdir(parents=True)
-        self.readme = self.root / "README.md"
-        self.readme.write_text("Before\n<!-- gallery:start -->\n<!-- gallery:end -->\nAfter\n")
+        self.home = self.root / "README.md"
+        self.home.write_text("Home")
+        self.gallery = self.root / "ICONS.md"
+        self.gallery.write_text("Before\n<!-- gallery:start -->\n<!-- gallery:end -->\nAfter\n")
         self.script = self.root / "scripts/update-readme.py"
         self.script.parent.mkdir()
         copyfile(Path(__file__).resolve().parents[1] / "scripts/update-readme.py", self.script)
@@ -24,7 +26,7 @@ class GalleryTest(unittest.TestCase):
         self.git("add", ".")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
                  "commit", "-qm", "Base icons")
-        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/upstream-icons", "HEAD")
 
     def git(self, *args):
         subprocess.run(["git", *args], cwd=self.root, check=True)
@@ -39,7 +41,7 @@ class GalleryTest(unittest.TestCase):
         icon.write_text("<svg/>")
         (self.icons / "shortcut.svg").symlink_to("original.svg")
         self.generate()
-        text = self.readme.read_text()
+        text = self.gallery.read_text()
         self.assertIn("**1 new design** · **1 alias**", text)
         self.assertIn('alt="some-app"', text)
         self.assertIn("`shortcut`", text)
@@ -49,46 +51,46 @@ class GalleryTest(unittest.TestCase):
         renamed = icon.rename(self.icons / "renamed.svg")
         self.git("add", str(renamed))
         self.generate("--check", expected=1)
-        self.assertEqual(self.readme.read_text(), text)
+        self.assertEqual(self.gallery.read_text(), text)
         self.generate()
-        self.assertIn('alt="renamed"', self.readme.read_text())
-        self.assertNotIn("some-app", self.readme.read_text())
+        self.assertIn('alt="renamed"', self.gallery.read_text())
+        self.assertNotIn("some-app", self.gallery.read_text())
         renamed.unlink()
         self.generate()
-        self.assertNotIn("renamed", self.readme.read_text())
+        self.assertNotIn("renamed", self.gallery.read_text())
 
     def test_redesigned_upstream_icon(self):
         original = self.icons / "original.svg"
         original.write_text("<svg><path/></svg>")
         self.generate()
-        self.assertIn('alt="original"', self.readme.read_text())
+        self.assertIn('alt="original"', self.gallery.read_text())
         original.write_text("<svg/>")
         self.generate()
-        self.assertNotIn('alt="original"', self.readme.read_text())
+        self.assertNotIn('alt="original"', self.gallery.read_text())
 
     def test_replaced_alias_only_counts_new_artwork(self):
         alias = self.icons / "old-alias.svg"
         alias.unlink()
         alias.write_text("<svg/>")
         self.generate()
-        self.assertNotIn('alt="old-alias"', self.readme.read_text())
+        self.assertNotIn('alt="old-alias"', self.gallery.read_text())
         alias.write_text("<svg><rect/></svg>")
         self.generate()
-        self.assertIn('alt="old-alias"', self.readme.read_text())
+        self.assertIn('alt="old-alias"', self.gallery.read_text())
 
-    def test_invalid_inputs_leave_readme_untouched(self):
-        before = self.readme.read_text()
+    def test_invalid_inputs_leave_gallery_untouched(self):
+        before = self.gallery.read_text()
         (self.icons / "broken.svg").symlink_to("missing.svg")
         self.generate(expected=2)
-        self.assertEqual(self.readme.read_text(), before)
-        self.readme.write_text("No markers")
+        self.assertEqual(self.gallery.read_text(), before)
+        self.gallery.write_text("No markers")
         self.generate(expected=2)
-        self.assertEqual(self.readme.read_text(), "No markers")
+        self.assertEqual(self.gallery.read_text(), "No markers")
 
     def add_guide(self):
         kde = self.root / "kde"
         kde.mkdir()
-        self.readme.write_text("<!-- dusk:start -->\n<!-- dusk:end -->\n" + self.readme.read_text())
+        self.home.write_text("<!-- dusk:start -->\n<!-- dusk:end -->\n")
         for name in ("desktop", "switcher"):
             (kde / f"{name}.png").write_bytes(b"fixture")
         (kde / "README.md").write_text(
@@ -100,7 +102,7 @@ class GalleryTest(unittest.TestCase):
     def test_guide_generates_feature_and_gallery(self):
         kde = self.add_guide()
         self.generate()
-        root = self.readme.read_text()
+        root = self.home.read_text()
         self.assertIn("[![Desktop example](kde/desktop.png)](kde/GALLERY.md)", root)
         self.assertIn("Explore all 2 previews", root)
         page = kde / "GALLERY.md"
@@ -111,13 +113,13 @@ class GalleryTest(unittest.TestCase):
         self.generate("--check", expected=1)
         self.assertEqual(page.read_text(), "stale")
         self.generate("--kde-only", "--base", "no-such-branch")
-        self.assertEqual(self.readme.read_text(), root)
+        self.assertEqual(self.home.read_text(), root)
         self.generate("--check")
 
     def test_kde_validation_before_writes(self):
         kde = self.add_guide()
         self.generate()
-        old = self.readme.read_text()
+        old = self.gallery.read_text()
         page = (kde / "GALLERY.md").read_text()
         (self.icons / "pending.svg").write_text("<svg/>")
         extra = kde / "new.png"
@@ -126,5 +128,5 @@ class GalleryTest(unittest.TestCase):
         extra.unlink()
         (kde / "desktop.png").unlink()
         self.generate(expected=2)
-        self.assertEqual(self.readme.read_text(), old)
+        self.assertEqual(self.gallery.read_text(), old)
         self.assertEqual((kde / "GALLERY.md").read_text(), page)
