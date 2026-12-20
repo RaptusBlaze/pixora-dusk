@@ -32,16 +32,42 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check Arch package metadata
-        run: |
-          useradd -m builder
-          cp -r aur/pixora-dusk /tmp/recipe
-          chown -R builder /tmp/recipe
-          cd /tmp/recipe
-          runuser -u builder -- makepkg --printsrcinfo > /tmp/metadata
-          diff -u .SRCINFO /tmp/metadata
       - name: Run headless Plasma tests
         env:
           QT_QPA_PLATFORM: offscreen
           QT_QUICK_BACKEND: software
         run: /usr/lib/qt6/bin/qmltestrunner -input tests/qml
+
+  arch-package:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 12
+    steps:
+      - run: pacman -Syu --noconfirm --needed git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build this commit in a clean Arch environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd -m builder
+          cp -r aur/pixora-dusk /tmp/recipe
+          mkdir -p /tmp/recipe/src
+          git -c safe.directory="$PWD" archive --prefix=pixora-dusk/ HEAD | bsdtar -xf - -C /tmp/recipe/src
+          chown -R builder /tmp/recipe
+          cd /tmp/recipe
+          runuser -u builder -- makepkg --printsrcinfo > /tmp/metadata
+          diff -u .SRCINFO /tmp/metadata
+          # The checkout supplies the source before the release tag exists.
+          # The package contains only data, with no build-time use of Plasma.
+          runuser -u builder -- makepkg --noextract --nodeps --noconfirm
+          pacman -Qip ./*.pkg.tar.zst
+          sha256sum pixora-dusk-*.pkg.tar.zst > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pixora-dusk-arch
+          path: |
+            /tmp/recipe/*.pkg.tar.zst
+            /tmp/recipe/SHA256SUMS
+          if-no-files-found: error
