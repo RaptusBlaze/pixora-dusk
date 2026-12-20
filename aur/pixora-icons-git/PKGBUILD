@@ -1,13 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Maintainer: tsora <$(echo bmVpdmEuY2VzYXIwN0Bwcm90b24ubWU= | base64 -d)>
 
 _pkgname='pixora-icons'
 pkgname="$_pkgname-git"
 pkgdesc='16-bit icons theme for Linux desktops. (GIT version)'
 pkgver=1.0.0.r302.g8359016
-pkgrel=62
+pkgrel=63
 url='https://github.com/tsora1603/pixora-icons'
 arch=('any')
-license=('GPL-3.0-or-later')  # SPDX-License-Identifier: GPL-3.0-or-later
+license=('CC-BY-4.0')
 makedepends=('findutils' 'git')
 provides=('pixora-icons')
 conflicts=("${provides[@]}")

@@ -6,7 +6,7 @@
         "Name[de]": "Pixora Abendhimmel",
         "Description": "Pixel sunset with twinkling stars for landscape and portrait screens",
         "Icon": "preferences-desktop-wallpaper",
-        "License": "CC-BY-4.0"
+        "License": "CC-BY-4.0 AND GPL-2.0-or-later"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell"
 }

@@ -7,7 +7,7 @@
         "Description": "A pixel lake from sunrise to moonlight, following local time",
         "Description[de]": "Ein Pixelsee von Sonnenaufgang bis Mondschein, passend zur Ortszeit",
         "Icon": "preferences-desktop-wallpaper",
-        "License": "CC-BY-4.0"
+        "License": "CC-BY-4.0 AND GPL-2.0-or-later"
     },
     "X-KDE-ParentApp": "org.kde.plasmashell"
 }

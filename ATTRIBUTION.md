@@ -1,20 +1,34 @@
-# Attribution and Third-Party Licenses
+# Pixora Dusk credits and licenses
 
-This project, "pixora-icons", incorporates assets from another source under its license.
+This fork builds on [Pixora Icons by tsora1603 and contributors](https://github.com/tsora1603/pixora-icons).
+The custom branch adds and revises icons, aliases, Plasma components, wallpapers,
+desktop styles, installation tools and documentation. Development included AI assistance.
 
----
+## Artwork and default license
 
-## 1. Original CC0-1.0 Licensed Icons
+[Creative Commons Attribution 4.0 International](LICENSE.md) covers Pixora artwork,
+including the icons reused for window buttons and the splash mark. It is also
+the default for files without a more specific notice. See the [original project](https://github.com/tsora1603/pixora-icons)
+for upstream history. [DeltaPixel](https://github.com/MrDeltaMan/DeltaPixel-Theme)
+was a design inspiration.
 
-Some base icons and foundational elements are derived from the archived project "Tux on Pixels" by maxtron95.
+Some foundational artwork derives from [Tux on Pixels by maxtron95](https://github.com/maxtron95/tuxonpixels-icon-theme),
+published under [CC0 1.0](LICENSES/CC0-1.0.txt).
 
-*   **Source:**
-    https://github.com/maxtron95/tuxonpixels-icon-theme
-*   **Original License:**
-    CC0 1.0 Universal Public Domain Dedication
+## Code with separate notices
 
-# This Project's License
+File-level SPDX identifiers take precedence over the default. Mixed packages
+contain separately licensed files. Their metadata lists both licenses.
 
-All original contributions to this project, and the combined derivative work, are licensed under the Creative Commons Attribution 4.0 International License (CC-BY-4.0).
+* [GNU GPL version 2 or later](LICENSES/GPL-2.0-or-later.txt) covers the
+  [Pixora Focus effect](kde/kwin/effects/pixorafocus/), the
+  [logout shell](kde/plasma/shells/org.pixora.dusk/), and these QML files
+  in mixed packages: [Splash.qml](kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml),
+  [PixelClock.qml](kde/plasma/wallpapers/org.pixora.twilight/contents/ui/PixelClock.qml)
+  and [Daycycle.qml](kde/plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml).
+* The [AUR build recipe](aur/pixora-icons-git/PKGBUILD) carries a
+  [GNU GPL version 3 or later](LICENSES/GPL-3.0-or-later.txt) notice.
+  The recipe packages the upstream icons separately from this fork's Plasma theme.
 
-For the full text of this license, please see the `LICENSE.md` file in the root of this repository.
+KDE and Qt components are loaded from the system. The example typeface,
+DepartureMono Nerd Font, is also a system dependency. Font files are not bundled.

@@ -5,7 +5,7 @@
         "Name": "Pixora Dusk",
         "Description": "Pixel art, dark plum surfaces and sky-blue highlights",
         "Description[de]": "Pixelgrafik, dunkle Pflaumentöne und hellblaue Akzente",
-        "License": "CC-BY-4.0",
+        "License": "CC-BY-4.0 AND GPL-2.0-or-later",
         "Version": "0.1"
     }
 }
