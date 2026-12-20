@@ -15,6 +15,7 @@ CONFIG = Path("/etc/plasmalogin.conf")
 WALLPAPER = Path("wallpapers/PixoraDawn")
 STYLE = Path("plasma/desktoptheme/pixora-dusk")
 ICONS = Path("icons/pixora-login")
+PIXEL_FONT = "DepartureMono Nerd Font,9,-1,5,400,0,0,0,0,0"
 
 
 def assets():
@@ -85,40 +86,45 @@ def merge(original, settings):
     return "".join(result).encode()
 
 
-def plan(path, settings, restore):
+def plan(path, settings, restore, *, alternate=None):
     """Check for conflicts before changing either side of the greeter setup."""
     backup = path.with_name(path.name + ".pixora-before")
     for file in (path, backup):
         if file.is_symlink() or (file.exists() and not file.is_file()):
             raise SystemExit(f"Unsupported configuration path: {file}")
     current = path.read_bytes() if path.exists() else b""
-    if backup.exists():
-        before = backup.read_bytes()
-        if current != merge(before, settings):
+    saved = backup.exists()
+    before = backup.read_bytes() if saved else current
+    updated = merge(before, settings)
+    if saved and current != updated:
+        # Allow switching between the two known Pixora variants only.
+        if alternate is None or current != merge(before, alternate):
             raise SystemExit(f"Configuration has changed. Compare {path} with {backup} before proceeding.")
-    updated = merge(current, settings) if not restore else None
 
     def apply():
         if (path.read_bytes() if path.exists() else b"") != current:
             raise SystemExit(f"Concurrent change to {path}")
-        if restore and backup.exists():
+        if saved and (restore or updated == before):
             write(path, before)
             backup.unlink()
         elif not restore and updated != current:
-            write(backup, current)
+            if not saved:
+                write(backup, current)
             write(path, updated)
 
     return apply
 
 
-def configure(home, files, restore):
+def configure(home, files, restore, *, pixel_font=False):
     data = home / ".local/share"
     colors = configparser.ConfigParser(interpolation=None)
     colors.optionxform = str
     colors.read_string(files[STYLE / "colors"].decode())
     palette = {group: dict(colors[group]) for group in colors if group.startswith("Colors:")}
     palette.update({"Icons": {"Theme": ICONS.name}, "General": {"ColorScheme": "PixoraDusk"}})
-    globals_change = plan(home / ".config/kdeglobals", palette, restore)
+    pixel = {**palette, "General": {**palette["General"], "font": PIXEL_FONT}}
+    globals_change = plan(home / ".config/kdeglobals", pixel if pixel_font else palette,
+                          restore, alternate=palette if pixel_font else pixel)
     theme_change = plan(home / ".config/plasmarc", {"Theme": {"name": STYLE.name}}, restore)
     if not restore:
         for name, content in files.items():
@@ -146,14 +152,18 @@ def main():
     mode.add_argument("--stage", type=Path, help="create a preview tree without touching system files")
     mode.add_argument("--install", action="store_true")
     mode.add_argument("--restore", action="store_true", help="restore settings, keeping the static assets")
+    parser.add_argument("--pixel-font", action="store_true",
+                        help="use the system-installed DepartureMono Nerd Font throughout Plasma Login")
     args = parser.parse_args()
+    if args.restore and args.pixel_font:
+        parser.error("--pixel-font requires --install or --stage")
     files = assets()
     home, config = HOME, CONFIG
     if args.stage:
         home = args.stage.resolve() / "home"
         config = args.stage.resolve() / "etc/plasmalogin.conf"
         system_change = wallpaper_change(config, home, False)
-        configure(home, files, False)
+        configure(home, files, False, pixel_font=args.pixel_font)
     else:
         if os.geteuid() != 0:
             parser.error("Run with sudo to change the system login screen.")
@@ -169,7 +179,7 @@ def main():
             os.setgroups([])
             os.setgid(account.pw_gid)
             os.setuid(account.pw_uid)
-            configure(home, files, args.restore)
+            configure(home, files, args.restore, pixel_font=args.pixel_font)
             return
         if os.waitpid(pid, 0)[1]:
             raise SystemExit("Greeter setup failed. System configuration left untouched.")

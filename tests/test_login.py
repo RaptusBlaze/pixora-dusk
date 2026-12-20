@@ -34,9 +34,37 @@ class LoginTest(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
-    def stage(self):
-        subprocess.run([sys.executable, "-I", SCRIPT, "--stage", self.root],
+    def stage(self, *options):
+        subprocess.run([sys.executable, "-I", SCRIPT, "--stage", self.root, *options],
                        check=True, stdout=subprocess.DEVNULL)
+
+    def test_font_upgrade_keeps_original_backup(self):
+        self.stage()
+        original = {path: path.read_bytes() for path in self.before}
+        for _ in range(2):
+            self.stage("--pixel-font")
+            self.assertEqual(self.globals.read_bytes(), original[self.globals].replace(
+                b"font=existing", b"font=" + login.PIXEL_FONT.encode()))
+            self.assertEqual(self.config.read_bytes(), original[self.config])
+            self.assertEqual(self.style.read_bytes(), original[self.style])
+            self.assertEqual(self.globals.with_suffix(".pixora-before").read_bytes(),
+                             self.before[self.globals])
+        self.stage()
+        self.assertEqual(self.globals.read_bytes(), original[self.globals])
+        self.stage("--pixel-font")
+        login.configure(self.home, login.assets(), True)
+        self.assertEqual(self.globals.read_bytes(), self.before[self.globals])
+
+    def test_fresh_pixel_font_and_conflict(self):
+        self.globals.unlink()
+        self.stage("--pixel-font")
+        self.assertIn("font=" + login.PIXEL_FONT, self.globals.read_text())
+        edited = self.globals.read_text().replace(login.PIXEL_FONT, "another font")
+        self.globals.write_text(edited)
+        for pixel in (True, False):
+            with self.assertRaises(SystemExit):
+                login.configure(self.home, login.assets(), False, pixel_font=pixel)
+            self.assertEqual(self.globals.read_text(), edited)
 
     def test_install_twice_and_restore(self):
         self.stage()
