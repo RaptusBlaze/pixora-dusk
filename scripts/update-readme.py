@@ -14,6 +14,7 @@ THEME = Path("pixora/scalable")
 
 LABELS = {
     "com.usebottles.bottles": "Bottles",
+    "libreoffice-startcenter": "LibreOffice",
     "gmic_qt": "G'MIC-Qt", "GammaRay": "GammaRay",
     "io.github.eugeniosegala.mako": "MAKO Renderer",
     "vkcube": "Vulkan Cube", "vkcubepp": "Vulkan Cube PP",
