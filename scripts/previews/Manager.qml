@@ -296,18 +296,22 @@ Rectangle {
                 ["", "pixora-dusk", "color4", "ls", "kde/    pixora/    scripts/    tests/"],
                 ["", "LazyVim", "color2", "nvim colorscheme.lua", "vim.cmd.colorscheme('pixora-dusk')"],
                 ["", "nas", "color5", "ssh nas", "demo@nas  ~/backups  ❯"],
-                ["", "src", "color3", "git fetch origin", "Receiving objects:  72%", true],
+                ["", "src", "color3", "git fetch origin", "Receiving objects:  72%", "●"],
                 ["", "docs", "color6", "moor README.md", "# Pixora Dusk"],
-                ["", "just build", "#f5a063", "just build", "Building pixora-dusk…", true, "pixora-dusk"],
-                ["", "api", "#ffcaaf", "npm install", "Installing packages…", true],
-                ["", "db", "color12", "docker compose up", "Starting database…", true]
+                ["", "api · just build", "#f5a063", "just build", "Build complete", "✓", "api"],
+                ["", "web · just build", "#f5a063", "just build", "Build failed", "✗", "web"],
+                ["", "app", "#ffcaaf", "npm install", "Installing packages…", "●"],
+                ["", "db", "color12", "docker compose up", "Starting database…", "●"]
             ]
             Column {
                 anchors { left: parent.left; top: parent.top; margins: 24 }
                 spacing: 12
                 TerminalText { text: "╭─  " + (tabs.samples[tabs.current][6] || tabs.samples[tabs.current][1]); color: demo.paletteData.color4 }
                 TerminalText { text: "╰─❯ " + tabs.samples[tabs.current][3] }
-                TerminalText { text: tabs.samples[tabs.current][4]; color: demo.paletteData.color6 }
+                TerminalText {
+                    text: tabs.samples[tabs.current][4]
+                    color: tabs.samples[tabs.current][5] === "✗" ? demo.paletteData.color1 : demo.paletteData.color6
+                }
             }
             Rectangle {
                 anchors.bottom: parent.bottom
@@ -315,6 +319,7 @@ Rectangle {
                 color: demo.paletteData.tab_bar_background
                 Flow {
                     id: tabRow
+                    objectName: "kittyTabRow"
                     width: parent.width
                     Repeater {
                         model: tabs.samples
@@ -325,7 +330,11 @@ Rectangle {
                             width: content.width + (tabs.width < 800 ? 12 : 26); height: 34
                             text: modelData[1]
                             checked: tabs.current === index
-                            onClicked: tabs.current = index
+                            property string marker: modelData[5] || ""
+                            onClicked: {
+                                tabs.current = index
+                                if (marker !== "●") marker = ""
+                            }
                             background: Rectangle {
                                 color: button.hovered ? demo.paletteData.color0 : "transparent"
                                 border.width: button.visualFocus ? 1 : 0
@@ -347,7 +356,12 @@ Rectangle {
                                         font.pixelSize: 14
                                         color: button.checked ? demo.paletteData.color3 : demo.paletteData.inactive_tab_foreground
                                     }
-                                    TerminalText { visible: !!button.modelData[5]; text: "●"; font.pixelSize: 12; color: demo.paletteData.color6 }
+                                    TerminalText {
+                                        visible: !!button.marker
+                                        text: button.marker
+                                        font.pixelSize: 12
+                                        color: button.marker === "✗" ? demo.paletteData.color1 : demo.paletteData.color6
+                                    }
                                 }
                                 Rectangle {
                                     anchors { top: content.bottom; horizontalCenter: content.horizontalCenter }

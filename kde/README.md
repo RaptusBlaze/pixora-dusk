@@ -389,9 +389,16 @@ Orange gears mark Just, Make and Task. For example, `just build` shows
 the first recipe name and omits its arguments. A foreground pager or editor
 takes priority over the runner. Package managers such as Cargo, npm and pnpm
 use a peach package icon. Docker and Podman use a light blue whale.
-Other titles show the current directory or SSH host. Manual titles take
-precedence. A mint dot marks running commands. The manager leaves existing
-unmanaged scripts alone and reports a conflict if another custom bar is configured.
+If multiple tabs show the same runner target, the tab bar adds the directory
+name, for example `api · just build` and `web · just build`. Other titles show
+the current directory or SSH host. Manual titles take precedence.
+
+A mint dot marks running commands. With Kitty shell integration, a runner
+or package manager seen running in a tab leaves a mint ✓ on success or a
+coral ✗ on failure if it finishes in an inactive tab. Selecting the tab
+clears the result. Commands that finish between redraws may go unseen.
+The manager leaves existing unmanaged scripts alone and reports a conflict
+if another custom bar is configured.
 
 The tab bar takes precedence over Powerline in either installation order.
 Select an extra and choose **Restore previous** to undo just that change.
@@ -404,7 +411,8 @@ This extra assumes you already load Powerlevel10k and use a Nerd Font.
 The [Dusk profile](zsh/p10k-dusk.zsh) uses the terminal palette for the
 two-line frame, Git changes, SSH context, background jobs and VPN indicators.
 It works independently of Kitty. NetworkManager supplies the Proton VPN
-server name when available.
+server name when available. Each shell caches the result for five seconds
+and refreshes it on the next VPN prompt. Tailscale alone needs no query.
 
 The manager installs `~/.p10k-dusk.zsh` and switches one recognizable
 profile line such as `source ~/.p10k.zsh` in `${ZDOTDIR:-$HOME}/.zshrc`.

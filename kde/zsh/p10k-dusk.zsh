@@ -1573,7 +1573,28 @@
   typeset -g POWERLEVEL9K_VPN_IP_SHOW_ALL=false
   typeset -g POWERLEVEL9K_VPN_IP_FOREGROUND=3
   typeset -g POWERLEVEL9K_VPN_IP_VISUAL_IDENTIFIER_EXPANSION='󰦝'
-  typeset -g POWERLEVEL9K_VPN_IP_CONTENT_EXPANSION='$(nmcli -t -f NAME c show --active 2>/dev/null | sed -n "s/^ProtonVPN //p")'
+  # Like the Git formatter, run in the current shell so redraws share the cache.
+  # Powerlevel10k only expands this segment while a matching tunnel exists.
+  typeset -g _pixora_proton_server=''
+  typeset -gi _pixora_proton_checked=-5
+  function pixora_proton_formatter() {
+    emulate -L zsh
+    local -i age=$(( SECONDS - _pixora_proton_checked ))
+    (( age >= 0 && age < 5 )) && return 0
+    _pixora_proton_checked=$SECONDS
+    _pixora_proton_server=''
+    local name
+    for name in "${(@f)$(nmcli -t -f NAME c show --active 2>/dev/null)}"; do
+      if [[ $name == 'ProtonVPN '* ]]; then
+        _pixora_proton_server=${name#ProtonVPN }
+        _pixora_proton_server=${_pixora_proton_server//\%/%%}
+        break
+      fi
+    done
+    return 0
+  }
+  functions -M pixora_proton_formatter 0 0
+  typeset -g POWERLEVEL9K_VPN_IP_CONTENT_EXPANSION='${$((pixora_proton_formatter()))+${_pixora_proton_server}}'
 
   # Use the independent ip segment so both tunnels can appear together.
   typeset -g POWERLEVEL9K_IP_INTERFACE='tailscale[0-9]+'

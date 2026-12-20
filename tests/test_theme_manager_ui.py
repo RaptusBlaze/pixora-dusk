@@ -214,7 +214,7 @@ class ManagerUiTest(unittest.TestCase):
                 self.assertTrue(window.apply.isEnabled())
 
     def test_kitty_extras_review_and_undo(self):
-        from PySide6.QtCore import QObject, QPoint, Qt
+        from PySide6.QtCore import QObject, Qt
         from PySide6.QtTest import QTest
         from PySide6.QtWidgets import QDialog
         from pixora_review import Review
@@ -237,8 +237,15 @@ class ManagerUiTest(unittest.TestCase):
                     self.app.processEvents()
                     preview = window.scene.rootObject().findChild(QObject, "kittyTabsPreview")
                     self.assertEqual(preview.property("current"), 0)
-                    QTest.mouseClick(window.scene, Qt.LeftButton, Qt.NoModifier, QPoint(190, window.scene.height() - 15))
-                    self.assertEqual(preview.property("current"), 1)
+                    row = preview.findChild(QObject, "kittyTabRow")
+                    buttons = {b.property("text"): b for b in row.childItems()}
+                    for title, mark in (("LazyVim", ""), ("api · just build", "✓"), ("web · just build", "✗")):
+                        button = buttons[title]
+                        self.assertEqual(button.property("marker"), mark)
+                        pos = button.mapToScene(button.boundingRect().center()).toPoint()
+                        QTest.mouseClick(window.scene, Qt.LeftButton, Qt.NoModifier, pos)
+                        self.assertEqual(preview.property("current"), button.property("index"))
+                        self.assertEqual(button.property("marker"), "")
                     self.assertEqual(window.plugin_path.toolTip(), str(Path(tmp) / "tab_bar.py"))
                 with patch.object(Review, "exec", return_value=QDialog.Accepted):
                     window.apply.click()
