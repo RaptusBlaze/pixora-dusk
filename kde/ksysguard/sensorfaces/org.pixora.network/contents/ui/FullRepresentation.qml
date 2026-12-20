@@ -37,7 +37,7 @@ Faces.SensorFace {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredHeight: 1
-                spacing: root.compact ? 0 : 10
+                spacing: root.compact ? 0 : 6
                 Accessible.role: Accessible.StaticText
                 Accessible.name: label + " " + sensor.formattedValue
 
@@ -49,7 +49,7 @@ Faces.SensorFace {
 
                 ColumnLayout {
                     visible: !root.compact
-                    Layout.preferredWidth: lane.narrow ? 90 : 133
+                    Layout.preferredWidth: lane.narrow ? 86 : 94
                     Layout.maximumWidth: Layout.preferredWidth
                     spacing: 3
 
@@ -100,6 +100,7 @@ Faces.SensorFace {
                         color: "#c5b8ce"
                         font.pixelSize: 11
                         fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 9
                     }
                 }
 
