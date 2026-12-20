@@ -10,7 +10,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**199 new designs** · **141 aliases**
+**201 new designs** · **141 aliases**
 
 ### Applications
 
@@ -280,8 +280,12 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
   <td align="center" width="160"><a href="pixora/scalable/status/network-wireless-disconnected.svg"><img src="pixora/scalable/status/network-wireless-disconnected.svg" alt="network-wireless-disconnected" width="48" height="48"></a><br>Disconnected</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/network-server-nas.svg"><img src="pixora/scalable/places/network-server-nas.svg" alt="network-server-nas" width="48" height="48"></a><br>NAS</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-barcode-qr.svg"><img src="pixora/scalable/actions/view-barcode-qr.svg" alt="view-barcode-qr" width="48" height="48"></a><br>QR code</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/network-server.svg"><img src="pixora/scalable/places/network-server.svg" alt="network-server" width="48" height="48"></a><br>Server</td>
   <td align="center" width="160"><a href="pixora/scalable/devices/network-wireless.svg"><img src="pixora/scalable/devices/network-wireless.svg" alt="network-wireless" width="48" height="48"></a><br>Wi-Fi</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/devices/network-wireless-hotspot.svg"><img src="pixora/scalable/devices/network-wireless-hotspot.svg" alt="network-wireless-hotspot" width="48" height="48"></a><br>Wi-Fi hotspot</td>
   <td align="center" width="160"><a href="pixora/scalable/status/network-wireless-off.svg"><img src="pixora/scalable/status/network-wireless-off.svg" alt="network-wireless-off" width="48" height="48"></a><br>Wi-Fi off</td>
 </tr>

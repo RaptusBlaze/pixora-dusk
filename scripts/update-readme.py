@@ -14,6 +14,7 @@ THEME = Path("pixora/scalable")
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
 
 LABELS = {
+    "network-server-nas": "NAS",
     "application-x-python-wheel": "Python wheel",
     "application-x-python-zipapp": "Python ZIP app",
     "text-x-cython": "Cython",

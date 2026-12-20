@@ -1,1 +1,11 @@
-../devices/computer.svg
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#3e3546" d="M1 1h14v1h-14zM1 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM3 3h8v1h-8zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM1 5h14v1h-14zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM3 7h8v1h-8zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h14v1h-14zM6 10h1v1h-1zM9 10h1v1h-1zM1 11h6v1h-6zM9 11h6v1h-6zM1 12h1v1h-1zM14 12h1v1h-1zM1 13h6v1h-6zM9 13h6v1h-6zM6 14h4v1h-4z"/>
+  <path fill="#ffffff" d="M2 2h12v1h-12zM2 6h12v1h-12z"/>
+  <path fill="#e3c896" d="M2 3h1v1h-1zM2 4h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1z"/>
+  <path fill="#91db69" d="M11 3h2v1h-2zM11 7h1v1h-1z"/>
+  <path fill="#ab947a" d="M13 3h1v1h-1zM3 4h11v1h-11zM13 7h1v1h-1zM3 8h11v1h-11z"/>
+  <path fill="#30e1b9" d="M12 7h1v1h-1z"/>
+  <path fill="#625565" d="M7 10h2v1h-2z"/>
+  <path fill="#8fd3ff" d="M7 11h2v1h-2zM7 12h2v1h-2zM7 13h2v1h-2z"/>
+  <path fill="#4d9be6" d="M2 12h5v1h-5zM9 12h5v1h-5z"/>
+</svg>
