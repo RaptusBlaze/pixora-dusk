@@ -302,8 +302,8 @@ Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.
   `gpu/gpu0/usage`. To change adapters, replace this sensor with the usage
   sensor of another GPU. Both meters follow that adapter. A dash indicates
   an unavailable reading.
-- **Pixora System Dashboard** combines the network history, CPU tiles,
-  memory grid and GPU meters in one frame. The default content size is
+- **Pixora System Dashboard** combines network history, system load,
+  CPU tiles, the memory grid and GPU meters in one frame. The default content size is
   520 × 440. In **Pixora System Dashboard Details**, use the arrows to swap
   modules and the split button to join a module to the preceding row or
   separate it. Matching row numbers indicate a pair. Remove modules with
@@ -314,13 +314,27 @@ Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.
   original arrangement and meters while keeping the CPU preferences.
   Each widget keeps its own configuration when another is added.
 
+The **System load** row shows total CPU usage as a percentage and a
+pixel bar. The three load averages show Linux system load over 1, 5 and
+15 minutes. They count runnable and uninterruptible tasks and can exceed
+the number of logical CPUs. Choose **Total CPU** or **Load averages** to
+show only one of these readings. To keep an existing custom layout, use
+**Add module** to add the row wherever you want it.
+
 Standard desktop widgets share a stepped frame with a matching blur mask.
 For per-core load, select **Pixora Core Grid** in the System Monitor widget's
 appearance settings. Each tile shows the sensor value and a ten-segment
 meter. The meter turns gold at 70% and coral at 90%.
 
-**Pixora CPU Pixels** uses the same thresholds with a 10 × 10 grid per
-core. The grid fills from the bottom, rounding load to the nearest percent.
+**Pixora CPU Pixels** uses the same thresholds. Each core's grid adapts
+to the tile shape, with more columns in wide tiles and more rows in tall
+ones. At least 100 cells fill from the bottom to show the current load.
+The dashboard CPU row and standalone face default to **Balanced (1 s)**,
+averaging two half-second readings per core. **Calm (2 s)** averages four
+readings. **Live** shows each sensor
+update, including short peaks. The grid, load colors and percentages
+follow the same value. Other modules keep their own update rates.
+
 Enable **Show percentages** to display numeric readings on larger tiles.
 This option defaults to off. Tiles too small for the
 grid use a single color whose intensity follows the load.
@@ -328,8 +342,9 @@ grid use a single color whose intensity follows the load.
 Tiles follow logical CPU numbers. On Intel hybrid systems, enter the CPU
 list from `/sys/bus/event_source/devices/cpu_atom/cpus` in **E-core IDs**
 in the face settings. Ranges and comma-separated IDs are supported.
-E-cores have mint borders and an E when space permits. Leave this field
-empty for uniform styling. The list is saved per widget.
+E-cores use the same grid as other cores. Their mint border and tinted
+background stay visible even when the load turns gold or coral. Leave this
+field empty for uniform styling. The list is saved per widget.
 
 Select **Pixora Pixel Ring** to draw the chart in whole square pixels.
 The colored arcs show each sensor's share of the sum of the displayed
@@ -342,12 +357,15 @@ total capacities automatically. Each square represents the same approximate
 amount of memory. Bright squares are used, dim squares are free. The legend
 shows used and total capacity for each pool. The grid adapts to widget size.
 
-**Pixora Network History** shows the current rate and the peak over the
-last minute for each direction. Add `network/all/download` and
-`network/all/upload` as sensors. Each row uses a logarithmic scale relative
-to its own peak so short bursts do not hide smaller transfers. The grid
-updates once per second with the newest value on the right. In the full
-60-column view, brighter grid columns mark 15-second intervals.
+**Pixora Network History** samples download and upload rates twice per
+second. In the dashboard or standalone face, choose 30 seconds, 1, 2 or
+5 minutes and a fine, medium or coarse grid. The default fine grid shows
+one minute in up to 120 columns. Brighter columns mark quarters of the
+selected range. The newest sample is on the right. Each direction scales
+logarithmically to its peak in the visible range. Narrow or coarse grids
+keep the highest reading in each column. The running graph keeps up to
+five minutes of history when switching ranges. For the standalone face,
+add `network/all/download` and `network/all/upload` as sensors.
 
 KDE saves chart colors and labels per widget. The matching network colors
 are mint (`#70dacf`) for downloads and gold (`#fbb954`) for uploads.

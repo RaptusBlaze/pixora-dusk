@@ -1,6 +1,6 @@
 // Rows are separated by semicolons. A plus joins two modules in one row.
-const modules = ["network", "cpu", "memory", "gpu"]
-const standard = "network;cpu+memory;gpu"
+const modules = ["network", "cpu", "memory", "gpu", "load"]
+const standard = "network;load;cpu+memory;gpu"
 
 function rows(value) {
     const result = []

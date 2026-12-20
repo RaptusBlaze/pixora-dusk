@@ -12,6 +12,38 @@ TestCase {
 
     Widget.Config { id: form; width: parent.width }
 
+    function init() {
+        form.cfg_moduleLayout = Dashboard.standard
+        form.cfg_cpuMode = 1
+        form.cfg_networkWindow = 1
+        form.cfg_networkDensity = 0
+    }
+
+    function test_systemLoad() {
+        compare(Dashboard.standard, "network;load;cpu+memory;gpu")
+        compare(Dashboard.toggle(Dashboard.standard, "load"), "network;cpu+memory;gpu")
+        compare(Dashboard.togglePair(Dashboard.standard, "load"), "network+load;cpu+memory;gpu")
+        waitForPolish(form)
+        const load = findChild(form, "loadMode")
+        verify(!!load)
+        compare(load.count, 3)
+        load.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        tryCompare(form, "cfg_loadMode", 1)
+        form.cfg_loadMode = 0
+    }
+
+    function test_networkOptions() {
+        form.cfg_networkWindow = 3
+        form.cfg_networkDensity = 2
+        form.cfg_moduleLayout = Dashboard.toggle(form.cfg_moduleLayout, "network")
+        waitForPolish(form)
+        form.cfg_moduleLayout = Dashboard.toggle(form.cfg_moduleLayout, "network")
+        waitForPolish(form)
+        compare(form.cfg_networkWindow, 3)
+        compare(form.cfg_networkDensity, 2)
+    }
+
     function test_invalidLayout() {
         compare(Dashboard.encode(Dashboard.rows("unknown")), Dashboard.standard)
         compare(Dashboard.encode(Dashboard.rows("cpu+memory+gpu;cpu;bad")), "cpu+memory;gpu")
@@ -19,7 +51,7 @@ TestCase {
     }
 
     function test_customLayout() {
-        let layout = Dashboard.togglePair(Dashboard.standard, "memory")
+        let layout = Dashboard.togglePair("network;cpu+memory;gpu", "memory")
         compare(layout, "network;cpu;memory;gpu")
         layout = Dashboard.move(layout, 1, 1)
         compare(layout, "network;memory;cpu;gpu")
@@ -41,7 +73,22 @@ TestCase {
         return null
     }
 
+    function test_cpuPace() {
+        waitForPolish(form)
+        const pace = findChild(form, "cpuMode")
+        verify(!!pace)
+        compare(pace.currentIndex, 1)
+        pace.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        tryCompare(form, "cfg_cpuMode", 2)
+        form.cfg_cpuMode = 0
+        tryCompare(pace, "currentIndex", 0)
+        form.cfg_cpuMode = 1
+    }
+
     function test_buttons() {
+        // Existing custom layouts must still work without the optional load row.
+        form.cfg_moduleLayout = "network;cpu+memory;gpu"
         waitForPolish(form)
         mouseClick(button(form, "view-split-left-right"))
         tryCompare(form, "cfg_moduleLayout", "network;cpu;memory;gpu")

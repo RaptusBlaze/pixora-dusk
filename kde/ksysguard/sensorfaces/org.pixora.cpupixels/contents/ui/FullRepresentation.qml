@@ -7,6 +7,19 @@ import org.kde.ksysguard.sensors as Sensors
 Faces.SensorFace {
     id: root
     property bool compact: false
+    readonly property int cpuMode: controller.faceConfiguration.cpuMode ?? 1
+
+    // One clock keeps all cores in step, regardless of sensor delivery order.
+    Timer {
+        interval: 500
+        running: root.visible && root.cpuMode !== 0
+        repeat: true
+        onTriggered: {
+            for (let i = 0; i < cores.count; ++i)
+                cores.itemAt(i)?.reading.sample()
+        }
+    }
+
     // Match Linux logical CPU numbers, independent of the sensor sort order.
     function cpuNumber(sensorId) {
         const cpu = /^cpu\/cpu(\d+)\/usage$/.exec(sensorId)
@@ -57,8 +70,15 @@ Faces.SensorFace {
                     Layout.fillHeight: true
                     Layout.preferredWidth: 0
                     Layout.preferredHeight: 0
-                    readonly property real load: sensor.maximum > 0 && isFinite(sensor.value)
-                        ? Math.min(1, Math.max(0, sensor.value / sensor.maximum)) : 0
+                    readonly property CpuLoad reading: CpuLoad {
+                        mode: root.cpuMode
+                        raw: sensor.maximum > 0 && isFinite(sensor.value)
+                            ? Math.min(1, Math.max(0, sensor.value / sensor.maximum)) : 0
+                    }
+                    onVisibleChanged: if (!visible) reading.reset()
+                    readonly property real load: reading.value
+                    readonly property string percentage: root.cpuMode === 0
+                        ? sensor.formattedValue : Math.round(load * 100) + " %"
                     readonly property bool efficiency: root.isEfficiencyCpu(root.cpuNumber(modelData),
                         root.controller.faceConfiguration.efficiencyCpus)
                     readonly property color accent: load >= 0.9 ? "#f68181"
@@ -67,17 +87,7 @@ Faces.SensorFace {
                     border.width: tiny || root.compact ? 0 : 1
                     border.color: efficiency ? "#47827e" : "#51485b"
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: sensor.name + (efficiency ? " E-Core " : " ") + sensor.formattedValue
-
-                    Text {
-                        visible: tile.efficiency && meter.x >= width + 2
-                        x: Math.floor((meter.x - width) / 2)
-                        y: 2
-                        text: "E"
-                        font.pixelSize: 10
-                        font.bold: true
-                        color: "#70dacf"
-                    }
+                    Accessible.name: sensor.name + (efficiency ? " E-Core " : " ") + percentage
 
                     Sensors.Sensor {
                         id: sensor
@@ -89,35 +99,20 @@ Faces.SensorFace {
                     readonly property bool showValue: !root.compact && root.controller.faceConfiguration.showPercentages
                         && width >= 38 && height >= 38
 
-                    Canvas {
+                    CpuMeter {
                         id: meter
-                        readonly property int filled: Math.round(tile.load * 100)
-                        readonly property color accent: tile.accent
-                        readonly property int pitch: Math.max(2, Math.floor(
-                            Math.min(tile.width - 2, tile.height - (tile.showValue ? 17 : 2)) / 10))
                         visible: !tile.tiny
-                        width: pitch * 10 - 1
-                        height: width
-                        x: Math.floor((tile.width - width) / 2)
-                        y: Math.floor((tile.height - height - (tile.showValue ? 15 : 0)) / 2)
-                        smooth: false
-                        antialiasing: false
-                        onFilledChanged: requestPaint()
-                        onAccentChanged: requestPaint()
-                        readonly property color emptyColor: tile.efficiency ? "#395356" : "#514b61"
-                        onEmptyColorChanged: requestPaint()
-                        onPitchChanged: requestPaint()
-                        onVisibleChanged: if (visible) requestPaint()
-
-                        onPaint: {
-                            const ctx = getContext("2d")
-                            ctx.clearRect(0, 0, width, height)
-                            for (let i = 0; i < 100; ++i) {
-                                ctx.fillStyle = i < filled ? accent : emptyColor
-                                ctx.fillRect(i % 10 * pitch, (9 - Math.floor(i / 10)) * pitch,
-                                             pitch - 1, pitch - 1)
-                            }
-                        }
+                        readonly property int availableHeight: tile.height - (tile.showValue ? 15 : 0)
+                        // A 10 by 10 grid with single-pixel gaps needs at least 19 pixels.
+                        readonly property int inset: Math.max(1, Math.min(4,
+                            Math.floor((Math.min(tile.width, availableHeight) - 19) / 2)))
+                        x: inset
+                        y: inset
+                        width: Math.max(0, tile.width - 2 * inset)
+                        height: Math.max(0, availableHeight - 2 * inset)
+                        load: tile.load
+                        accent: tile.accent
+                        emptyColor: tile.efficiency ? "#395356" : "#514b61"
                     }
 
                     Text {
@@ -131,7 +126,7 @@ Faces.SensorFace {
                         fontSizeMode: Text.Fit
                         font.pixelSize: 12
                         minimumPixelSize: 8
-                        text: sensor.formattedValue
+                        text: tile.percentage
                         color: "#fff1cd"
                     }
                 }

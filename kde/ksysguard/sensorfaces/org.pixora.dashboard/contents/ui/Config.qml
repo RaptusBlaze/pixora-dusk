@@ -8,6 +8,10 @@ ColumnLayout {
     id: form
     property string cfg_moduleLayout: Dashboard.standard
     property int cfg_networkMode: 0
+    property int cfg_cpuMode: 1
+    property int cfg_loadMode: 0
+    property alias cfg_networkWindow: period.currentIndex
+    property alias cfg_networkDensity: density.currentIndex
     property int cfg_memoryMode: 0
     property int cfg_gpuMode: 0
     property alias cfg_moduleSpacing: gap.value
@@ -20,10 +24,15 @@ ColumnLayout {
     readonly property var active: Dashboard.flatten(rows)
     readonly property var names: ({
         network: de ? "Netzwerk" : "Network", cpu: "CPU",
+        load: de ? "Systemlast" : "System load",
         memory: de ? "Speicher" : "Memory", gpu: "GPU"
     })
     readonly property var choices: ({
         network: ["Download + Upload", "Download", "Upload"],
+        load: de ? ["CPU + Lastmittel", "CPU gesamt", "Lastmittel"]
+                 : ["CPU + load averages", "Total CPU", "Load averages"],
+        cpu: de ? ["Live", "Ausgewogen (1 s)", "Ruhig (2 s)"]
+                : ["Live", "Balanced (1 s)", "Calm (2 s)"],
         memory: ["RAM + Swap", "RAM", "Swap", de ? "Pixelring" : "Pixel ring"],
         gpu: ["GPU + VRAM", "GPU", "VRAM"]
     })
@@ -57,17 +66,12 @@ ColumnLayout {
                 text: (line + 1) + ".  " + form.names[modelData]
             }
             ComboBox {
+                objectName: modelData + "Mode"
                 Layout.fillWidth: true
                 Layout.minimumWidth: 110
-                visible: modelData !== "cpu"
                 model: form.choices[modelData] ?? []
-                currentIndex: modelData === "cpu" ? -1 : form["cfg_" + modelData + "Mode"]
+                currentIndex: form["cfg_" + modelData + "Mode"]
                 onActivated: i => form["cfg_" + modelData + "Mode"] = i
-            }
-            Label {
-                Layout.fillWidth: true
-                visible: modelData === "cpu"
-                text: form.de ? "Pixelraster" : "Pixel grid"
             }
             ActionButton {
                 icon.name: "go-up"
@@ -123,7 +127,7 @@ ColumnLayout {
             text: form.de ? "Standardlayout" : "Default layout"
             onClicked: {
                 form.cfg_moduleLayout = Dashboard.standard
-                form.cfg_networkMode = form.cfg_memoryMode = form.cfg_gpuMode = 0
+                form.cfg_loadMode = form.cfg_networkMode = form.cfg_memoryMode = form.cfg_gpuMode = 0
                 gap.value = 11
                 dividers.checked = true
             }
@@ -138,6 +142,24 @@ ColumnLayout {
             id: dividers
             checked: true
             text: form.de ? "Trennlinien" : "Dividers"
+        }
+    }
+    RowLayout {
+        visible: form.active.includes("network")
+        Label { text: form.de ? "Netzwerkverlauf" : "Network history" }
+        ComboBox {
+            id: period
+            Layout.fillWidth: true
+            Accessible.name: form.de ? "Zeitraum" : "Time range"
+            model: ["30 s", "1 min", "2 min", "5 min"]
+            currentIndex: 1
+        }
+        Label { text: form.de ? "Raster" : "Grid" }
+        ComboBox {
+            id: density
+            Layout.fillWidth: true
+            Accessible.name: form.de ? "Pixeldichte" : "Pixel density"
+            model: form.de ? ["Fein", "Mittel", "Grob"] : ["Fine", "Medium", "Coarse"]
         }
     }
     RowLayout {

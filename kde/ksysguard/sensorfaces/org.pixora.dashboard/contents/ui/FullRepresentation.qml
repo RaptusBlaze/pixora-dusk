@@ -15,12 +15,13 @@ Faces.SensorFace {
     readonly property var faces: ({
         cpu: "cpupixels", memory: "memorygrid", ring: "pixelring", network: "network", gpu: "gpu"
     })
-    readonly property var widths: ({cpu: 320, memory: 179, ring: 179, network: 280, gpu: 240})
-    readonly property var minimums: ({cpu: 158, memory: 170, ring: 150, network: 174, gpu: 180})
+    readonly property var widths: ({cpu: 320, memory: 179, ring: 179, network: 280, gpu: 240, load: 270})
+    readonly property var minimums: ({cpu: 158, memory: 170, ring: 150, network: 174, gpu: 180, load: 180})
 
     function heightFor(key, paired) {
         switch (key) {
         case "network": return settings.networkMode === 0 ? 150 : 76
+        case "load": return (paired || width < 410) && settings.loadMode === 0 ? 68 : 40
         case "gpu": return paired && settings.gpuMode === 0 ? 100 : 56
         case "ring": return 212
         case "memory": return 188
@@ -54,10 +55,6 @@ Faces.SensorFace {
         required property string key
         readonly property string face: root.faces[key]
         readonly property var ids: root.sensorsFor(key)
-        Layout.fillWidth: true
-        Layout.fillHeight: true
-        Layout.minimumWidth: root.compact ? 0 : root.minimums[key]
-        Layout.preferredWidth: root.widths[key]
         padding: 0
         background: null
         Faces.FaceLoader {
@@ -78,7 +75,12 @@ Faces.SensorFace {
         Component.onCompleted: {
             const child = loader.controller
             child.showTitle = false
+            if (key === "network") {
+                child.faceConfiguration.networkWindow = Qt.binding(() => root.settings.networkWindow)
+                child.faceConfiguration.networkDensity = Qt.binding(() => root.settings.networkDensity)
+            }
             if (key === "cpu") {
+                child.faceConfiguration.cpuMode = Qt.binding(() => root.settings.cpuMode)
                 child.faceConfiguration.efficiencyCpus = Qt.binding(() => root.settings.efficiencyCpus)
                 child.faceConfiguration.showPercentages = Qt.binding(() => root.settings.showPercentages)
             }
@@ -114,10 +116,27 @@ Faces.SensorFace {
                     spacing: root.gap
                     Repeater {
                         model: line.modelData
-                        delegate: Section {
+                        delegate: Loader {
+                            id: slot
                             required property int index
                             required property string modelData
-                            key: modelData
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Layout.minimumWidth: root.compact ? 0 : root.minimums[modelData]
+                            Layout.preferredWidth: root.widths[modelData]
+                            sourceComponent: modelData === "load" ? loadView : faceView
+                            Component {
+                                id: faceView
+                                Section { key: slot.modelData }
+                            }
+                            Component {
+                                id: loadView
+                                SystemLoad {
+                                    mode: root.settings.loadMode
+                                    compact: root.compact
+                                    updateRateLimit: root.controller.updateRateLimit
+                                }
+                            }
                             Rectangle {
                                 visible: root.lines && parent.index > 0
                                 x: -Math.ceil(root.gap / 2)

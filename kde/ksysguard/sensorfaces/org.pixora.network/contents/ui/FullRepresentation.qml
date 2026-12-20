@@ -50,6 +50,7 @@ Faces.SensorFace {
                 ColumnLayout {
                     visible: !root.compact
                     Layout.preferredWidth: lane.narrow ? 86 : 94
+                    Layout.minimumWidth: Layout.preferredWidth
                     Layout.maximumWidth: Layout.preferredWidth
                     spacing: 3
 
@@ -104,71 +105,21 @@ Faces.SensorFace {
                     }
                 }
 
-                Canvas {
+                NetworkPlot {
                     id: plot
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    antialiasing: false
-                    smooth: false
-                    property var samples: []
-                    property real peak: 0
-                    property double lastSampleMs: 0
-                    readonly property color accent: lane.tint
-                    onAccentChanged: requestPaint()
-                    onWidthChanged: requestPaint()
-                    onHeightChanged: requestPaint()
-
-                    // One column per second. Leave gaps after a suspend or missing data.
-                    function sample() {
-                        const now = Date.now()
-                        // Round the interval so timer jitter across a second boundary
-                        // cannot create a spurious gap in a continuous transfer.
-                        const elapsed = Math.round((now - lastSampleMs) / 1000)
-                        if (elapsed < 0 || elapsed >= 60) samples = []
-                        else if (elapsed === 0) samples.pop()
-                        else for (let i = 1; i < elapsed; ++i) samples.push(0)
-                        samples.push(Math.max(0, Number(sensor.value) || 0))
-                        samples = samples.slice(-60)
-                        lastSampleMs = now
-                        peak = Math.max(...samples)
-                        requestPaint()
-                    }
+                    accent: lane.tint
+                    compact: root.compact
+                    windowIndex: root.controller.faceConfiguration.networkWindow
+                    density: root.controller.faceConfiguration.networkDensity
 
                     Timer {
-                        interval: 1000
+                        interval: plot.intervalMs
                         running: plot.visible
                         repeat: true
                         triggeredOnStart: true
-                        onTriggered: plot.sample()
-                    }
-
-                    onPaint: {
-                        const ctx = getContext("2d")
-                        ctx.clearRect(0, 0, width, height)
-                        const columns = Math.min(60, Math.floor(width))
-                        const rows = Math.max(1, Math.floor(height / (root.compact ? 2 : 5)))
-                        const gap = width >= 2 * columns ? 1 : 0
-                        const fill = Qt.tint("#292537", Qt.alpha(accent, 0.54))
-                        for (let x = 0; x < columns; x++) {
-                            // Combine adjacent seconds on narrow panels without losing peaks.
-                            const first = samples.length - 60 + Math.floor(x * 60 / columns)
-                            const end = samples.length - 60 + Math.floor((x + 1) * 60 / columns)
-                            let value = 0
-                            for (let i = Math.max(0, first); i < end; ++i)
-                                value = Math.max(value, samples[i])
-                            // Keep small transfers visible across three orders of magnitude.
-                            const level = value > 0
-                                ? Math.max(1, Math.round(rows * Math.log10(1 + 999 * value / peak) / 3)) : 0
-                            const left = Math.floor(x * width / columns)
-                            const right = Math.floor((x + 1) * width / columns)
-                            for (let y = 0; y < rows; y++) {
-                                const top = Math.floor(height * (rows - y - 1) / rows)
-                                const bottom = Math.floor(height * (rows - y) / rows)
-                                ctx.fillStyle = y === level - 1 ? accent : y < level ? fill
-                                    : (x + 1) % 15 === 0 ? "#413a50" : "#332f43"
-                                ctx.fillRect(left, top, right - left - gap, bottom - top - 1)
-                            }
-                        }
+                        onTriggered: plot.sample(Date.now(), sensor.value)
                     }
                 }
             }
