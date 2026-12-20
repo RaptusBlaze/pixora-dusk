@@ -26,7 +26,7 @@ cat > "$tmp/bus.conf" <<'BUS'
 </busconfig>
 BUS
 
-python3 -I scripts/install-login.py --stage "$tmp/login"
+python3 -I scripts/install-login.py --stage "$tmp/login" --pixel-font
 cd scripts/previews
 kf_include=$(pkg-config --variable=prefix Qt6Core)/include/KF6
 "${CXX:-c++}" -std=c++17 -fPIC -I"$kf_include/KI18n" -I"$kf_include/KI18nQml" \

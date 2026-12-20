@@ -68,8 +68,17 @@ This optional installation targets **KDE Plasma Login 6.8**, with the
 Run the following from the repository root.
 
 ```sh
-sudo /usr/bin/python3 -I scripts/install-login.py --install
+sudo /usr/bin/python3 -I scripts/install-login.py --install --pixel-font
 ```
+
+The preview uses **DepartureMono Nerd Font** at 9 pt, with larger sizes
+for the clock and date. Plasma Login shares the greeter font across the
+clock, user names, prompts and buttons. Install the font system-wide so
+the greeter can find it. Your desktop font stays unchanged.
+
+The same command upgrades an existing Pixora installation and keeps its
+original backup. Omit `--pixel-font` to use the original greeter font
+while keeping Pixora's colors, icons and wallpaper.
 
 The installer places static images, a small Pixora icon set and the Plasma
 style in the greeter account. It sets the palette, clock and wallpaper.
@@ -85,7 +94,7 @@ the greeter account for reuse.
 The preview renders KDE's controls with a fixed clock, a sample account
 and a read-only password field. The real layout, background blur, available
 actions and avatar depend on Plasma and the machine. To inspect a staged
-installation without privileges, use `python3 scripts/install-login.py --stage DIR`
+installation without privileges, use `python3 scripts/install-login.py --stage DIR --pixel-font`
 with an empty directory.
 
 ## Logout screen
