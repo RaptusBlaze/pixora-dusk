@@ -4,5 +4,6 @@
     <group name="General">
         <entry name="Twinkle" type="Bool"><default>true</default></entry>
         <entry name="Panorama" type="Bool"><default>false</default></entry>
+        <entry name="PixelClock" type="Bool"><default>false</default></entry>
     </group>
 </kcfg>

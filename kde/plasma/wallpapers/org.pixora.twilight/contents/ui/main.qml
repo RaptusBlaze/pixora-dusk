@@ -8,4 +8,9 @@ WallpaperItem {
         twinkle: wallpaper.configuration.Twinkle
         panorama: wallpaper.configuration.Panorama
     }
+    Loader {
+        anchors.fill: parent
+        active: wallpaper.configuration.PixelClock
+        source: "PixelClock.qml"
+    }
 }
