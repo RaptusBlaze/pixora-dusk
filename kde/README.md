@@ -11,6 +11,16 @@ the scalable SVG frames and Xcursor files at 16, 24, 32, 48, 64 and 96 px.
 The wallpaper is a 3840 × 2160 pixel landscape. Existing per-screen
 wallpapers can override this default.
 
+## Portrait and panoramic wallpapers
+
+Choose **Pixora Dusk Portrait** for a standalone 1080 × 1920 sunset.
+For a continuous lake view, select **Pixora Dusk Panorama Left** on the
+2560 × 1440 display and **Pixora Dusk Panorama Right** on the 1080 × 1920
+display. The two crops share a 3640 × 1920 canvas. At 100% scaling the left
+screen starts at (0, 247) and the right screen at (2560, 0).
+
+![Panorama across the two displays](panorama.png)
+
 ## Panels and controls
 
 ![Plasma controls and example task states](controls.png)
@@ -49,7 +59,7 @@ scripts/install-global-theme.sh
 plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 
-The installer checks all six package destinations before copying and skips
+The installer checks all package destinations before copying and skips
 identical packages. If a destination differs, review it before replacing it.
 It preserves Pixora Dark overrides and links the pointer theme into
 `~/.icons/PixoraDusk` for Xcursor. Activation changes appearance settings

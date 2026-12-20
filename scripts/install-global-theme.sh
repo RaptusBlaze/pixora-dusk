@@ -15,6 +15,9 @@ packages=(
     plasma/desktoptheme/pixora-dusk
     plasma/look-and-feel/org.pixora.dusk
     wallpapers/PixoraDusk
+    wallpapers/PixoraDuskPortrait
+    wallpapers/PixoraDuskPanoramaLeft
+    wallpapers/PixoraDuskPanoramaRight
 )
 for package in "${packages[@]}"; do
     dest="$data/$package"
