@@ -16,7 +16,7 @@ def build():
     for name in ("index.html", "style.css", "site.js"):
         copyfile(ROOT / "site" / name, OUT / name)
     copyfile(ROOT / ".github/social-preview.png", OUT / "social-preview.png")
-    copyfile(KDE / "plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg", OUT / "mark.svg")
+    copyfile(ROOT / "favicon.svg", OUT / "favicon.svg")
     for name in ("desktop", "manager", "dashboard", "switcher", "lock", "windows"):
         copyfile(KDE / f"{name}.png", OUT / f"{name}.png")
     scenes = KDE / "plasma/wallpapers/org.pixora.daycycle/contents/images"
