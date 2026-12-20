@@ -14,6 +14,9 @@ THEME = Path("pixora/scalable")
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
 
 LABELS = {
+    "application-x-tar": "TAR", "application-x-compressed-tar": "TAR.GZ",
+    "application-x-xz-compressed-tar": "TAR.XZ", "application-x-bzip2-compressed-tar": "TAR.BZ2",
+    "application-x-zstd-compressed-tar": "TAR.ZST", "application-x-lzma-compressed-tar": "TAR.LZMA",
     "t3code": "T3 Code",
     "text-plain": "Plain text",
     "text-x-shellscript": "Shell script",

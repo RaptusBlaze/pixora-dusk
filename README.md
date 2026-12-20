@@ -10,7 +10,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**187 new designs** · **141 aliases**
+**193 new designs** · **140 aliases**
 
 ### Applications
 
@@ -221,10 +221,18 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-subrip.svg"><img src="pixora/scalable/mimetypes/application-x-subrip.svg" alt="application-x-subrip" width="48" height="48"></a><br>Subtitles (SRT / ASS)</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-systemd-unit.svg"><img src="pixora/scalable/mimetypes/text-x-systemd-unit.svg" alt="text-x-systemd-unit" width="48" height="48"></a><br>Systemd and D-Bus services</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-obj.svg"><img src="pixora/scalable/mimetypes/model-obj.svg" alt="model-obj" width="48" height="48"></a><br>Wavefront OBJ</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-webp.svg"><img src="pixora/scalable/mimetypes/image-webp.svg" alt="image-webp" width="48" height="48"></a><br>WebP</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-tar.svg"><img src="pixora/scalable/mimetypes/application-x-tar.svg" alt="application-x-tar" width="48" height="48"></a><br>TAR</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-bzip2-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-bzip2-compressed-tar.svg" alt="application-x-bzip2-compressed-tar" width="48" height="48"></a><br>TAR.BZ2</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-compressed-tar.svg" alt="application-x-compressed-tar" width="48" height="48"></a><br>TAR.GZ</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-lzma-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-lzma-compressed-tar.svg" alt="application-x-lzma-compressed-tar" width="48" height="48"></a><br>TAR.LZMA</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-xz-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-xz-compressed-tar.svg" alt="application-x-xz-compressed-tar" width="48" height="48"></a><br>TAR.XZ</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-zstd-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-zstd-compressed-tar.svg" alt="application-x-zstd-compressed-tar" width="48" height="48"></a><br>TAR.ZST</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-obj.svg"><img src="pixora/scalable/mimetypes/model-obj.svg" alt="model-obj" width="48" height="48"></a><br>Wavefront OBJ</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-webp.svg"><img src="pixora/scalable/mimetypes/image-webp.svg" alt="image-webp" width="48" height="48"></a><br>WebP</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-zip.svg"><img src="pixora/scalable/mimetypes/application-zip.svg" alt="application-zip" width="48" height="48"></a><br>ZIP</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-zstd.svg"><img src="pixora/scalable/mimetypes/application-zstd.svg" alt="application-zstd" width="48" height="48"></a><br>Zstandard</td>
 </tr>
@@ -318,7 +326,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | 100% | <a href="pixora/scalable/status/network-wireless-100.svg"><img src="pixora/scalable/status/network-wireless-100.svg" alt="network-wireless-100" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-locked.svg"><img src="pixora/scalable/status/network-wireless-100-locked.svg" alt="network-wireless-100-locked" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-limited.svg"><img src="pixora/scalable/status/network-wireless-100-limited.svg" alt="network-wireless-100-limited" width="48" height="48"></a> |
 
 <details>
-<summary>141 aliases by target</summary>
+<summary>140 aliases by target</summary>
 
 | Artwork | Additional icon names |
 | --- | --- |
@@ -410,7 +418,6 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`application-vnd.rar`](pixora/scalable/mimetypes/application-vnd.rar.svg) | `application-x-rar-compressed`, `archive-rar` |
 | [`application-x-npy`](pixora/scalable/mimetypes/application-x-npy.svg) | `application-x-npz` |
 | [`application-x-subrip`](pixora/scalable/mimetypes/application-x-subrip.svg) | `text-x-ssa` |
-| [`application-zstd`](pixora/scalable/mimetypes/application-zstd.svg) | `application-x-zstd-compressed-tar` |
 | [`model-gltf-binary`](pixora/scalable/mimetypes/model-gltf-binary.svg) | `model-gltf+json` |
 | [`text-x-systemd-unit`](pixora/scalable/mimetypes/text-x-systemd-unit.svg) | `text-x-dbus-service` |
 | [`folder-remote`](pixora/scalable/places/folder-remote.svg) | `knetattach` |
