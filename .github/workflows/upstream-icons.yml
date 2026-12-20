@@ -1,0 +1,100 @@
+name: Review upstream icons
+
+on:
+  schedule:
+    - cron: '17 8 * * 1'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upstream-icon-review
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'RaptusBlaze/pixora-dusk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch upstream history without checking out its scripts
+        run: |
+          git fetch --no-tags https://github.com/tsora1603/pixora-icons.git refs/heads/main
+          tip=$(git rev-parse FETCH_HEAD)
+          git merge-base --is-ancestor origin/upstream-icons "$tip"
+          echo "TIP=$tip" >> "$GITHUB_ENV"
+
+      - name: Fast-forward the mirror and check for pending reviews
+        id: mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          if [[ $(git rev-parse origin/upstream-icons) != "$TIP" ]]; then
+            git push origin "$TIP:refs/heads/upstream-icons"
+          fi
+          echo "Mirror at [${TIP:0:8}](https://github.com/tsora1603/pixora-icons/commit/$TIP)." >> "$GITHUB_STEP_SUMMARY"
+          pending=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?base=main&state=open&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name == .base.repo.full_name and (.head.ref | startswith("sync/upstream-icons-"))) | .html_url')
+          prior=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&base=main&head=$GITHUB_REPOSITORY_OWNER:sync/upstream-icons-$TIP" \
+            --jq '.[0].html_url // empty')
+          if [[ -n "$pending" ]]; then
+            echo "Waiting for review: $pending" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$prior" ]]; then
+            echo "Already reviewed or closed: $prior" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "compare=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare the icon-only change and visual comparison
+        if: steps.mirror.outputs.compare == 'true'
+        id: review
+        run: |
+          set -euo pipefail
+          git switch -c "sync/upstream-icons-$TIP"
+          python3 scripts/upstream-icons.py "$TIP" --apply > "$RUNNER_TEMP/review.md"
+          cat "$RUNNER_TEMP/review.md" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- .github/upstream-icons-base; then exit 0; fi
+          python3 scripts/generate-accent.py
+          python3 scripts/generate-accent.py --check
+          python3 scripts/update-readme.py
+          python3 scripts/update-readme.py --check
+          git add -- .github/upstream-icons-base pixora/16 pixora/scalable pixora-accent ICONS.md
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Review Pixora icons from ${TIP:0:12}"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Request human review
+        if: steps.review.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="sync/upstream-icons-$TIP"
+          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            # Recover from a previous failed PR creation without rewriting anyone's work.
+            git diff --quiet HEAD "origin/$branch"
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          report="$RUNNER_TEMP/review.md"
+          if (( $(wc -c < "$report") > 60000 )); then
+            head -n 50 "$report" > "$RUNNER_TEMP/short.md"
+            report="$RUNNER_TEMP/short.md"
+            printf '\n[Full comparison](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$report"
+          fi
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+            --title "Review upstream Pixora icons · ${TIP:0:12}" --body-file "$report" >> "$GITHUB_STEP_SUMMARY"

@@ -2,9 +2,9 @@ name: Check Pixora
 
 on:
   push:
-    branches: [custom, main]
+    branches: [main]
   pull_request:
-    branches: [custom, main]
+    branches: [main]
 
 permissions:
   contents: read

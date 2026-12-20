@@ -146,7 +146,7 @@ The same command builds the Pixora Dusk README feature and the
 Use `--kde-only` to update the screenshots section without Git history.
 See [refreshing the previews](kde/README.md#refreshing-the-previews) for the optional renderer.
 
-GitHub Actions checks both galleries, generated folder aliases and the Python and QML tests on pushes and pull requests to `custom` and `main`. Run the same checks locally with Node.js, Python 3 and Plasma's Qt 6 modules installed. The Qt binary path below is for Arch Linux.
+GitHub Actions checks both galleries, generated folder aliases and the Python and QML tests on pushes and pull requests to `main`. Run the same checks locally with Node.js, Python 3 and Plasma's Qt 6 modules installed. The Qt binary path below is for Arch Linux.
 
 ```sh
 python3 scripts/generate-accent.py --check
@@ -157,10 +157,32 @@ QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunn
 
 ## Branches and site
 
-Develop on `custom` or a short-lived `feature/*` branch. The public release branch
-is `main`. Keep `upstream-icons` as the gallery comparison point. Forks missing
-that branch can use `--base upstream/main` with the original icon repository
-configured as `upstream`.
+Use `main` or short-lived `feature/*` and `fix/*` branches. Keep `upstream-icons`
+as a fast-forward mirror of [Pixora Icons](https://github.com/tsora1603/pixora-icons).
+The gallery compares against the common ancestor. If the mirror is missing
+in a fork, use `--base upstream/main` with the original repository as `upstream`.
+
+### Reviewing upstream icons
+
+[Review upstream icons](https://github.com/RaptusBlaze/pixora-dusk/actions/workflows/upstream-icons.yml)
+runs Mondays at 08:17 Berlin time and can also be started manually on `main`.
+It advances the mirror without merging it into the desktop branch. A history
+rewrite stops the check. If a review is open, the next batch waits for it.
+
+The workflow compares the revision in [the review marker](.github/upstream-icons-base)
+with the source. It proposes changes to SVG and PNG icons under `pixora/`
+as pairs. Customizations, removals and unsupported aliases stay out of the
+import and appear in the comparison. Review the images, generated Accent
+files and gallery before merging. A marker-only PR can record a batch of
+held changes. Closing a PR suppresses that upstream revision. The next
+revision is compared with the last merged marker, so unmerged changes can
+appear again. Delete the temporary sync branch after review.
+
+For a read-only comparison run `git fetch origin upstream-icons` and then
+`python3 scripts/upstream-icons.py`. The workflow never runs upstream scripts
+or approves or merges a PR. GitHub may ask a maintainer to start PR checks.
+
+### Project site
 
 Run `python3 scripts/build-site.py` from the repository root and open
 `_site/index.html` to preview the site. The icon search index includes aliases.

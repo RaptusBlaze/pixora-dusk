@@ -1,6 +1,7 @@
-# Pixora Dusk · Custom
+# Pixora Dusk
 
-Work on `custom` for this fork. Check `git status -sb` before editing and preserve
+Work on `main` or a short-lived feature branch. Keep `upstream-icons` a clean
+upstream mirror. Check `git status -sb` before editing and preserve
 unrelated changes. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the design rules.
 
 ## Adding or updating icons
