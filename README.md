@@ -1,8 +1,10 @@
-# Pixora Icons · Custom
+# Pixora Dusk
 
-A fork of [Pixora](https://github.com/tsora1603/pixora-icons) for KDE Plasma. The `custom` branch adds 16×16 pixel art for apps, panel widgets and system dialogs. Pixora and Pixora Dark share the artwork. Pixora Accent inherits the app icons and adapts folders to your KDE accent color.
+A pixel art desktop for KDE Plasma 6, built on [Pixora Icons](https://github.com/tsora1603/pixora-icons).
+The `custom` branch combines a dark Plasma style, stepped window frames,
+animated cursors, a system dashboard and a lake that changes with the time of day.
 
-[Browse the icons](#icon-gallery) · [Install](#install) · [Update the gallery](#update-the-gallery)
+[Install](#install) · [Icon gallery](#icon-gallery) · [Changelog](CHANGELOG.md) · [Licenses](ATTRIBUTION.md)
 
 <!-- dusk:start -->
 
@@ -13,6 +15,72 @@ A fork of [Pixora](https://github.com/tsora1603/pixora-icons) for KDE Plasma. Th
 [Explore all 19 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
 
 <!-- dusk:end -->
+
+## Install
+
+Tested on **KDE Plasma 6.8**. Use the commands below from a regular user account.
+The icon installer prompts before replacing existing Pixora directories,
+including partial overrides. Back up local edits first.
+
+| Component | Requirements |
+| --- | --- |
+| Icon themes | Git, Bash and GNU coreutils on Linux |
+| Complete desktop | Plasma 6, Breeze, KWin with Aurorae, `diff` and `plasma-apply-lookandfeel` |
+| [Theme Manager](kde/README.md#theme-manager) · **experimental** | Python 3, PySide6 with QtQuickWidgets, `qdbus6` and KDE configuration tools |
+| [Application style](kde/README.md#application-style) | Optional Kvantum for Qt 6 |
+| [Terminal](kde/README.md#konsole) and pixel clocks | Konsole and DepartureMono Nerd Font for the pictured typography |
+
+```sh
+git clone --branch custom https://github.com/RaptusBlaze/pixora-icons.git
+cd pixora-icons
+./scripts/install.sh
+```
+
+Choose **1** to link the checkout and receive icon changes with `git pull`.
+Choose **2** to copy the icons and rerun the installer after updates.
+For icons alone, select **Pixora**, **Pixora Dark** or **Pixora Accent**
+in **System Settings → Colors & Themes → Icons**. Accent follows KDE's
+accent color for folders. Reopen apps to refresh cached icons.
+
+### Activate the desktop
+
+```sh
+./scripts/install-global-theme.sh
+plasma-apply-lookandfeel -a org.pixora.dusk
+```
+
+This changes appearance settings for your account. Your panel layout stays
+in place. The [login](kde/README.md#login-screen) and [logout](kde/README.md#logout-screen)
+screens require separate activation. See the [theme guide](kde/README.md)
+for the dynamic panorama, widgets and optional components.
+
+To update, run `git pull --ff-only` and `./scripts/install-global-theme.sh --update`.
+The updater prints the backup location for replaced packages. Switch back
+through **System Settings → Colors & Themes → Global Theme** and restore
+any separately enabled components using the guide.
+
+### Keep a system-wide installation
+
+To override just one icon, skip the installer and link its SVG from the checkout into the matching theme and category. For example, to add Kate to Pixora Dark, run these commands from the repository root.
+
+```sh
+dest="${XDG_DATA_HOME:-$HOME/.local/share}/icons/pixora-dark/scalable/apps"
+mkdir -p "$dest"
+ln -s "$PWD/pixora/scalable/apps/kate.svg" "$dest/kate.svg"
+kbuildsycoca6 --noincremental
+kiconfinder6 kate
+```
+
+### File type icons
+
+Dolphin uses the detected MIME type to select an icon. File previews and launchers with custom icons can take precedence. To register additional file types for your account, run either or both commands from the repository root.
+
+```sh
+xdg-mime install --mode user --novendor mime/application-x-safetensors.xml
+xdg-mime install --mode user mime/pixora-filetypes.xml
+```
+
+The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Standard TAR archives show their compression format on the icon. It also gives the Opus MIME type priority for `.opus` files. Python GUI scripts (`.pyw`) use the Python source icon. Python wheels (`.whl`) and ZIP applications (`.pyz` and `.pyzw`) have distinct icons and inherit ZIP archive associations. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
 
 ## Icon gallery
 
@@ -546,41 +614,6 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:end -->
 
-## Install
-
-```sh
-git clone --branch custom https://github.com/RaptusBlaze/pixora-icons.git
-cd pixora-icons
-./scripts/install.sh
-```
-
-The installer offers to replace existing local Pixora directories, including any partial overrides. Keep a backup if you have custom files there. Choose **1** to link the checkout and pick up changes with `git pull`, or **2** to install copies and rerun the installer after updates.
-
-Select **Pixora Dark**, **Pixora** or **Pixora Accent** in **System Settings → Colors & Themes → Icons**. If an app still shows its old icon, reopen it. Launchers with an absolute `Icon=` path bypass the theme.
-
-### Keep a system-wide installation
-
-To override just one icon, skip the installer and link its SVG from the checkout into the matching theme and category. For example, to add Kate to Pixora Dark, run these commands from the repository root.
-
-```sh
-dest="${XDG_DATA_HOME:-$HOME/.local/share}/icons/pixora-dark/scalable/apps"
-mkdir -p "$dest"
-ln -s "$PWD/pixora/scalable/apps/kate.svg" "$dest/kate.svg"
-kbuildsycoca6 --noincremental
-kiconfinder6 kate
-```
-
-### File type icons
-
-Dolphin uses the detected MIME type to select an icon. File previews and launchers with custom icons can take precedence. To register additional file types for your account, run either or both commands from the repository root.
-
-```sh
-xdg-mime install --mode user --novendor mime/application-x-safetensors.xml
-xdg-mime install --mode user mime/pixora-filetypes.xml
-```
-
-The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Standard TAR archives show their compression format on the icon. It also gives the Opus MIME type priority for `.opus` files. Python GUI scripts (`.pyw`) use the Python source icon. Python wheels (`.whl`) and ZIP applications (`.pyz` and `.pyzw`) have distinct icons and inherit ZIP archive associations. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
-
 ## Update the gallery
 
 Run `python3 scripts/update-readme.py` after adding, editing, renaming or removing icons. The script compares `pixora/scalable/` with the common ancestor of this branch and `origin/main`, including untracked SVGs in the working tree. Use `--base upstream/main` for a different reference. The SVGs supply the previews directly, so design edits appear without regenerating screenshots.
@@ -590,10 +623,17 @@ The same command builds the Pixora Dusk feature above and the
 Use `--kde-only` to update the screenshots section without Git history.
 See [refreshing the previews](kde/README.md#refreshing-the-previews) for the optional renderer.
 
-Run `python3 scripts/update-readme.py --check` to verify both galleries. GitHub Actions runs the same check for pushes and pull requests to `custom`.
+GitHub Actions checks both galleries, generated folder aliases and the Python and QML tests on pushes and pull requests to `custom`. Run the same checks locally with Node.js, Python 3 and Plasma's Qt 6 modules installed. The Qt binary path below is for Arch Linux.
+
+```sh
+python3 scripts/generate-accent.py --check
+python3 scripts/update-readme.py --check
+python3 -B -m unittest discover -s tests
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software /usr/lib/qt6/bin/qmltestrunner -input tests/qml
+```
 
 ## Credits and license
 
 Based on [Pixora by tsora1603](https://github.com/tsora1603/pixora-icons), inspired by [DeltaPixel](https://github.com/MrDeltaMan/DeltaPixel-Theme) and [Tux on Pixels](https://github.com/maxtron95/tuxonpixels-icon-theme). The custom artwork and tooling were developed with AI assistance.
 
-[CC BY 4.0](LICENSE.md) · [Attribution](ATTRIBUTION.md) · [Design guidelines](CONTRIBUTING.md)
+[Artwork · CC BY 4.0](LICENSE.md) · [Code licenses and attribution](ATTRIBUTION.md) · [Design guidelines](CONTRIBUTING.md)

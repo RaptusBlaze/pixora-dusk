@@ -15,6 +15,10 @@ wallpapers can override this default.
 
 ## Theme Manager
 
+**Experimental.** The German-language manager applies changes to your
+current Plasma session. Its undo history covers changes it made itself.
+Keep the checkout in place while using the application menu entry.
+
 ![Pixora Theme Manager with live wallpaper controls](manager.png)
 
 Run `python3 -B scripts/theme-manager.py` with PySide6 and KDE Plasma 6.
@@ -360,7 +364,7 @@ The directory structure mirrors the XDG data directory. Keep the relative
 link from the desktop style to the color scheme when packaging the files.
 The artwork includes Pixora Icons by tsora1603 and contributors, repurposed
 for the window buttons and splash. See [attribution](../ATTRIBUTION.md)
-and [CC BY 4.0](../LICENSE.md).
+and the [artwork license](../LICENSE.md). Some KDE code carries separate GPL notices.
 
 ## Refreshing the previews
 

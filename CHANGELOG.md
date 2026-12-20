@@ -1,0 +1,36 @@
+# Pixora Dusk changelog
+
+## 0.1.0 · First public preview
+
+This preview covers the `custom` branch of the [Pixora fork](https://github.com/RaptusBlaze/pixora-icons).
+The upstream icon package has its own version history.
+
+### Desktop
+
+- Added a Plasma 6 global theme, Aurorae frames, animated cursors, controls,
+  notifications, search highlights, an Alt+Tab grid and an optional Kvantum style.
+- Added a sunrise splash, an optional Plasma Login theme, a lock wallpaper
+  with a pixel clock and a separate logout screen.
+- Added four wallpaper phases with local-time scheduling, portrait artwork
+  and paired panorama crops.
+- Added modular CPU, memory, swap, network, GPU and VRAM widgets.
+- Added the Konsole palette and profile, plus Dusk, Ember and Mint KDE colors.
+- Introduced the **experimental Pixora Theme Manager** for per-monitor
+  configuration, component selection, package updates and undo.
+
+### Icons and packaging
+
+- Expanded application, device, file type and action coverage, including
+  NAS shares, Gwenview, Dolphin and Python development files.
+- Restored Accent aliases for Home, KNetAttach and the Plasma folder widget.
+- Added generated [desktop previews](kde/GALLERY.md), documented the
+  [license split](ATTRIBUTION.md) and automated gallery, alias, Python
+  and headless QML checks.
+
+### Compatibility
+
+- Tested on Plasma 6.8. Login and logout customization depend on KDE's
+  installed layout and are optional. The login installer targets Plasma Login.
+- Panorama alignment targets a 2560 × 1440 landscape screen on the left
+  and a 1080 × 1920 portrait screen on the right.
+- See the [installation guide](README.md#install) before updating an existing checkout.
