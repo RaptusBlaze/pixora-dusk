@@ -1,4 +1,4 @@
-name: Check icon and Plasma galleries
+name: Check Pixora
 
 on:
   push:
@@ -10,10 +10,29 @@ permissions:
   contents: read
 
 jobs:
-  gallery:
+  galleries-and-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/generate-accent.py --check
       - run: python3 scripts/update-readme.py --check
+      - run: python3 -B -m unittest discover -s tests
+  plasma:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    timeout-minutes: 20
+    steps:
+      - name: Install Qt and Plasma test dependencies
+        run: pacman -Syu --noconfirm --needed git plasma-workspace qt6-declarative ttf-dejavu
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run headless Plasma tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: /usr/lib/qt6/bin/qmltestrunner -input tests/qml
