@@ -10,9 +10,21 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](desktop.png)](desktop.png)
 
+## [Theme Manager](README.md#theme-manager)
+
+[![Pixora Theme Manager with live wallpaper controls](manager.png)](manager.png)
+
+## [Day cycle](README.md#day-cycle)
+
+[![Pixora lake at dawn, midday, dusk and night](daycycle.png)](daycycle.png)
+
 ## [Portrait and panoramic wallpapers](README.md#portrait-and-panoramic-wallpapers)
 
 [![Panorama across the two displays](panorama.png)](panorama.png)
+
+## [Session startup](README.md#session-startup)
+
+[![Pixora Dawn during the fourth Plasma startup stage](splash.png)](splash.png)
 
 ## [Lock screen](README.md#lock-screen)
 
@@ -39,6 +51,14 @@ Open an image at full size or follow a section link for setup details. The previ
 ## [Application launcher and system tray](README.md#application-launcher-and-system-tray)
 
 [![Example Kickoff menu and volume popup rendered with Plasma components](popups.png)](popups.png)
+
+## [KRunner](README.md#krunner)
+
+[![KRunner search example using Plasma and Milou controls](runner.png)](runner.png)
+
+## [Konsole](README.md#konsole)
+
+[![DepartureMono with the Pixora Dusk terminal palette](konsole.png)](konsole.png)
 
 ## [Notifications](README.md#notifications)
 

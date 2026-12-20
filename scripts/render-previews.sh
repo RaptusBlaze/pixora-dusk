@@ -39,7 +39,7 @@ if locale -a | grep -Eix "de_DE.utf-?8" >/dev/null; then export LC_ALL=de_DE.UTF
 export QT_QPA_PLATFORMTHEME=kde KIRIGAMI_PLATFORM=Plasma QT_FORCE_STDERR_LOGGING=1
 unset QT_SCALE_FACTOR QT_SCREEN_SCALE_FACTORS QT_FONT_DPI DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS QT_STYLE_OVERRIDE
 # Desktop embeds the transfer popup, so render that first.
-for scene in Controls Popups Notification Transfer Switcher Volume Lock Logout Desktop Login; do
+for scene in Controls Popups Notification Transfer Switcher Volume Lock Logout Desktop Login Daycycle Splash Runner Konsole; do
     echo "Rendering $scene"
     (
         if [[ "$scene" == Lock ]]; then
@@ -58,5 +58,12 @@ for scene in Controls Popups Notification Transfer Switcher Volume Lock Logout D
         exit 1
     fi
 done
+if python3 -c 'import PySide6.QtQuickWidgets' 2>/dev/null; then
+    echo "Rendering Manager"
+    timeout -k 2 20 dbus-run-session --config-file="$tmp/bus.conf" -- \
+        python3 -B "$root/scripts/theme-manager.py" --preview "$tmp/output/manager.png"
+else
+    echo "Skipping Manager (requires PySide6)" >&2
+fi
 cp "$tmp/output/"*.png "$root/kde/"
 python3 "$root/scripts/update-readme.py" --kde-only

@@ -13,6 +13,40 @@ the scalable SVG frames and Xcursor files at 16, 24, 32, 48, 64 and 96 px.
 The wallpaper is a 3840 × 2160 pixel landscape. Existing per-screen
 wallpapers can override this default.
 
+## Theme Manager
+
+![Pixora Theme Manager with live wallpaper controls](manager.png)
+
+Run `python3 -B scripts/theme-manager.py` with PySide6 and KDE Plasma 6.
+To add it to the application menu, run `scripts/install-manager.sh` from
+a permanent checkout. The launcher points to this checkout.
+
+Use **Pakete** to install or update the local packages. Each appearance
+page applies independently. The wallpaper preview uses the real plugin.
+Choose monitors, a phase and animation settings before applying.
+**Vorherige Einstellung** restores the saved selection for that page
+or the checked monitors. The manager stores previous settings in
+`$XDG_STATE_HOME/pixora/settings.json` (normally under `~/.local/state`).
+It refuses to overwrite settings changed outside the manager.
+The system login screen still has its own installer.
+
+**Farben** selects Dusk (blue), Ember (amber) or Mint (teal) for KDE
+applications. The Plasma style has its own palette. **Konsole** can
+create a separate profile for a chosen fixed-width font and size.
+
+## Day cycle
+
+![Pixora lake at dawn, midday, dusk and night](daycycle.png)
+
+Choose the Pixora day cycle wallpaper in Plasma. Automatic mode uses
+local time with dawn at 05:00, daylight at 09:00, dusk at 17:00 and
+night at 21:00. Each phase can also be selected manually. Toggle
+moving clouds and twinkling stars separately from the clock schedule.
+Enable panorama on the landscape and portrait displays to align their
+horizons using the layout below. Other displays can keep their own
+wallpapers. Regenerate the artwork with `python3 scripts/generate-daycycle.py`
+using Pillow and rsvg-convert.
+
 ## Portrait and panoramic wallpapers
 
 Choose **Pixora Dusk Portrait** for a standalone 1080 × 1920 sunset.
@@ -29,6 +63,14 @@ pixel paths by scene layer. Run `bash scripts/render-wallpapers.sh` from
 the repository root to export the PNGs with librsvg and ImageMagick.
 Running `node scripts/generate-wallpapers.mjs` rebuilds both SVGs from
 the drawing code and overwrites any direct SVG edits.
+
+## Session startup
+
+![Pixora Dawn during the fourth Plasma startup stage](splash.png)
+
+The sunrise brightens as Plasma reports progress. The six segments
+track actual startup stages. The animation follows KDE's motion setting.
+Both orientations use the Pixora Dawn wallpaper package.
 
 ## Lock screen
 
@@ -182,6 +224,23 @@ Edit the drawing code in `scripts/generate-plasma.mjs` and run
 `node scripts/generate-plasma.mjs` from the repository root to regenerate
 the desktop style. Node.js is only needed for artwork changes.
 
+## KRunner
+
+![KRunner search example using Plasma and Milou controls](runner.png)
+
+KRunner uses the shared Plasma dialog and result highlight. A gold
+edge marks hovered results, including in other Plasma lists. The
+preview uses sample rows and never launches search providers.
+
+## Konsole
+
+![DepartureMono with the Pixora Dusk terminal palette](konsole.png)
+
+Open `konsole --profile PixoraDusk` to try the profile, or choose it in
+Konsole settings. It includes normal, intense and faint ANSI colors and
+uses DepartureMono Nerd Font at 10 pt. The manager can set the profile
+as the default for new windows.
+
 ## Notifications
 
 ![Dolphin notification with actions](notification.png)
@@ -287,7 +346,10 @@ plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 
 The installer checks all package destinations before copying and skips
-identical packages. If a destination differs, review it before replacing it.
+identical packages. To update, use `scripts/install-global-theme.sh --update`.
+It moves differing Pixora packages to a unique backup
+directory named `pixora-backup-*` under the data directory and prints
+its location. Keep this directory if you have local customizations.
 It preserves Pixora Dark overrides and links the pointer theme into
 `~/.icons/PixoraDusk` for Xcursor. Activation changes appearance settings
 for your session. The system login screen has its own [optional installer](#login-screen).
@@ -312,8 +374,9 @@ python3 scripts/update-readme.py --kde-only --check
 ```
 
 To render the desktop, controls, launcher and tray, notification, transfer,
-Alt+Tab grid, login and lock screens, logout prompt and volume indicator
-again, run `scripts/render-previews.sh`.
+Alt+Tab grid, login and lock screens, logout prompt, volume indicator,
+day cycle, splash, KRunner, Konsole and manager, run
+`scripts/render-previews.sh`. The manager preview requires PySide6.
 It renders [sample scenes](../scripts/previews) with the checkout's theme
 in a private D-Bus session and updates the gallery. It does not capture
 open windows, send desktop notifications or apply the theme. The logout
