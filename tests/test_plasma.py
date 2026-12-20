@@ -48,14 +48,17 @@ class PlasmaStyleTest(unittest.TestCase):
             for state in ("normal", "focus", "hover", "attention", "minimized", "progress"):
                 self.check_frames(tasks, [edge + state])
 
-    def test_panel_shadow_is_clear(self):
+    def test_panel_and_popup_shadows_are_clear(self):
         for variant in ("", "opaque", "solid", "translucent"):
-            svg = ROOT / STYLE / variant / "widgets" / "panel-background.svg"
-            tree = ElementTree.parse(svg)
-            for part in PARTS:
-                shadow = tree.find(f".//*[@id='shadow-{part}']")
-                self.assertIsNotNone(shadow, svg)
-                self.assertTrue(all(node.get("fill") == "none" for node in shadow), svg)
+            for name in ("widgets/panel-background.svg", "dialogs/background.svg"):
+                self.check_clear_shadow(ROOT / STYLE / variant / name)
+
+    def check_clear_shadow(self, svg):
+        tree = ElementTree.parse(svg)
+        for part in PARTS:
+            shadow = tree.find(f".//*[@id='shadow-{part}']")
+            self.assertIsNotNone(shadow, svg)
+            self.assertTrue(all(node.get("fill") == "none" for node in shadow), svg)
 
     def test_popups(self):
         for variant in ("", "opaque", "solid", "translucent"):

@@ -121,12 +121,8 @@ function popup(variant, alpha) {
   // Match Plasma's default padding so changing themes preserves popup sizes.
   margins('', 4);
   margins('', 1, 1, 'inset');
-  frame('shadow', 10, (x,y,n) => {
-    const a = Math.min(x,n-1-x), b = Math.min(y,n-1-y);
-    const d = Math.min(a,b,a+b-10);
-    if (d<=0 || d>=10) return clear;
-    return ink + '/' + (d*d/250).toFixed(3);
-  });
+  // KWin draws this layer outside the popup mask, even at the cut corners.
+  frame('shadow', 10, () => clear);
   margins('shadow', 10);
   margins('shadow', 10, 10, 'inset');
   save('background',variant,'dialogs');
