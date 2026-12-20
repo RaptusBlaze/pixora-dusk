@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 pkgname=pixora-dusk
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Pixel art desktop for KDE Plasma with panoramic wallpapers, widgets, cursors and icons'
 arch=('any')
@@ -22,13 +22,7 @@ package() {
     install -d "$share/icons" "$share/licenses/$pkgname" "$share/doc/$pkgname"
     cp -a pixora pixora-dark pixora-accent "$share/icons/"
     cp -a kde/{aurorae,color-schemes,icons,konsole,ksysguard,kwin,plasma,wallpapers,Kvantum} "$share/"
-    # The first release tag predates the Kitty and Neovim themes.
-    local app
-    for app in kitty nvim; do
-        if [[ -d kde/$app ]]; then
-            cp -a "kde/$app" "$share/"
-        fi
-    done
+    cp -a kde/{kitty,nvim} "$share/"
     cp -a LICENSE.md LICENSES ATTRIBUTION.md "$share/licenses/$pkgname/"
     install -m644 README.md CHANGELOG.md "$share/doc/$pkgname/"
 }

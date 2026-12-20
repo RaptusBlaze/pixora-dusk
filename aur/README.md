@@ -1,6 +1,6 @@
 # Pixora Dusk on Arch Linux
 
-[First Light](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.1.0)
+[Pixora Dusk v0.2.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.2.0)
 includes a standalone Arch package and a SHA-256 checksum. Download both files
 to the same directory and follow the [installation instructions](../README.md#arch-linux).
 The package is distributed through GitHub Releases. It is unsigned. The checksum
@@ -11,7 +11,7 @@ Kvantum files under `/usr/share`. It does not activate the theme or change
 your login screen. The optional Theme Manager and login installer run from
 a source checkout. User-local copies can take precedence over packaged files.
 
-Builds from the current checkout also include the Kitty palette in
+The package includes the Kitty palette in
 `/usr/share/kitty/themes/Pixora Dusk.conf`. For Kitty’s theme picker,
 copy it to your [Kitty themes directory](../kde/README.md#kitty).
 The [Neovim scheme](../kde/README.md#neovim) is installed in

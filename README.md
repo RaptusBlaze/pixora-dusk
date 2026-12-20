@@ -3,7 +3,7 @@
 # Pixora Dusk
 
 [![KDE Plasma 6](https://img.shields.io/badge/KDE-Plasma_6-8fd3ff)](kde/README.md)
-[![First Light](https://img.shields.io/badge/preview-v0.1.0-fbb954)](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.1.0)
+[![Pixora Dusk 0.2.0](https://img.shields.io/badge/release-v0.2.0-fbb954)](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.2.0)
 [![Checks](https://github.com/RaptusBlaze/pixora-dusk/actions/workflows/icon-gallery.yml/badge.svg?branch=main)](https://github.com/RaptusBlaze/pixora-dusk/actions/workflows/icon-gallery.yml)
 [![Artwork license](https://img.shields.io/badge/artwork-CC_BY_4.0-70dacf)](ATTRIBUTION.md)
 
@@ -33,12 +33,12 @@ Pixora icon overrides before replacing them.
 
 ### Arch Linux
 
-Download the package and checksum from [First Light](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.1.0).
+Download the package and checksum from [Pixora Dusk v0.2.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.2.0).
 Run these commands in the download directory.
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo pacman -U ./pixora-dusk-0.1.0-1-any.pkg.tar.zst
+sudo pacman -U ./pixora-dusk-0.2.0-1-any.pkg.tar.zst
 plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 

@@ -1,6 +1,6 @@
 # Pixora Dusk changelog
 
-## Unreleased
+## 0.2.0 · 2026-12-20
 
 - Added Schauschwein and Hoardenschwein icons, Plasma System Monitor page
   icons and Kate actions for projects, editing, search and split views.
