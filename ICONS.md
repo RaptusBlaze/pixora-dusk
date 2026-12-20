@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**246 new designs** · **162 aliases**
+**250 new designs** · **164 aliases**
 
 ### Applications
 
@@ -18,28 +18,34 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
   <td align="center" width="160"><a href="pixora/scalable/apps/digikam.svg"><img src="pixora/scalable/apps/digikam.svg" alt="digikam" width="48" height="48"></a><br>digiKam</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/elio.svg"><img src="pixora/scalable/apps/elio.svg" alt="elio" width="48" height="48"></a><br>Elio</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/filezilla.svg"><img src="pixora/scalable/apps/filezilla.svg" alt="filezilla" width="48" height="48"></a><br>FileZilla</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/handbrake.svg"><img src="pixora/scalable/apps/handbrake.svg" alt="handbrake" width="48" height="48"></a><br>HandBrake</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/internet-web-browser.svg"><img src="pixora/scalable/apps/internet-web-browser.svg" alt="internet-web-browser" width="48" height="48"></a><br>Internet web browser</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/kaccounts-nextcloud.svg"><img src="pixora/scalable/apps/kaccounts-nextcloud.svg" alt="kaccounts-nextcloud" width="48" height="48"></a><br>Kaccounts nextcloud</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/kate.svg"><img src="pixora/scalable/apps/kate.svg" alt="kate" width="48" height="48"></a><br>Kate</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/knotes.svg"><img src="pixora/scalable/apps/knotes.svg" alt="knotes" width="48" height="48"></a><br>KNotes</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/org.kde.kontact.svg"><img src="pixora/scalable/apps/org.kde.kontact.svg" alt="org.kde.kontact" width="48" height="48"></a><br>Kontact</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/kwrite.svg"><img src="pixora/scalable/apps/kwrite.svg" alt="kwrite" width="48" height="48"></a><br>KWrite</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/lichii.svg"><img src="pixora/scalable/apps/lichii.svg" alt="lichii" width="48" height="48"></a><br>Lichii</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/kwrite.svg"><img src="pixora/scalable/apps/kwrite.svg" alt="kwrite" width="48" height="48"></a><br>KWrite</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/lichii.svg"><img src="pixora/scalable/apps/lichii.svg" alt="lichii" width="48" height="48"></a><br>Lichii</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/opendeck.svg"><img src="pixora/scalable/apps/opendeck.svg" alt="opendeck" width="48" height="48"></a><br>OpenDeck</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/rustdesk.svg"><img src="pixora/scalable/apps/rustdesk.svg" alt="rustdesk" width="48" height="48"></a><br>RustDesk</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/showfoto.svg"><img src="pixora/scalable/apps/showfoto.svg" alt="showfoto" width="48" height="48"></a><br>Showfoto</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/sillytavern.svg"><img src="pixora/scalable/apps/sillytavern.svg" alt="sillytavern" width="48" height="48"></a><br>SillyTavern</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/sillytavern-tavern.svg"><img src="pixora/scalable/apps/sillytavern-tavern.svg" alt="sillytavern-tavern" width="48" height="48"></a><br>SillyTavern · Tavern</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/zone.lykos.stabilitymatrix.svg"><img src="pixora/scalable/apps/zone.lykos.stabilitymatrix.svg" alt="zone.lykos.stabilitymatrix" width="48" height="48"></a><br>Stability Matrix</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/apps/zone.lykos.stabilitymatrix.svg"><img src="pixora/scalable/apps/zone.lykos.stabilitymatrix.svg" alt="zone.lykos.stabilitymatrix" width="48" height="48"></a><br>Stability Matrix</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/syncthing.svg"><img src="pixora/scalable/apps/syncthing.svg" alt="syncthing" width="48" height="48"></a><br>Syncthing</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code.svg"><img src="pixora/scalable/apps/t3code.svg" alt="t3code" width="48" height="48"></a><br>T3 Code</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code-nightly.svg"><img src="pixora/scalable/apps/t3code-nightly.svg" alt="t3code-nightly" width="48" height="48"></a><br>T3 Code Nightly</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/wireshark.svg"><img src="pixora/scalable/apps/wireshark.svg" alt="wireshark" width="48" height="48"></a><br>Wireshark</td>
 </tr>
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/youtube-music.svg"><img src="pixora/scalable/apps/youtube-music.svg" alt="youtube-music" width="48" height="48"></a><br>YouTube Music · Pear</td>
@@ -401,7 +407,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | 100% | <a href="pixora/scalable/status/network-wireless-100.svg"><img src="pixora/scalable/status/network-wireless-100.svg" alt="network-wireless-100" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-locked.svg"><img src="pixora/scalable/status/network-wireless-100-locked.svg" alt="network-wireless-100-locked" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-limited.svg"><img src="pixora/scalable/status/network-wireless-100-limited.svg" alt="network-wireless-100-limited" width="48" height="48"></a> |
 
 <details>
-<summary>162 aliases by target</summary>
+<summary>164 aliases by target</summary>
 
 | Artwork | Additional icon names |
 | --- | --- |
@@ -476,6 +482,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`anydesk`](pixora/scalable/apps/anydesk.svg) | `AnyDesk` |
 | [`comfyui`](pixora/scalable/apps/comfyui.svg) | `ComfyUI` |
 | [`filezilla`](pixora/scalable/apps/filezilla.svg) | `FileZilla` |
+| [`handbrake`](pixora/scalable/apps/handbrake.svg) | `fr.handbrake.ghb` |
 | [`korganizer`](pixora/scalable/apps/korganizer.svg) | `office-calendar` |
 | [`lichii`](pixora/scalable/apps/lichii.svg) | `io.github.zortos293.lichii` |
 | [`org.kde.plasma.pager`](pixora/scalable/apps/org.kde.plasma.pager.svg) | `activities` |
@@ -489,6 +496,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`t3code`](pixora/scalable/apps/t3code.svg) | `com.t3tools.t3code`, `t3-code-desktop`, `t3-code`, `t3code-beta`, `t3code-preview`, `t3code-stable` |
 | [`utilities-system-monitor`](pixora/scalable/apps/utilities-system-monitor.svg) | `ksysguardd` |
 | [`utilities-tweak-tool`](pixora/scalable/apps/utilities-tweak-tool.svg) | `preferences-other`, `systemsettings` |
+| [`wireshark`](pixora/scalable/apps/wireshark.svg) | `org.wireshark.Wireshark` |
 | [`youtube-music`](pixora/scalable/apps/youtube-music.svg) | `com.github.th-ch.youtube-music`, `pear-desktop` |
 | [`zone.lykos.stabilitymatrix`](pixora/scalable/apps/zone.lykos.stabilitymatrix.svg) | `StabilityMatrix.Avalonia` |
 | [`input-keyboard`](pixora/scalable/devices/input-keyboard.svg) | `configure-shortcuts` |
