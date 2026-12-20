@@ -1,3 +1,5 @@
+__pycache__/
+*.py[cod]
 /_site/
 /aur/pixora-dusk/src/
 /aur/pixora-dusk/pkg/
