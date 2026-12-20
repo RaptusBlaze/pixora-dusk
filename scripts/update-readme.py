@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 THEME = Path("pixora/scalable")
 
 LABELS = {
+    "com.usebottles.bottles": "Bottles",
     "gmic_qt": "G'MIC-Qt", "GammaRay": "GammaRay",
     "io.github.eugeniosegala.mako": "MAKO Renderer",
     "vkcube": "Vulkan Cube", "vkcubepp": "Vulkan Cube PP",
