@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.pixora.daycycle",
+        "Name": "Pixora Day Cycle",
+        "Name[de]": "Pixora Tageszeiten",
+        "Description": "A pixel lake from sunrise to moonlight, following local time",
+        "Description[de]": "Ein Pixelsee von Sonnenaufgang bis Mondschein, passend zur Ortszeit",
+        "Icon": "preferences-desktop-wallpaper",
+        "License": "CC-BY-4.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
