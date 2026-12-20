@@ -24,6 +24,7 @@ packages=(
     plasma/plasmoids/org.pixora.gpu
     plasma/plasmoids/org.pixora.dashboard
     plasma/wallpapers/org.pixora.twilight
+    plasma/shells/org.pixora.dusk
     plasma/desktoptheme/pixora-dusk
     plasma/look-and-feel/org.pixora.dusk
     wallpapers/PixoraDusk

@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Id": "org.pixora.dusk",
+        "Name": "Pixora Dusk",
+        "Description": "Pixora Dusk logout screen for Plasma 6",
+        "License": "GPL-2.0-or-later"
+    },
+    "X-Plasma-FallbackPackage": "org.kde.plasma.desktop",
+    "X-Plasma-APIVersion": "2"
+}

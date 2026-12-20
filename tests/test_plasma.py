@@ -2,6 +2,7 @@
 
 import configparser
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,6 +18,35 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 
 
 class PlasmaStyleTest(unittest.TestCase):
+    def test_logout_is_opt_in(self):
+        shell = Path("plasma/shells/org.pixora.dusk")
+        metadata = json.loads((ROOT / "kde" / shell / "metadata.json").read_text())
+        self.assertEqual(metadata["KPackageStructure"], "Plasma/Shell")
+        self.assertEqual(metadata["KPlugin"]["Id"], shell.name)
+        installer = (ROOT / "scripts/install-global-theme.sh").read_text()
+        self.assertIn(str(shell), installer)
+        service = Path("dbus-1/services/org.kde.LogoutPrompt.service")
+        self.assertNotIn(str(service), installer)
+        source = ROOT / "kde" / service
+        script = ROOT / "scripts/enable-logout.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, XDG_DATA_HOME=tmp)
+            dest = Path(tmp) / service
+            dest.parent.mkdir(parents=True)
+            dest.write_text("existing service")
+            for option in ("--enable", "--disable"):
+                self.assertNotEqual(subprocess.run([script, option], env=env, capture_output=True).returncode, 0)
+                self.assertEqual(dest.read_text(), "existing service")
+            dest.unlink()
+            dest.symlink_to(source)
+            self.assertNotEqual(subprocess.run([script, "--disable"], env=env, capture_output=True).returncode, 0)
+            self.assertTrue(dest.is_symlink())
+            dest.unlink()
+            shutil.copyfile(source, dest)
+            for _ in range(2):
+                subprocess.run([script, "--disable"], env=env, check=True)
+                self.assertFalse(dest.exists())
+
     def test_focus_is_opt_in(self):
         package = ROOT / "kde/kwin/effects/pixorafocus"
         metadata = json.loads((package / "metadata.json").read_text())
