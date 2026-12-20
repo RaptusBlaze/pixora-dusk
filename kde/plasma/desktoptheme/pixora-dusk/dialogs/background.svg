@@ -17,10 +17,10 @@
   <g id="mask-bottomleft" transform="translate(120 40)"><rect width="8" height="8" fill="none"/><path fill="#191621" d="M0 0h8v1H0ZM1 1h7v1H1ZM1 2h7v1H1ZM1 3h7v1H1ZM4 4h4v1H4ZM4 5h4v1H4ZM4 6h4v1H4ZM7 7h1v1H7Z"/></g>
   <g id="mask-bottom" transform="translate(160 40)"><rect width="2" height="8" fill="none"/><path fill="#191621" d="M0 0h2v1H0ZM0 1h2v1H0ZM0 2h2v1H0ZM0 3h2v1H0ZM0 4h2v1H0ZM0 5h2v1H0ZM0 6h2v1H0ZM0 7h2v1H0Z"/></g>
   <g id="mask-bottomright" transform="translate(200 40)"><rect width="8" height="8" fill="none"/><path fill="#191621" d="M0 0h8v1H0ZM0 1h7v1H0ZM0 2h7v1H0ZM0 3h7v1H0ZM0 4h4v1H0ZM0 5h4v1H0ZM0 6h4v1H0ZM0 7h1v1H0Z"/></g>
-  <g id="hint-top-margin" transform="translate(240 40)"><rect width="1" height="4" fill="none"/></g>
-  <g id="hint-bottom-margin" transform="translate(280 40)"><rect width="1" height="4" fill="none"/></g>
-  <g id="hint-left-margin" transform="translate(320 40)"><rect width="4" height="1" fill="none"/></g>
-  <g id="hint-right-margin" transform="translate(360 40)"><rect width="4" height="1" fill="none"/></g>
+  <g id="hint-top-margin" transform="translate(240 40)"><rect width="1" height="8" fill="none"/></g>
+  <g id="hint-bottom-margin" transform="translate(280 40)"><rect width="1" height="8" fill="none"/></g>
+  <g id="hint-left-margin" transform="translate(320 40)"><rect width="10" height="1" fill="none"/></g>
+  <g id="hint-right-margin" transform="translate(360 40)"><rect width="10" height="1" fill="none"/></g>
   <g id="hint-top-inset" transform="translate(400 40)"><rect width="1" height="1" fill="none"/></g>
   <g id="hint-bottom-inset" transform="translate(440 40)"><rect width="1" height="1" fill="none"/></g>
   <g id="hint-left-inset" transform="translate(0 80)"><rect width="1" height="1" fill="none"/></g>

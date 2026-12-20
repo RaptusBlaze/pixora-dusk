@@ -90,6 +90,17 @@ Edit the drawing code in `scripts/generate-plasma.mjs` and run
 `node scripts/generate-plasma.mjs` from the repository root to regenerate
 the desktop style. Node.js is only needed for artwork changes.
 
+## Notifications
+
+![Dolphin notification with actions](notification.png)
+![File transfer in progress](transfer.png)
+
+Plasma 6.8 notification windows use the same dialog frame and header as
+other Plasma popups. A gold stripe marks the header, and the frame leaves
+space around the text and actions. Transfer notifications use the segmented
+Plasma progress bar. The examples use synthetic data rendered with Plasma's
+notification applet. Plasma handles urgency, timeouts and the action buttons.
+
 ## Desktop widgets
 
 Two ready-to-use widgets appear in Plasma's **Add Widgets** picker.

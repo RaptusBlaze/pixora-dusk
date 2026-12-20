@@ -55,8 +55,8 @@ function popup(variant, alpha) {
   const edge = (x,y,n) => popupEdge(Math.min(x,n-1-x), Math.min(y,n-1-y));
   frame('', 8, (x,y,n)=>edge(x,y,n) ?? '#272331'+alpha);
   frame('mask', 8, (x,y,n)=>edge(x,y,n)===clear ? clear : ink);
-  // Match Plasma's default padding so changing themes preserves popup sizes.
-  margins('', 4);
+  // NotificationWindow gets its entire content padding from this frame.
+  margins('', 10, 8);
   margins('', 1, 1, 'inset');
   // KWin draws this layer outside the popup mask, even at the cut corners.
   frame('shadow', 10, () => clear);
@@ -104,9 +104,13 @@ for (const part of ['header','footer']) {
     const v = header ? y : n-1-y;
     const u = Math.min(x,n-1-x);
     if (popupEdge(u,v)) return clear;
-    if (v===n-1) return trim;
+    if (v===n-1) return header ? '#685976' : trim;
     if (v===1) return header ? '#51485b' : deep;
-    return header ? '#332e40' : plum;
+    // Keep the marker inside the fixed corner slices. Plasma may stretch
+    // the middle or omit borders when the heading docks to a screen edge.
+    if (header && x >= 2 && x <= 4 && v >= 7 && v <= n-7)
+      return x === 2 ? bronze : x === 3 ? gold : sand;
+    return header ? '#383145' : plum;
   });
 }
 margins('',6);
@@ -166,10 +170,10 @@ element('horizontal-line',16,2,(x,y)=>y ? trim : deep);
 save('line');
 
 for (const [state,draw] of Object.entries({
-  normal: plate(raised,'#796b81',trim,shade),
+  normal: plate('#443b52','#806d90','#62516e','#30293c',3),
   pressed: plate('#394d67',blue,deep,ocean),
   'mask-normal': plate(ink,ink),
-  'toolbutton-hover': plate(raised,muted,trim,shade),
+  'toolbutton-hover': plate('#46435b',blue,'#575571',shade,3),
   'toolbutton-pressed': plate(ocean,blue,'#334765',ocean),
 })) {
   frame(state,4,draw);
