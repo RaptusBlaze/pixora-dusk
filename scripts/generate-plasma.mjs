@@ -93,9 +93,10 @@ function surface(name, variant, fill, edge, isPanel) {
     frame('thick',6,draw);
     margins('thick',4,8);
   }
+  // Keep Plasma's shadow geometry but leave the floating panel's gutter clear.
   frame('shadow',6,(x,y,n) => {
     const d = Math.min(x,y,n-1-x,n-1-y);
-    if (d===0 || d===5) return clear;
+    if (isPanel || d===0 || d>=5) return clear;
     return ink + '/' + [0,0.04,0.08,0.14,0.22][d];
   });
   margins('shadow',6);

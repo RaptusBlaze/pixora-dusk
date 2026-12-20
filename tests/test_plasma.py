@@ -18,6 +18,9 @@ class PlasmaStyleTest(unittest.TestCase):
     def elements(self, name, variant="", category="widgets"):
         svg = ROOT / STYLE / variant / category / (name + ".svg")
         tree = ElementTree.parse(svg)
+        for node in tree.iter():
+            if "opacity" in node.attrib:
+                self.assertTrue(0 <= float(node.get("opacity")) <= 1, svg)
         ids = [node.get("id") for node in tree.iter() if "id" in node.attrib]
         self.assertEqual(len(ids), len(set(ids)), svg)
         return set(ids)
@@ -35,6 +38,15 @@ class PlasmaStyleTest(unittest.TestCase):
         for edge in ("", "north-", "east-", "west-"):
             for state in ("normal", "focus", "hover", "attention", "minimized", "progress"):
                 self.check_frames(tasks, [edge + state])
+
+    def test_panel_shadow_is_clear(self):
+        for variant in ("", "opaque", "solid", "translucent"):
+            svg = ROOT / STYLE / variant / "widgets" / "panel-background.svg"
+            tree = ElementTree.parse(svg)
+            for part in PARTS:
+                shadow = tree.find(f".//*[@id='shadow-{part}']")
+                self.assertIsNotNone(shadow, svg)
+                self.assertTrue(all(node.get("fill") == "none" for node in shadow), svg)
 
     def test_popups(self):
         for variant in ("", "opaque", "solid", "translucent"):
