@@ -1,6 +1,6 @@
 const scene = document.querySelector('#scene');
 const screenLink = document.querySelector('.screen');
-const profile = document.querySelector('#profile');
+const colorPreview = document.querySelector('#color-preview');
 const search = document.querySelector('input');
 const category = document.querySelector('select');
 const grid = document.querySelector('#grid');
@@ -58,35 +58,26 @@ function setLanguage(language) {
   updateCount();
 }
 
-function phaseByTime() {
-  const hour = new Date().getHours();
-  return hour < 5 ? 'night' : hour < 9 ? 'dawn' : hour < 17 ? 'day' : hour < 21 ? 'dusk' : 'night';
-}
-
 function updatePreviews() {
   const phase = document.querySelector('[data-phase][aria-pressed=true]');
   const view = document.querySelector('[data-view][aria-pressed=true]');
-  scene.src = phase.dataset.phase + '.png';
+  const scheme = document.querySelector('button[data-scheme][aria-pressed=true]');
+  const wallpaper = phase.dataset.phase + '.png';
+  if (scene.getAttribute('src') !== wallpaper) {
+    scene.src = document.querySelector('#color-scene').src = wallpaper;
+  }
   scene.alt = local('Mountain lake', 'Bergsee') + ' · ' + phase.textContent;
   screenLink.href = screenLink.firstElementChild.src = view.dataset.view + '.png';
   screenLink.firstElementChild.alt = 'Pixora Dusk · ' + view.textContent;
-  const mode = document.querySelector('[data-profile][aria-pressed=true]').dataset.profile;
-  profile.dataset.mode = mode;
-  const profiles = {
-    classic: [phaseByTime(), local('Pixora Dusk · Local time · Pixora switcher', 'Pixora Dusk · Ortszeit · Pixora-Fensterwechsler')],
-    minimal: ['dusk', local('Pixora Mint · Still dusk · Thumbnails', 'Pixora Mint · Stilles Abendbild · Vorschaubilder')],
-    colorful: ['dawn', local('Pixora Ember · Animated dawn · Pixora switcher', 'Pixora Ember · Animierter Morgen · Pixora-Fensterwechsler')]
-  };
-  const [wallpaper, description] = profiles[mode];
-  document.querySelector('#profile-scene').src = wallpaper + '.png';
-  document.querySelector('#profile-description').textContent = description;
+  colorPreview.dataset.scheme = scheme.dataset.scheme;
+  document.querySelector('#scheme-name').textContent = scheme.textContent;
   for (const name of ['selection', 'focus']) {
-    document.getElementById(name).textContent = getComputedStyle(profile).getPropertyValue('--' + name).trim();
+    document.getElementById(name).textContent = getComputedStyle(colorPreview).getPropertyValue('--' + name).trim();
   }
-  const apps = [...profile.querySelectorAll('button')];
+  const apps = [...colorPreview.querySelectorAll('button')];
   const selected = apps.find(button => button.getAttribute('aria-pressed') === 'true');
-  profile.querySelector('.active-window strong').textContent = selected.textContent;
-  profile.querySelector('.active-window span').textContent = (apps.indexOf(selected) + 1) + ' / ' + apps.length;
+  colorPreview.querySelector('.active-window strong').textContent = selected.textContent;
+  colorPreview.querySelector('.active-window span').textContent = (apps.indexOf(selected) + 1) + ' / ' + apps.length;
 }
 
 for (const group of document.querySelectorAll('[role=group]')) {

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-de="Pixora Dusk · Linux-Symbole und Design für KDE Plasma 6">Pixora Dusk · Linux icons and KDE Plasma 6 theme</title>
-  <meta name="description" content="Download Pixora icons, the KDE Plasma desktop or app extras. Compare profiles, explore the lake at four times of day and find an icon by name.">
+  <meta name="description" content="Download Pixora icons, the KDE Plasma desktop or app extras. Compare color schemes, explore the lake at four times of day and find an icon by name.">
   <meta property="og:title" content="Pixora Dusk">
   <meta property="og:description" content="Pixel art icons for Linux and a matching desktop for KDE Plasma 6">
   <meta property="og:image" content="https://raptusblaze.github.io/pixora-dusk/social-preview.png">
@@ -21,7 +21,7 @@
     <a class="brand" href="#home"><img src="favicon.svg" width="32" height="32" alt="">Pixora Dusk</a>
     <nav>
       <a href="#downloads">Downloads</a>
-      <a href="#profiles" data-de="Profile">Profiles</a>
+      <a href="#colors" data-de="Farben">Colors</a>
       <a href="#desktop">Desktop</a>
       <a href="#icons" data-de="Symbole">Icons</a>
       <a href="https://github.com/RaptusBlaze/pixora-dusk">GitHub ↗</a>
@@ -109,29 +109,29 @@
         <code>sha256sum -c {{extras_file}}.sha256</code>
       </details>
     </section>
-    <section id="profiles" class="wrap">
-      <p class="eyebrow" data-de="Theme Manager · Profile">Theme Manager · Profiles</p>
-      <h2 data-de="Welches Profil passt zu dir?">Which profile feels like home?</h2>
-      <p data-de="Wechsle Profil und App, um Hintergrund, Akzent und Fensterwechsler zu vergleichen. Diese Vorschau ändert nichts auf deinem Rechner.">Pick a profile and an app to compare the wallpaper, accent and window switcher. This preview leaves your desktop untouched.</p>
-      <div class="tabs" role="group" aria-label="Profile preview" data-aria-de="Profilvorschau">
-        <button data-profile="classic" aria-pressed="true">Dusk Classic</button>
-        <button data-profile="minimal" aria-pressed="false">Dusk Minimal</button>
-        <button data-profile="colorful" aria-pressed="false">Dusk Colorful</button>
+    <section id="colors" class="wrap">
+      <p id="profiles" class="eyebrow" data-de="Theme Manager · Farben">Theme Manager · Colors</p>
+      <h2 data-de="Farbschemata vergleichen">Compare color schemes</h2>
+      <p data-de="Probiere die Farben für Auswahl und Fokus im Fensterwechsler aus. Im Theme Manager findest du sie unter „Farben → Farbschema“.">Try the selection and focus colors in the window switcher. Find them under Colors → Color scheme in the Theme Manager.</p>
+      <div class="tabs" role="group" aria-label="Color scheme" data-aria-de="Farbschema">
+        <button data-scheme="dusk" aria-pressed="true">Pixora Dusk</button>
+        <button data-scheme="mint" aria-pressed="false">Pixora Mint</button>
+        <button data-scheme="ember" aria-pressed="false">Pixora Ember</button>
       </div>
-      <figure id="profile" data-mode="classic">
+      <figure id="color-preview" data-scheme="dusk">
         <div class="landscape">
-          <img src="dusk.png" alt="" id="profile-scene">
+          <img src="dusk.png" alt="" id="color-scene">
           <div class="switcher">
             <div role="group" aria-label="Active window" data-aria-de="Aktives Fenster">
-              <button aria-pressed="true"><img src="dolphin.svg" alt=""><img src="windows.png" alt="">Dolphin</button>
-              <button aria-pressed="false"><img src="preferences-desktop-icons.svg" alt=""><img src="controls.png" alt=""><span data-de="System">Settings</span></button>
-              <button aria-pressed="false"><img src="konsole.svg" alt=""><img src="konsole.png" alt="">Konsole</button>
+              <button aria-pressed="true"><img src="dolphin.svg" alt="">Dolphin</button>
+              <button aria-pressed="false"><img src="preferences-desktop-icons.svg" alt=""><span data-de="System">Settings</span></button>
+              <button aria-pressed="false"><img src="konsole.svg" alt="">Konsole</button>
             </div>
             <div class="active-window"><strong>Dolphin</strong><span>1 / 3</span></div>
           </div>
         </div>
         <figcaption>
-          <span id="profile-description" role="status">Pixora Dusk · Local time · Pixora switcher</span>
+          <span id="scheme-name" role="status">Pixora Dusk</span>
           <span class="swatches"><span data-de="Auswahl">Selection</span> <code id="selection"></code> <span data-de="Fokus">Focus</span> <code id="focus"></code></span>
         </figcaption>
       </figure>

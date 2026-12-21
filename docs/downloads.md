@@ -42,10 +42,10 @@ The standalone icons and manual extras need no Python or Theme Manager.
 See the [AppImage feasibility test](appimage.md) for the current offline
 runtime experiment and the remaining work before a portable build.
 
-[Compare the profiles](https://raptusblaze.github.io/pixora-dusk/#profiles)
-to try the wallpaper and selection colors of Dusk Classic, Dusk Minimal
-and Dusk Colorful. The desktop and window switcher on this page are
-illustrative. Apply your chosen profile in the Theme Manager.
+[Compare Pixora Dusk, Pixora Mint and Pixora Ember](https://raptusblaze.github.io/pixora-dusk/#colors)
+to see how each color scheme highlights the selected window. The time
+of day at the top of the page controls the wallpaper independently.
+In the Theme Manager, open **Colors → Color scheme** to apply your choice.
 
 ## Local build
 

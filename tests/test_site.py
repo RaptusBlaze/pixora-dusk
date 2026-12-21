@@ -1,10 +1,12 @@
 """Exercise the published downloads and local links without a network or desktop session."""
+import configparser
 import hashlib
 from html.parser import HTMLParser
 import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -108,7 +110,6 @@ class SiteTest(unittest.TestCase):
         ids = self.page.values("id")
         self.assertEqual(len(ids), len(set(ids)))
         self.assertCountEqual(self.page.values("data-language"), ("en", "de"))
-        self.assertCountEqual(self.page.values("data-profile"), ("classic", "minimal", "colorful"))
         self.assertIn("Nur Symbole", self.page.values("data-de"))
         for ref in self.page.values("src") + self.page.values("href"):
             if ref.startswith("#"):
@@ -122,6 +123,24 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(any(icon["aliases"] for icon in icons))
         for icon in icons:
             self.assertTrue((self.output / icon["src"]).is_file())
+
+    def test_preview_uses_the_installed_color_schemes(self):
+        self.assertIn("#colors", self.page.values("href"))
+        self.assertIn("profiles", self.page.values("id"))  # Keep old links working.
+        self.assertFalse(self.page.values("data-profile"))
+        buttons = {tag["data-scheme"]: tag["aria-pressed"] for tag in self.page.tags
+                   if "data-scheme" in tag and "aria-pressed" in tag}
+        self.assertEqual(buttons, {"dusk": "true", "mint": "false", "ember": "false"})
+        css = (self.output / "style.css").read_text()
+        for key in buttons:
+            scheme = configparser.ConfigParser(interpolation=None)
+            scheme.read(ROOT / "kde/color-schemes" / f"Pixora{key.title()}.colors")
+            self.assertIn(scheme["General"]["Name"], self.html)
+            rule = re.search(rf"\[data-scheme={key}\]\s*\{{([^}}]+)\}}", css)
+            self.assertIsNotNone(rule)
+            for var, name in (("selection", "BackgroundNormal"), ("focus", "DecorationFocus")):
+                rgb = bytes(map(int, scheme["Colors:Selection"][name].split(",")))
+                self.assertRegex(rule[1], rf"--{var}:\s*#{rgb.hex()}\b")
 
     @unittest.skipUnless(shutil.which("node"), "JavaScript syntax check needs Node")
     def test_scripts_parse(self):
