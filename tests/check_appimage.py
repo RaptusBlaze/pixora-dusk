@@ -39,8 +39,10 @@ def exercise():
 
     def manager(app):
         from PySide6.QtNetwork import QSslSocket
+        import pixora_actions as actions
         import pixora_personal_data as personal
         import pixora_runtime as runtime
+        import pixora_theme as theme
         assert seen == (["setup"] if fresh else [])
         assert runtime.IMAGE == Path.cwd() / "Pixora Dusk.AppImage"
         assert runtime.HOST_ENV["QT_STYLE_OVERRIDE"] == "test-host-style"
@@ -63,6 +65,18 @@ def exercise():
         else:
             assert personal.preferences()["automatic"] and personal.preferences()["dolphin"]
             personal.apply_integrations(personal.cleanup_plan())
+            if shutil.which("kreadconfig6") and shutil.which("kwriteconfig6"):
+                previous = theme.read("icons")
+                actions.execute(actions.build("apply", keys=["icons"]))
+                assert theme.read("icons") == "pixora-dark"
+                actions.execute(actions.build("restore", keys=["icons"]))
+                assert theme.read("icons") == previous
+                print("KConfig icon activation and restore passed.", file=sys.stderr)
+            packages = theme.packages()
+            packages.remove(packages.removal_plan())
+            assert not (theme.DATA / "applications/org.pixora.ThemeManager.desktop").exists()
+            assert not (theme.DATA / "icons/hicolor/scalable/apps/org.pixora.ThemeManager.svg").exists()
+            assert not (theme.DATA / "icons/pixora").exists()
         window.close()
         return 0
 

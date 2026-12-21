@@ -70,6 +70,39 @@ class SiteTest(unittest.TestCase):
             self.assertIn(name + ".sha256", self.page.values("href"))
             self.assertEqual((self.output / (name + ".sha256")).read_text(), f"{digest}  {name}\n")
 
+    def test_two_choices_with_or_without_a_built_image(self):
+        self.assertNotIn("AppImage", self.html)
+        self.assertEqual(self.html.count("<article>"), 2)
+        image = self.work / site.IMAGE
+        content = b"example image"
+        image.write_bytes(content)
+        stamp = {key: self.manifest[key] for key in ("version", "date", "revision")}
+        stamp.update(file=image.name, size=len(content), sha256=hashlib.sha256(content).hexdigest())
+        metadata = image.with_name("appimage.json")
+        metadata.write_text(json.dumps(stamp))
+        out = self.work / "with-image"
+        out.mkdir()
+        info = site.stage_image(image, out, self.manifest)
+        html = site.render((ROOT / "site/index.html").read_text(), self.manifest, info)
+        self.assertNotIn("{{", html)
+        self.assertEqual(html.count("<article>"), 2)
+        main, more = html.split('<details id="more-downloads">')
+        self.assertIn(image.name, Page(main).values("href"))
+        self.assertIn(image.name + ".sha256", Page(main).values("href"))
+        self.assertIn("pixora-dusk-icons.tar.gz", Page(main).values("href"))
+        for archive in ("pixora-dusk.tar.gz", "pixora-dusk-extras.tar.gz"):
+            self.assertNotIn(archive, main)
+            self.assertIn(archive, Page(more).values("href"))
+        self.assertEqual((out / image.name).read_bytes(), content)
+        self.assertEqual((out / (image.name + ".sha256")).read_text(), f"{stamp['sha256']}  {image.name}\n")
+        image.write_bytes(b"corrupt image")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            site.stage_image(image, out, self.manifest)
+        metadata.write_text(json.dumps(dict(stamp, revision="a" * 40)))
+        with self.assertRaisesRegex(ValueError, "commit"):
+            site.stage_image(image, out, self.manifest)
+        self.assertEqual((out / image.name).read_bytes(), content)
+
     def test_scope_and_links(self):
         roots = {}
         for key, entry in self.manifest["archives"].items():

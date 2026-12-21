@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
           ref: main
           fetch-depth: 0
-      - run: python3 scripts/build-site.py
+      - uses: ./.github/actions/build-appimage
       - run: python3 scripts/build-stable.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

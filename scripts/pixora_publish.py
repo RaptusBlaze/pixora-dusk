@@ -2,9 +2,18 @@
 import json
 from pathlib import Path
 import re
+import tarfile
 import tempfile
 
 from pixora_updates import CHANNELS, release, unpack
+
+
+def safe_member(member, destination):
+    """Keep the link spelling used in the icon archive and package fingerprints."""
+    checked = tarfile.data_filter(member, destination)
+    if member.issym() and member.linkname != checked.linkname and ".." not in Path(member.linkname).parts:
+        checked = checked.replace(linkname=member.linkname)
+    return checked
 
 
 def changes(notes, version=None):

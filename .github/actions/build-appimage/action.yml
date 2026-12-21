@@ -1,0 +1,26 @@
+name: Build and verify the Pixora Theme Manager
+description: Stage the single-file Linux app alongside the archive downloads on Ubuntu
+runs:
+  using: composite
+  steps:
+    - name: Install build tools and X11 test dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          binutils curl desktop-file-utils squashfs-tools zstd xvfb xauth fonts-dejavu-core \
+          libegl1 libgl1 libx11-xcb1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+          libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+          libxcb-sync1 libxcb-xfixes0 libxcb-glx0
+    - name: Build from the same commit as the desktop archive
+      shell: bash
+      run: |
+        python3 -B scripts/build-site.py
+        python3 -B packaging/appimage/build.py
+        (cd dist && sha256sum -c Pixora-Dusk-x86_64.AppImage.sha256)
+    - name: Test first launch, installation and restart before staging the download
+      shell: bash
+      run: |
+        xvfb-run -a python3 -B tests/check_appimage.py --platform xcb
+        python3 -B scripts/build-site.py --appimage dist/Pixora-Dusk-x86_64.AppImage
+        (cd _site && sha256sum -c *.sha256)

@@ -47,8 +47,8 @@
       </div>
     </section>
     <section id="downloads" class="wrap">
-      <p class="eyebrow">Downloads · tar.gz</p>
-      <h2 data-de="Was möchtest du installieren?">What would you like to install?</h2>
+      <p class="eyebrow">Downloads</p>
+      <h2 data-de="Was möchtest du einrichten?">What would you like to set up?</h2>
       <p class="build">
         <span data-de="Entwicklungsstand auf Basis von">Development build based on</span> v{{version}} ·
         <a href="https://github.com/RaptusBlaze/pixora-dusk/commit/{{revision}}">main / {{short}}</a> ·
@@ -57,40 +57,62 @@
       </p>
       <div class="packages">
         <article>
+          <img src="favicon.svg" width="48" height="48" alt="">
+          <h3>Pixora Theme Manager</h3>
+          {{#appimage}}
+          <p data-de="Für KDE Plasma 6 auf Linux x86-64. Beim ersten Start wählst du Symbole, Desktop und Extras aus. Danach verwaltest du alles mit derselben Datei.">For KDE Plasma 6 on Linux x86-64. Choose icons, desktop components and extras on first launch. Open the same file to manage them later.</p>
+          <a class="primary" href="{{appimage_file}}" download data-de="AppImage laden ↓">Download AppImage ↓</a>
+          <small><data value="{{appimage_bytes}}">{{appimage_size}}</data> · <a href="{{appimage_file}}.sha256" download data-de="SHA-256 für AppImage">SHA-256 for AppImage</a></small>
+          {{/appimage}}
+          {{^appimage}}
+          <p data-de="Für KDE Plasma 6 mit Python ab 3.10. Wähle im Theme Manager Symbole, Desktop und Extras aus.">For KDE Plasma 6 with Python 3.10+. Choose icons, desktop components and extras in the Theme Manager.</p>
+          <a class="primary" href="{{full_file}}" download data-de="Desktop-Archiv laden ↓">Download desktop archive ↓</a>
+          <small><data value="{{full_bytes}}">{{full_size}}</data> · <a href="{{full_file}}.sha256" download data-de="SHA-256 für Desktop">SHA-256 for desktop</a></small>
+          {{/appimage}}
+        </article>
+        <article>
           <img src="preferences-desktop-icons.svg" width="48" height="48" alt="">
           <h3 data-de="Nur Symbole">Icons only</h3>
-          <p data-de="Pixora, Pixora Dark und Pixora Accent für deinen Linux-Desktop. Läuft ohne Plasma und Python.">Pixora, Pixora Dark and Pixora Accent for your Linux desktop. Works without Plasma or Python.</p>
-          <a class="secondary" href="{{icons_file}}" download data-de="Symbole laden ↓">Download icons ↓</a>
+          <p data-de="Pixora, Pixora Dark und Pixora Accent für deinen Linux-Desktop. Das kleine Archiv funktioniert ohne Plasma, Python oder Theme Manager.">Pixora, Pixora Dark and Pixora Accent for your Linux desktop. This small archive works without Plasma, Python or the Theme Manager.</p>
+          <a class="secondary" href="{{icons_file}}" download data-de="Symbole laden · tar.gz ↓">Download icons · tar.gz ↓</a>
           <small><data value="{{icons_bytes}}">{{icons_size}}</data> · <a href="{{icons_file}}.sha256" download data-de="SHA-256 für Symbole">SHA-256 for icons</a></small>
-        </article>
-        <article>
-          <img src="plasma.svg" width="48" height="48" alt="">
-          <h3 data-de="Komplettpaket">Full desktop</h3>
-          <p data-de="Wähle im Theme Manager Symbole, Plasma-Stil, Fensterrahmen, Mauszeiger und Hintergrund. Extras sind optional.">Use the Theme Manager to pick icons, Plasma style, frames, cursors and wallpaper. Extras are optional.</p>
-          <a class="primary" href="{{full_file}}" download data-de="Komplettpaket laden ↓">Download desktop ↓</a>
-          <small><data value="{{full_bytes}}">{{full_size}}</data> · <a href="{{full_file}}.sha256" download data-de="SHA-256 für Desktop">SHA-256 for desktop</a></small>
-        </article>
-        <article>
-          <img src="konsole.svg" width="48" height="48" alt="">
-          <h3 data-de="Nur Extras">Extras only</h3>
-          <p data-de="Farben für Kitty, Neovim und LazyVim, Powerlevel10k und Dateityp-Regeln. Richte jede App einzeln ein.">Kitty, Neovim and LazyVim colors, Powerlevel10k and file type rules. Configure each app individually.</p>
-          <a class="secondary" href="{{extras_file}}" download data-de="Extras laden ↓">Download extras ↓</a>
-          <small><data value="{{extras_bytes}}">{{extras_size}}</data> · <a href="{{extras_file}}.sha256" download data-de="SHA-256 für Extras">SHA-256 for extras</a></small>
         </article>
       </div>
       <details id="install" open>
-        <summary data-de="Nach dem Entpacken">After extracting</summary>
+        <summary data-de="Nach dem Download">After downloading</summary>
         <dl>
-          <dt><code>Pixora-Icons.sh</code></dt>
-          <dd data-de="Im Dateimanager „Ausführen“ wählen. Der Dialog verwendet KDialog oder Zenity. Ohne beide im Terminal ./scripts/install.sh starten und Option 2 wählen. Danach die Symbole in den Systemeinstellungen auswählen.">Choose Run in your file manager. The dialog uses KDialog or Zenity. Without either, run ./scripts/install.sh in a terminal and pick option 2. Choose your icons in desktop settings.</dd>
+          {{#appimage}}
+          <dt>AppImage</dt>
+          <dd data-de="Speichere die Datei an einem festen Ort. Erlaube unter Eigenschaften → Berechtigungen das Ausführen und öffne sie. Der Manager bringt Python und Qt mit. Behalte die Datei für den Menüeintrag.">Save the file somewhere permanent. Allow execution under Properties → Permissions, then open it. The manager includes Python and Qt. Keep the file in place for the menu entry.</dd>
+          {{/appimage}}
+          {{^appimage}}
           <dt><code>Pixora-Setup.sh</code></dt>
-          <dd data-de="Für Plasma 6 mit Bash und Python ab 3.10. Im Dateimanager ausführen und die Komponenten auswählen. Bei Bedarf richtet der Manager nach Zustimmung PySide6 in einer privaten Python-Umgebung ein. Den entpackten Ordner für den Menüeintrag behalten.">For Plasma 6 with Bash and Python 3.10+. Run from your file manager and pick components. If needed, the manager asks to install PySide6 into a private Python environment. Keep the extracted folder for the menu entry.</dd>
-          <dt><code>extras/README.md</code></dt>
-          <dd data-de="Folge für die gewünschte App der manuellen Anleitung. Führe die Befehle im entpackten Hauptordner aus.">Follow the manual instructions for your app. Run the commands from the top of the extracted folder.</dd>
+          <dd data-de="Entpacke das Archiv an einen festen Ort. Starte das Skript und wähle deine Komponenten aus.">Extract the archive to a permanent folder. Run the script and choose your components.</dd>
+          {{/appimage}}
+          <dt data-de="Nur Symbole">Icons only</dt>
+          <dd data-de="Entpacke das Archiv und starte Pixora-Icons.sh mit KDialog oder Zenity. Wähle danach die Symbole in den Systemeinstellungen aus.">Extract the archive and run Pixora-Icons.sh with KDialog or Zenity. Then select your icons in desktop settings.</dd>
         </dl>
       </details>
-      <details>
-        <summary data-de="Hilfe für Arch Linux, Debian, Ubuntu und Fedora">Setup help for Arch Linux, Debian, Ubuntu and Fedora</summary>
+      <details id="more-downloads">
+        <summary data-de="Weitere Downloads und Installationswege">More downloads and installation options</summary>
+        <dl>
+          {{#appimage}}
+          <dt><a href="{{full_file}}" download data-de="Desktop-Archiv · tar.gz ↓">Desktop archive · tar.gz ↓</a></dt>
+          <dd><span data-de="Derselbe Manager für Systeme mit Bash und Python ab 3.10. Archiv entpacken, Pixora-Setup.sh starten und den Ordner behalten.">The same manager for systems with Bash and Python 3.10+. Extract it, run Pixora-Setup.sh and keep the folder.</span>
+            <small><data value="{{full_bytes}}">{{full_size}}</data> · <a href="{{full_file}}.sha256" download>SHA-256</a></small></dd>
+          {{/appimage}}
+          <dt><a href="{{extras_file}}" download data-de="Nur Extras · tar.gz ↓">Extras only · tar.gz ↓</a></dt>
+          <dd><span data-de="Manuelle Einrichtung für Kitty, Neovim, LazyVim, Powerlevel10k und Dateitypen mit extras/README.md.">Configure Kitty, Neovim, LazyVim, Powerlevel10k and file types manually with extras/README.md.</span>
+            <small><data value="{{extras_bytes}}">{{extras_size}}</data> · <a href="{{extras_file}}.sha256" download>SHA-256</a></small></dd>
+          <dt>Arch Linux</dt>
+          <dd><a href="https://github.com/RaptusBlaze/pixora-dusk/blob/{{revision}}/aur/README.md" data-de="Pakete für Symbole oder KDE-Desktop ↗">Icon or KDE desktop packages ↗</a></dd>
+          <dt data-de="Entwicklung">Development</dt>
+          <dd><a href="https://github.com/RaptusBlaze/pixora-dusk/tree/{{revision}}" data-de="Vollständiger Quellcode auf GitHub ↗">Full source on GitHub ↗</a></dd>
+        </dl>
+        {{#appimage}}
+        <a href="https://github.com/RaptusBlaze/pixora-dusk/blob/{{revision}}/docs/appimage.md" data-de="AppImage ohne FUSE starten ↗">Run the AppImage without FUSE ↗</a>
+        {{/appimage}}
+        <h3 data-de="Hilfe für das Desktop-Archiv">Help with the desktop archive</h3>
         <p data-de="Starte zuerst Pixora-Setup.sh als normaler Benutzer. Falls die private Python-Umgebung fehlt oder du lieber Systempakete nutzt, helfen diese optionalen Schritte.">Start Pixora-Setup.sh as your regular user first. If the private Python environment is unavailable or you prefer system packages, try the optional steps below.</p>
         <dl>
           <dt>Arch Linux</dt>
@@ -103,7 +125,8 @@
       </details>
       <details>
         <summary data-de="Wie prüfe ich meinen Download?">How can I verify my download?</summary>
-        <p data-de="Speichere das Archiv und die zugehörige SHA-256-Datei im selben Ordner. Führe dort den passenden Befehl aus. Entpacke das Archiv erst, wenn die Prüfsumme stimmt.">Save the archive and its SHA-256 file in the same folder. Run the matching command there. Only extract the archive if the checksum matches.</p>
+        <p data-de="Speichere den Download und die zugehörige SHA-256-Datei im selben Ordner. Führe dort den passenden Befehl aus. Öffne die Datei erst, wenn die Prüfsumme stimmt.">Save your download and its SHA-256 file in the same folder. Run the matching command there. Only open the file if the checksum matches.</p>
+        {{#appimage}}<code>sha256sum -c {{appimage_file}}.sha256</code>{{/appimage}}
         <code>sha256sum -c {{icons_file}}.sha256</code>
         <code>sha256sum -c {{full_file}}.sha256</code>
         <code>sha256sum -c {{extras_file}}.sha256</code>

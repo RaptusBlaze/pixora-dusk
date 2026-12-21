@@ -9,12 +9,16 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from pixora_publish import safe_member
+
 NAME = "Pixora-Dusk-x86_64.AppImage"
 ID = "org.pixora.ThemeManager"
 PYTHON = "python3.13"
@@ -124,7 +128,10 @@ def stage(work, cache, archive):
     for name in ("sources.json", "NOTICES.md"):
         shutil.copyfile(HERE / name, licenses / name)
     with tarfile.open(archive) as tar:
-        tar.extractall(usr / "share", filter="data")
+        tar.extractall(usr / "share", filter=safe_member)
+        for entry in tar.getmembers():
+            if entry.issym() and os.readlink(usr / "share" / entry.name) != entry.linkname:
+                raise ValueError(f"Changed package link: {entry.name}")
     project = usr / "share/pixora-dusk"
     shutil.copyfile(HERE / "main.py", usr / "bin/pixora.py")
     shutil.copyfile(HERE / "AppRun", app / "AppRun")
