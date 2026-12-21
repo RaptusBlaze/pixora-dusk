@@ -10,6 +10,8 @@ Rectangle {
     property bool english: false
     property bool alternate: false
     property var paletteData: ({})
+    property var beforePalette: ({})
+    property real comparePosition: 0
     property string family
     property int points: 11
     property string framePath
@@ -53,38 +55,118 @@ Rectangle {
         }
     }
 
-    Component {
-        id: colors
-        Rectangle {
-            color: demo.paletteData.window
-            Text {
-                x: 24; y: 20
-                color: demo.paletteData.text
-                font.pixelSize: 18; font.bold: true
-                text: demo.english ? "Recent files" : "Letzte Dateien"
-            }
-            Column {
-                x: 24; y: 60
-                width: parent.width - 48
-                Repeater {
-                    model: ["Pixora Dusk.png", "Daycycle.qml", "README.md"]
-                    Rectangle {
-                        required property int index
-                        required property string modelData
-                        height: 54
-                        width: parent.width
-                        color: demo.selected === index ? demo.paletteData.highlight : demo.paletteData.view
-                        border.color: hover.hovered ? demo.paletteData.focus : "transparent"
-                        HoverHandler { id: hover }
-                        TapHandler { onTapped: demo.selected = index }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: 18; font.pixelSize: 16
-                            color: demo.selected === index ? demo.paletteData.selected : demo.paletteData.ink
-                            text: modelData
-                        }
+    component FileList: Rectangle {
+        id: list
+        required property var shades
+        required property int hovered
+        readonly property int rowHeight: Math.max(1, Math.floor((height - fileRows.y - 16) / files.length))
+        readonly property alias content: fileRows
+        readonly property var files: [
+            {name: "Pixora Dusk.webp", icon: "image-webp", size: demo.english ? "2.4 MB" : "2,4 MB"},
+            {name: "Pixora Icons.zip", icon: "application-zip", size: demo.english ? "4.8 MB" : "4,8 MB"},
+            {name: "README.txt", icon: "text-plain", size: "12 KB"}
+        ]
+        color: shades.window
+        Image {
+            x: 28; y: 12; width: 32; height: 32
+            smooth: false
+            source: "../../pixora/16/places/folder-recent.png"
+        }
+        Text {
+            x: 72; height: 56
+            verticalAlignment: Text.AlignVCenter
+            color: list.shades.text
+            font.pixelSize: 17; font.bold: true
+            text: demo.english ? "Recent files" : "Zuletzt geöffnet"
+        }
+        Text {
+            anchors.right: parent.right; anchors.rightMargin: 32
+            height: 56; verticalAlignment: Text.AlignVCenter
+            color: list.shades.text
+            font.pixelSize: 14
+            text: demo.english ? "Size" : "Größe"
+        }
+        Column {
+            id: fileRows
+            x: 16; y: 56
+            width: parent.width - 32
+            Repeater {
+                model: list.files
+                Rectangle {
+                    id: row
+                    required property int index
+                    required property var modelData
+                    readonly property bool active: demo.selected === index
+                    width: parent.width
+                    height: list.rowHeight
+                    color: active ? list.shades.highlight : list.shades.view
+                    border.color: list.hovered === index ? list.shades.focus : "transparent"
+                    Image {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 12; width: 32; height: 32
+                        smooth: false
+                        source: "../../pixora/16/mimetypes/" + row.modelData.icon + ".png"
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 56; width: parent.width - 152
+                        elide: Text.ElideRight
+                        font.pixelSize: 16
+                        color: row.active ? list.shades.selected : list.shades.ink
+                        text: row.modelData.name
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: parent.right; anchors.rightMargin: 16
+                        font.pixelSize: 14
+                        color: row.active ? list.shades.selected : list.shades.ink
+                        text: row.modelData.size
                     }
                 }
+            }
+        }
+    }
+
+    Component {
+        id: colors
+        Item {
+            id: preview
+            readonly property int split: demo.beforePalette?.window
+                ? Math.round(width * Math.max(0, Math.min(1, demo.comparePosition))) : 0
+
+            // Both palettes paint the same full-size view. Only the clip moves.
+            FileList {
+                id: current
+                anchors.fill: parent
+                shades: demo.paletteData
+                hovered: rows.hovered
+            }
+            Item {
+                width: preview.split
+                height: preview.height
+                visible: width > 0
+                clip: true
+                FileList {
+                    width: preview.width
+                    height: preview.height
+                    shades: preview.split > 0 ? demo.beforePalette : demo.paletteData
+                    hovered: rows.hovered
+                }
+            }
+            MouseArea {
+                id: rows
+                x: current.content.x; y: current.content.y
+                width: current.content.width; height: current.content.height
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                readonly property int hovered: containsMouse ? Math.floor(mouseY / current.rowHeight) : -1
+                onClicked: mouse => demo.selected = Math.floor(mouse.y / current.rowHeight)
+            }
+            Rectangle {
+                visible: preview.split > 0 && preview.split < preview.width
+                x: preview.split - 1
+                width: 2; height: parent.height
+                color: "#ffda92"
             }
         }
     }
