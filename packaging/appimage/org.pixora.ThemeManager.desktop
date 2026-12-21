@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pixora Theme Manager
+Comment=Set up and manage Pixora Dusk
+Comment[de]=Pixora Dusk einrichten und verwalten
+Exec=AppRun
+Icon=org.pixora.ThemeManager
+Categories=Settings;DesktopSettings;
+Terminal=false

@@ -1,0 +1,42 @@
+{
+  "runtime-20251108": {
+    "url": "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
+    "sha256": "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+  },
+  "runtime-LICENSE": {
+    "url": "https://raw.githubusercontent.com/AppImage/type2-runtime/20251108/LICENSE",
+    "sha256": "aa154fc9070614bbe7921f89db11efd1dba7a1f3a41685958110e2230f9c0ca1"
+  },
+  "python-full.tar.zst": {
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-unknown-linux-gnu-pgo%2Blto-full.tar.zst",
+    "sha256": "c7446c04b81330391f2c1da0a72bc83fef5ecb125f66e3de584d0955ce11143a"
+  },
+  "pyside": {
+    "url": "https://files.pythonhosted.org/packages/84/58/7ecca315073e1ef37bacc1d5afcf005cb91a9ca1c98224d17cfd7bb252f4/pyside6_essentials-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl",
+    "sha256": "a00502f8690532b30eb5a40fc2b9268cb43448c668030812f29b542c09f5cec2"
+  },
+  "shiboken": {
+    "url": "https://files.pythonhosted.org/packages/09/5d/9312919bf4b9697d55eab81345e7e549e0d45f0414452ef7624782f5721e/shiboken6-6.12.1-cp310-abi3-manylinux_2_34_x86_64.whl",
+    "sha256": "d03e14ac31e1c14929ac3962120000165a14d87ffef518c6b06457786c1b6f03"
+  },
+  "ICU-LICENSE": {
+    "url": "https://raw.githubusercontent.com/unicode-org/icu/release-73-2/icu4c/LICENSE",
+    "sha256": "f3005e195ff74d8812cc1f182a1c446fab678d70a10e3dada497585befee5416"
+  },
+  "Apache-2.0.txt": {
+    "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/Apache-2.0.txt",
+    "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+  },
+  "BSD-3-Clause.txt": {
+    "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/BSD-3-Clause.txt",
+    "sha256": "62803a6fcceef9091a129d7293d2469ea332b35d30f5e1bc4c628a9f35f3d29c"
+  },
+  "GPL-3.0-only.txt": {
+    "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/GPL-3.0-only.txt",
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "LGPL-3.0-only.txt": {
+    "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/LGPL-3.0-only.txt",
+    "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+  }
+}
