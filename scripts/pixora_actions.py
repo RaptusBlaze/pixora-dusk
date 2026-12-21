@@ -7,6 +7,7 @@ import re
 import shutil
 
 import folder_colors
+import pixora_runtime as runtime
 import pixora_theme as theme
 import pixora_kvantum
 from pixora_kvantum import ACCENTS
@@ -154,12 +155,23 @@ def check_space(plan, packages=None):
 
 
 def kvantum_available():
-    # Check what this Qt 6 installation can load, even without kvantummanager.
     try:
+        from PySide6.QtCore import QPluginLoader
         from PySide6.QtWidgets import QStyleFactory
     except ImportError:
         return False
-    return any(key.casefold() == "kvantum" for key in QStyleFactory.keys())
+    if any(key.casefold() == "kvantum" for key in QStyleFactory.keys()):
+        return True
+    if not runtime.IMAGE:
+        return False
+    # Check the host's Qt 6 plugin metadata without loading its libraries into the AppImage.
+    for lib in ("lib", "lib64", "lib/x86_64-linux-gnu"):
+        plugin = Path("/usr") / lib / "qt6/plugins/styles/libkvantum.so"
+        if plugin.is_file():
+            meta = QPluginLoader(str(plugin)).metaData()
+            if meta.get("version", 0) >> 16 == 6 and "kvantum" in meta.get("MetaData", {}).get("Keys", []):
+                return True
+    return False
 
 
 def selected_accent(preset):

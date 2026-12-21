@@ -99,3 +99,4 @@ class Controls(QGraphicsView):
             self.panel.setPalette(palette)
         else:
             self.panel.setPalette(QApplication.palette())
+        return sample is not None

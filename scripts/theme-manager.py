@@ -630,10 +630,12 @@ class Manager(QMainWindow):
                 preset = self.preset()
                 automatic = actions.selected_accent(dict(preset, accent="auto"))
                 self.accent.setItemText(0, self.translate("Wie unter Farben") + " · " + automatic[6:])
-                if choice == "keep" or (choice == "kvantum" and not available):
-                    self.controls.display(*self.active_style, self.english)
-                else:
-                    self.controls.display(choice, actions.selected_accent(preset), self.english)
+                style, accent = self.active_style if choice == "keep" or (choice == "kvantum" and not available) else (
+                    choice, actions.selected_accent(preset))
+                native = self.controls.display(style, accent, self.english)
+                if runtime.IMAGE and style != "keep" and not native:
+                    self.plugin.setText(("Vereinfachte Vorschau · KDE verwendet den installierten Stil.",
+                                         "Simplified preview · KDE uses the installed style.")[self.english])
                 self.update_actions()
                 return
             if index == KEYS.index("kitty"):
@@ -930,9 +932,10 @@ if __name__ == "__main__":
     setup_preview = "--preview-setup" in sys.argv
     demo = "--preview" in sys.argv or setup_preview
     window = Manager(preview=demo)
-    window.show()
     if not demo and ("--setup" in sys.argv or window.first_run()):
-        QTimer.singleShot(0, window.setup)
+        # The assistant belongs to this manager. Only show one window on first launch.
+        window.setup()
+    window.show()
     if setup_preview:
         dialog = Setup(window)
         dialog.show()
