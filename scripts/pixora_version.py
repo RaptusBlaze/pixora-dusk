@@ -33,3 +33,11 @@ def display(build):
         return "—"
     revision = build.get("revision", "")
     return build["version"] + (" · " + revision[:8] if revision else "")
+
+
+def recent(revision):
+    """Include a bounded first-parent history for the offline comparison UI."""
+    lines = subprocess.check_output(
+        ["git", "-C", str(ROOT), "log", "-65", "--first-parent", "--format=%H%x09%s", revision],
+        text=True).splitlines()
+    return [[sha, subject[:180]] for sha, subject in (line.split("\t", 1) for line in lines if "\t" in line)]

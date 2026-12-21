@@ -14,7 +14,7 @@ import tempfile
 from urllib.parse import quote
 
 from icon_archive import build as build_icon_archive
-from pixora_version import current
+from pixora_version import current, recent
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
@@ -98,6 +98,7 @@ def downloads(source, output, version):
         "extras": bundle(source, output, "pixora-dusk-extras", EXTRAS),
     }
     manifest = dict(schema=1, **version, changes=changes((source / "CHANGELOG.md").read_text()), archives={})
+    manifest["recent"] = recent(version["revision"])
     for key, archive in archives.items():
         sha256 = hashlib.sha256(archive.read_bytes()).hexdigest()
         archive.with_suffix(".gz.sha256").write_text(f"{sha256}  {archive.name}\n", encoding="ascii")
