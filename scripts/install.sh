@@ -5,7 +5,12 @@ repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 icon_root=$(realpath -m -- "${XDG_DATA_HOME:-$HOME/.local/share}/icons")
 themes=(pixora pixora-dark pixora-accent)
 restore=
+gui=false
 case "${1:-}" in
+    --gui-copy)
+        [[ $# == 2 ]] || exit 1
+        gui=true
+        ;;
     --restore)
         restore=${2:-}
         restore=${restore%/}
@@ -53,11 +58,19 @@ for theme in "${themes[@]}"; do
     fi
 done
 
-printf '\nPixora Icon Theme — Installer\n'
-printf 'Variants: Pixora, Pixora Dark and Pixora Accent (KDE).\n'
-printf 'Destination: %s\n\n' "$icon_root"
+if ! $gui; then
+    printf '\nPixora Icon Theme — Installer\n'
+    printf 'Variants: Pixora, Pixora Dark and Pixora Accent (KDE).\n'
+    printf 'Destination: %s\n\n' "$icon_root"
+fi
 
-if [[ -n "$restore" ]]; then
+if $gui; then
+    if [[ "$2" != "${previous[*]}" ]]; then
+        printf 'Destination changed: %s\n' "$icon_root" >&2
+        exit 1
+    fi
+    choice=2
+elif [[ -n "$restore" ]]; then
     if [[ ${#incoming[@]} == 0 || "$(<"$restore/contents")" != "${incoming[*]}" ]]; then
         printf 'Incomplete backup: %s\n' "$restore" >&2
         exit 1
@@ -150,7 +163,9 @@ swapping=false
 if [[ -n "$backup" ]]; then
     printf '\nBackup: %s\nUndo: %q --restore %q\n' "$backup" "$repo_root/scripts/install.sh" "$backup"
 fi
-if [[ -n "$restore" ]]; then
+if $gui; then
+    exit 0
+elif [[ -n "$restore" ]]; then
     printf '\nRestored the previous Pixora installation.\n'
 else
     printf '\nInstalled all three variants in %s\n' "$icon_root"

@@ -68,6 +68,30 @@ class InstallerTests(unittest.TestCase):
             self.assertTrue((self.icons / name / "index.theme").is_file())
             self.assertTrue((self.icons / name / "scalable/places/inode-directory.svg").is_file())
 
+    def test_graphical_entry_uses_same_copy_and_backup(self):
+        path = self.repo / "Pixora-Icons.sh"
+        shutil.copy2(ROOT / path.name, path)
+        tools = self.work / "tools"
+        tools.mkdir()
+        for name in ("kdialog", "kcmshell6"):
+            tool = tools / name
+            tool.write_text('#!/bin/bash\necho "$*" >>"$LOG"\nexit "$RESPONSE"\n')
+            tool.chmod(0o755)
+        log = self.work / "dialogs"
+        env = dict(self.env, PATH=str(tools) + os.pathsep + self.env["PATH"],
+                   LANGUAGE="de", RESPONSE="1", LOG=str(log))
+        subprocess.run([path], cwd=self.work, env=env, check=True)
+        self.assertFalse(self.icons.exists())
+        env["RESPONSE"] = "0"
+        for _ in range(2):
+            subprocess.run([path], cwd=self.work, env=env, check=True)
+            self.assert_complete(links=False)
+        self.assertIn("gesichert", log.read_text())
+        self.assertIn("--restore", log.read_text())
+        self.assertIn("kcm_icons", log.read_text())
+        self.assertEqual(len(list(self.icons.glob(".pixora-backup.*"))), 1)
+        self.assertNotEqual(self.run_installer("", "--gui-copy", "").returncode, 0)
+
     def test_reinstall_between_both_modes(self):
         for answers, links in [("1\n\n", True), ("Y\n2\n\n", False), ("\n1\n\n", True)]:
             result = self.run_installer(answers)

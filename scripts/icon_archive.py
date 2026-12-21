@@ -35,7 +35,7 @@ def build(output, root=ROOT):
         elif entry.isfile():
             if relative.parts[0] in THEMES and not theme_file(relative):
                 return None
-            entry.mode = 0o755 if relative == Path("scripts/install.sh") else 0o644
+            entry.mode = 0o755 if relative.as_posix() in ("Pixora-Icons.sh", "scripts/install.sh") else 0o644
         else:
             raise ValueError(f"Unsupported archive member: {relative}")
         entry.uid = entry.gid = entry.mtime = 0
@@ -49,7 +49,7 @@ def build(output, root=ROOT):
                 if not (root / name / "index.theme").is_file():
                     raise ValueError(f"Missing theme: {name}")
                 tar.add(root / name, f"{NAME}/{name}", filter=normalize)
-            for name in ("scripts/install.sh", "LICENSE.md", "LICENSES/CC0-1.0.txt"):
+            for name in ("Pixora-Icons.sh", "scripts/install.sh", "LICENSE.md", "LICENSES/CC0-1.0.txt"):
                 tar.add(root / name, f"{NAME}/{name}", filter=normalize)
             tar.add(root / "docs/install-icons.md", f"{NAME}/README.md", filter=normalize)
 

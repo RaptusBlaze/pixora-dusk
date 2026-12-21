@@ -11,6 +11,11 @@ Extract the archive with `tar -xzf pixora-dusk-icons.tar.gz` and enter
 `pixora-dusk-icons/`. If you already have the source checkout, use its root
 instead.
 
+For a graphical installation, run **Pixora-Icons.sh** from the extracted
+directory. It uses KDialog or Zenity, confirms the destination and starts
+the same copy operation as the terminal installer. You can then remove
+the extracted folder. On Plasma you can open the icon settings directly.
+
 Run `./scripts/install.sh` with Bash and GNU coreutils. Choose **2** to copy
 all three themes. You can then remove the extracted directory. Choose **1**
 to link the themes if you intend to keep the source directory in place.

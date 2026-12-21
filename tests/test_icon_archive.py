@@ -26,7 +26,9 @@ class IconArchiveTest(unittest.TestCase):
             themes = {"pixora", "pixora-dark", "pixora-accent"}
             files = {str(p.relative_to(source)) for p in source.rglob("*")
                      if p.relative_to(source).parts[0] not in themes and not p.is_dir()}
-            self.assertEqual(files, {"README.md", "LICENSE.md", "LICENSES/CC0-1.0.txt", "scripts/install.sh"})
+            self.assertEqual(files, {"README.md", "LICENSE.md", "LICENSES/CC0-1.0.txt",
+                                     "Pixora-Icons.sh", "scripts/install.sh"})
+            self.assertTrue(os.access(source / "Pixora-Icons.sh", os.X_OK))
             data = work / "user data"
             subprocess.run([source / "scripts/install.sh"], cwd=work, input="2\n\n", text=True,
                            env=dict(os.environ, XDG_DATA_HOME=str(data)), check=True, capture_output=True)
