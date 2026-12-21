@@ -39,6 +39,9 @@ distribution packages or a missing `venv` module, see the Arch Linux,
 Debian, Ubuntu and Fedora instructions under [Downloads](https://raptusblaze.github.io/pixora-dusk/#install).
 The standalone icons and manual extras need no Python or Theme Manager.
 
+See the [AppImage feasibility test](appimage.md) for the current offline
+runtime experiment and the remaining work before a portable build.
+
 [Compare the profiles](https://raptusblaze.github.io/pixora-dusk/#profiles)
 to try the wallpaper and selection colors of Dusk Classic, Dusk Minimal
 and Dusk Colorful. The desktop and window switcher on this page are

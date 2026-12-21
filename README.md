@@ -14,8 +14,10 @@ animated cursors and a mountain lake that changes with local time.
 | Choose what to install | Included | Get started |
 | --- | --- | --- |
 | [Icons only](#icons-only) | Pixora, Pixora Dark and Pixora Accent | [Download icons · tar.gz](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz) · [Gallery](ICONS.md) |
-| KDE Plasma desktop | Choose icons, Plasma style, frames, cursors, wallpapers and optional widgets | [Guided setup](#guided-setup) · [Arch or CLI](#kde-plasma-desktop) |
-| Optional extras | Kitty, Neovim, LazyVim, Powerlevel10k and file type rules | [Pick an extra](extras/README.md) |
+| KDE Plasma desktop | Choose icons, Plasma style, frames, cursors, wallpapers and optional widgets | [Full download](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz) · [Guided setup](#guided-setup) · [Arch or CLI](#kde-plasma-desktop) |
+| Optional extras | Kitty, Neovim, LazyVim, Powerlevel10k and file type rules | [Download extras](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-extras.tar.gz) · [Pick an extra](extras/README.md) |
+
+[Compare downloads, preview profiles and choose your language](https://raptusblaze.github.io/pixora-dusk/#downloads) · [Checksums and installation](docs/downloads.md)
 
 <!-- dusk:start -->
 
@@ -36,8 +38,12 @@ animated cursors and a mountain lake that changes with local time.
 
 Download the [icon archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz)
 and [SHA-256 checksum](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz.sha256)
-from the latest `main` build. You only need tar, gzip, Bash and GNU coreutils.
-The installer backs up existing Pixora themes and prints an undo command.
+from the latest `main` build. Extract it and run **Pixora-Icons.sh** in your
+file manager. This uses KDialog or Zenity and the same Bash installer as
+the terminal version. It backs up existing themes and shows an undo command.
+The standalone download needs no Python, KDE theme or Theme Manager.
+
+For terminal installation with tar, gzip, Bash and GNU coreutils, run
 
 ```sh
 sha256sum -c pixora-dusk-icons.tar.gz.sha256
@@ -58,21 +64,30 @@ The German and English setup assistant is part of the Theme Manager.
 On Plasma 6 you need Bash and Python 3.10+. If PySide6 is missing, the
 manager offers to download it once into a private Python virtual environment.
 
-1. [Download the source archive](https://github.com/RaptusBlaze/pixora-dusk/archive/refs/heads/main.tar.gz)
-   and extract it, or open your checkout. In the file manager, choose **Run**
+1. [Download the full archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz)
+   and extract it to a permanent folder, or open your checkout. In the file manager, choose **Run**
    on [Pixora-Setup.sh](Pixora-Setup.sh). If prompted, approve the PySide6
    download (about 85 MB). This uses Python's `venv` module and needs no
    administrator access.
 2. Choose **Icons only**, **Desktop** or individual components.
    **Review selection** shows file destinations, disk space, backups and
    missing tools. Confirm with **Install**.
-3. To change the desktop, choose **Packages → Activate selection** and
-   review the settings. You can also pick an icon theme in System Settings.
+3. Review activation, open System Settings or finish with **Later**. The
+   optional application menu entry points to this folder.
 
 Updates reuse your selection. Reopen **Packages → Choose components** to
 change it. Unchecking a component keeps its installed files.
 [See the assistant and recovery options](kde/README.md#guided-setup) ·
 [First launch and offline use](kde/README.md#first-launch).
+
+### Inside the Theme Manager
+
+- **Personalize** compares the three profiles, previews custom accents and
+  offers a light/dark schedule, Dolphin folder colors and [portable preferences](docs/personalization.md).
+- **Icons → Browse icons** searches the local artwork. Pick a KDE application
+  and [give its launcher another icon](docs/icon-browser.md) or restore its original.
+- **Packages** shows installed versions. Review [updates and backups](docs/maintenance.md)
+  or use [Diagnostics and repair](docs/diagnostics.md) to investigate missing files.
 
 ### KDE Plasma desktop
 

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Added a graphical entry point to the existing standalone icon installer.
+  Setup now detects prior installations, shows progress, offers a menu entry
+  and finishes with a choice of activation, System Settings or later.
+- Added component details, reviewed updates from stable or development builds,
+  backup history, diagnostics and repairs to the Theme Manager.
+- Added profile comparisons, accent previews, scheduled light and dark colors,
+  a Dolphin folder action and portable preferences.
+- Added an offline icon browser with SVG and PNG export, launcher matching
+  and reversible per-application icon assignments.
+- Added German and English downloads with sizes, checksums, distribution
+  guides and interactive profile previews.
+
 - Added a standalone icon download with a SHA-256 checksum and a separate
   `pixora-dusk-icons` Arch recipe. Both include Pixora, Dark and Accent.
 - Moved Kitty, Neovim, LazyVim and Zsh files from `kde/` to `extras/` and

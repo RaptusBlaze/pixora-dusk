@@ -1,6 +1,6 @@
 # Icon browser
 
-Open **Icon browser** in Pixora Theme Manager. Browsing and searching work
+Open **Icons → Browse icons** in Pixora Theme Manager. Browsing and searching work
 offline. The gallery reads the artwork bundled with the manager.
 
 - Search for a name, alias, application or MIME type such as `application/pdf`.

@@ -32,12 +32,12 @@ changes the manager.
 
 On Plasma 6 with Python 3.10+, run `python3 -B scripts/theme-manager.py` or
 open [Pixora-Setup.sh](../Pixora-Setup.sh) to go straight to the built-in
-assistant. To add the manager to your application menu, run
-`scripts/install-manager.sh` from a permanent checkout.
+assistant. Leave **Add Theme Manager to the application menu** checked in
+setup, or run `scripts/install-manager.sh` later from a permanent checkout.
 
 All three entry points use the same Python environment selection. The
-manager first checks the active Python for PySide6 with Qt Quick Widgets
-and Qt SVG. If available, startup works offline and creates no virtual
+manager first checks the active Python for PySide6 with Qt Quick Widgets,
+Qt Network and Qt SVG. If available, startup works offline and creates no virtual
 environment. Otherwise the manager looks for its cached environment.
 
 If needed, the manager asks before downloading PySide6 Essentials and
@@ -81,6 +81,10 @@ new files and backups. Missing tools for later activation are listed separately.
 Go **Back** to change the selection. **Install** copies the files for your
 account. If the files already match, **Save selection** records your choices.
 The installer checks the preview again before changing any packages.
+With an existing installation, choose **Update**, **Repair** or **Reinstall**.
+The completion page offers activation review for supported components,
+System Settings when available, and **Later**. You can also open
+**Packages → Activate selection** at any time.
 
 Selecting **LazyVim** also selects Neovim and enables Pixora on the next
 start of a compatible LazyVim configuration. **Register file types** updates
@@ -89,8 +93,11 @@ and a profile. Use the Kitty and Extras pages to enable them.
 
 ### Review and apply
 
-**Packages** lists the selected files, differences from the checkout and
-missing tools. Choose **Activate selection** to review the desktop changes
+**Packages** shows one row per component with its status and versions.
+Double-click a row to inspect files and missing tools. Review the
+[update channels and backup history](../docs/maintenance.md) or run
+[Diagnostics and repair](../docs/diagnostics.md).
+Choose **Activate selection** to review the desktop changes
 for those components. The panel layout and login screen stay unchanged.
 Some settings take effect at the next login.
 
@@ -112,6 +119,11 @@ size, click the example tabs or switch windows in the preview. The
 terminal samples use the project palettes. The thumbnail grid uses
 sample images so your open windows stay private.
 
+**Personalize** opens a [before and after preview](../docs/personalization.md)
+with profiles, a day/night schedule, accent colors and portable settings.
+You can enable the Dolphin folder action there. On **Icons**, choose
+**Browse icons** to [search the catalog and change individual application icons](../docs/icon-browser.md).
+
 **Extras** lets you set up [Neovim with LazyVim](#neovim), the [Kitty
 watcher, appearance profile and tab bar](../extras/README.md#kitty-extras) and the
 [Powerlevel10k prompt](#powerlevel10k) independently.
@@ -131,7 +143,9 @@ replacements. Confirm to restore those files. Files added for the first
 time, desktop settings and component choices remain in place. If an installed
 file or its backup has changed since the update, automatic recovery stops.
 The originals are under `$XDG_DATA_HOME/pixora-backup-*`, normally
-`~/.local/share/pixora-backup-*`. Keep these directories for recovery.
+`~/.local/share/pixora-backup-*`. **Backup history** shows dates, sizes
+and earlier managed versions. It protects copies still needed for recovery
+and can move unused snapshots to the trash.
 The [standalone icon installer](../docs/install-icons.md#restore-previous-icons)
 prints its own undo command.
 
