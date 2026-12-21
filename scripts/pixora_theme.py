@@ -26,6 +26,7 @@ KEYS = {
     "terminal": ("konsolerc", "Desktop Entry", "DefaultProfile"),
     "switcher": ("kwinrc", "TabBox", "LayoutName"),
     "palette": ("kdeglobals", "General", "ColorScheme"),
+    "accent_color": ("kdeglobals", "General", "AccentColor"),
     "style": ("plasmarc", "Theme", "name"),
 }
 MISSING = "__pixora_unset__"
@@ -202,6 +203,20 @@ def read(key):
     return run("kreadconfig6", "--file", file, "--group", group, "--key", name, "--default", MISSING)
 
 
+def accent_hex(value):
+    """Translate KConfig's RGB(A) value for plasma-apply-colorscheme."""
+    if value in ("", "transparent", MISSING):
+        return "transparent"
+    if re.fullmatch(r"#[a-fA-F0-9]{6}(?:[a-fA-F0-9]{2})?", value):
+        return value
+    fields = value.split(",")
+    if len(fields) not in (3, 4) or any(not v.isdecimal() or int(v) > 255 for v in fields):
+        raise ValueError(f"AccentColor · {value}")
+    if len(fields) == 4:
+        fields.insert(0, fields.pop())
+    return "#" + bytes(map(int, fields)).hex()
+
+
 def write(key, value):
     if key == "p10k":
         write_p10k(value)
@@ -220,6 +235,17 @@ def write(key, value):
         write_kitty(value, key)
     elif key == "cursor" and value != MISSING:
         run("plasma-apply-cursortheme", value)
+    elif key == "accent_color":
+        # The command updates the palette, but does not persist AccentColor.
+        color = accent_hex(value)
+        old = read(key)
+        cmd = ("kwriteconfig6", "--notify", "--file", "kdeglobals", "--group", "General", "--key", "AccentColor")
+        run(*cmd, "--delete" if value == MISSING else value)
+        try:
+            run("plasma-apply-colorscheme", "--accent-color", color)
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            run(*cmd, "--delete" if old == MISSING else old)
+            raise
     elif key in ("palette", "style") and value != MISSING:
         run("plasma-apply-colorscheme" if key == "palette" else "plasma-apply-desktoptheme", value)
     else:
