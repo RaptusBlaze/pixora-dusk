@@ -56,6 +56,11 @@ class Application:
     status: str
     artwork: str | None
     startup_wm_class: str
+    available: bool
+
+    @property
+    def can_assign(self):
+        return self.available and self.status != "changed"
 
 
 def _unescape(value):
@@ -122,7 +127,7 @@ def _launchers():
         for path in sorted(folder.rglob("*.desktop")):
             ident = "-".join(path.relative_to(folder).parts)
             # Hidden user entries also mask the corresponding system entries.
-            if ident in seen:
+            if ident in seen or not ident.isprintable():
                 continue
             seen.add(ident)
             try:
@@ -135,8 +140,7 @@ def _launchers():
             if (values.get("Type") != "Application" or values.get("Hidden") == "true"
                     or values.get("NoDisplay") == "true"
                     or ("OnlyShowIn" in values and "KDE" not in values["OnlyShowIn"].split(";"))
-                    or "KDE" in values.get("NotShowIn", "").split(";")
-                    or (values.get("TryExec") and not shutil.which(values["TryExec"]))):
+                    or "KDE" in values.get("NotShowIn", "").split(";")):
                 continue
             yield ident, path, text, values
 
@@ -196,13 +200,18 @@ def applications(icons=None):
             status = "assigned" if matches else "changed"
             if matches:
                 artwork = record["artwork"]
-        result.append(Application(ident, title, name, path, status, artwork, values.get("StartupWMClass", "")))
+        # A local copy can outlive the executable. Keep a verified assignment
+        # visible for undo so it cannot hide a later system launcher forever.
+        available = not values.get("TryExec") or bool(shutil.which(values["TryExec"]))
+        if available or status == "assigned":
+            result.append(Application(ident, title, name, path, status, artwork,
+                                      values.get("StartupWMClass", ""), available))
     return sorted(result, key=lambda app: (app.name.casefold(), app.id))
 
 
 def assignments():
     """Portable profile values contain no paths, commands or launcher contents."""
-    return {app.id: app.artwork for app in applications() if app.status == "assigned"}
+    return {app.id: app.artwork for app in applications() if app.available and app.status == "assigned"}
 
 
 def report(app):
@@ -260,7 +269,8 @@ def _plan(app, icon):
         if not _safe(path, root):
             raise ValueError(str(path))
     old, old_svg, saved = map(_read, (target, image, receipt))
-    if app.status == "changed" or local != bool(old) or bool(old_svg) != bool(saved):
+    if (app.status == "changed" or (icon and not app.available)
+            or local != bool(old) or bool(old_svg) != bool(saved)):
         raise ValueError(str(target))
     if bool(saved) != (app.status == "assigned") or (saved and not old):
         raise ValueError(str(receipt))

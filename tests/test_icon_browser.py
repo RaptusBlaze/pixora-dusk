@@ -85,6 +85,11 @@ class LauncherTest(Fixture):
         self.local.write_text(APP.replace("org.paint", "unmatched"))
         self.assertEqual(data.applications()[0].status, "missing")
 
+    def test_bad_launcher_filename_does_not_break_other_assignments(self):
+        (self.app.parent / os.fsdecode(b"bad-\xff.desktop")).write_text(APP)
+        self.change()
+        self.assertEqual(data.assignments(), {"paint.desktop": "mimetypes/application-pdf"})
+
     def test_only_selected_launcher_is_overridden_and_can_be_reset(self):
         (self.app.parent / "other.desktop").write_text(APP)
         self.change()
@@ -200,6 +205,27 @@ class BrowserTest(Fixture):
         self.assertEqual(image.pixelColor(127, 127).alpha(), 0)
         with self.assertRaises(ValueError):
             self.ui.export_icon(dialog.selected, self.gallery / "apps/paint.svg", 16)
+
+    def test_restore_when_update_moves_executable_and_local_launcher_masks_it(self):
+        program = self.tmp / "paint"
+        program.touch(mode=0o700)
+        self.app.write_text(APP.replace("Actions=New;", f"TryExec={program}\nActions=New;"))
+        self.change()
+        program.unlink()
+        self.app.write_text(APP)
+        dialog = self.browser(selected="paint.desktop")
+        self.assertFalse(dialog.current_app().available)
+        self.assertFalse(dialog.choose.isEnabled())
+        self.assertTrue(dialog.restore.isEnabled())
+        self.assertEqual(data.assignments(), {})
+        with self.assertRaises(ValueError):
+            self.change("apps/paint")
+        with patch.object(data, "refresh_cache", return_value=True), \
+             patch.object(dialog, "confirm", return_value=True):
+            dialog.restore.click()
+        self.assertFalse(self.local.exists())
+        self.assertTrue(dialog.current_app().available)
+        self.assertEqual(dialog.current_app().path, self.app)
 
     def test_app_and_icon_first_flows_and_explicit_report(self):
         dialog = self.browser(selected="paint.desktop")

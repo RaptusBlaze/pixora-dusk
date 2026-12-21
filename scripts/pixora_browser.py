@@ -340,7 +340,7 @@ class Browser(QDialog):
                                          "Use this icon for a KDE launcher."))
         self.pick.setEnabled(bool(self.selected))
         self.assign.setVisible(bool(app))
-        self.assign.setEnabled(not self.preview and bool(self.selected and app and app.status != "changed"))
+        self.assign.setEnabled(not self.preview and bool(self.selected and app and app.can_assign))
 
     def filter_apps(self, *_, ident=None):
         query, status = self.query.text().casefold().split(), self.status.currentData()
@@ -397,7 +397,12 @@ class Browser(QDialog):
             "changed": self.t("Die Zuordnung wurde extern geändert und bleibt geschützt.",
                               "The assignment changed externally and is protected."),
         }
-        self.explanation.setText(notes[app.status] if app else "")
+        if app and not app.available:
+            self.explanation.setText(self.t(
+                "Das Programm wurde nicht gefunden. Du kannst die Zuordnung trotzdem aufheben.",
+                "The executable is missing. You can still restore the original launcher."))
+        else:
+            self.explanation.setText(notes[app.status] if app else "")
         self.use_pinned.setVisible(bool(self.pinned))
         if self.pinned:
             name = self.use_pinned.fontMetrics().elidedText(self.pinned.name, Qt.ElideMiddle, 135)
@@ -405,10 +410,10 @@ class Browser(QDialog):
             self.use_pinned.setIcon(self.pictures[self.pinned.id])
             self.use_pinned.setIconSize(QSize(24, 24))
             self.use_pinned.setToolTip(self.pinned.id)
-        self.choose.setEnabled(bool(app and app.status != "changed"))
+        self.choose.setEnabled(bool(app and app.can_assign))
         self.use_pinned.setEnabled(self.choose.isEnabled() and not self.preview)
         self.restore.setEnabled(bool(app and app.status == "assigned") and not self.preview)
-        self.request.setEnabled(bool(app) and not self.preview)
+        self.request.setEnabled(bool(app and app.available) and not self.preview)
 
     def pick_app(self):
         self.pinned = self.selected
@@ -419,7 +424,7 @@ class Browser(QDialog):
 
     def pick_icon(self):
         app = self.current_app()
-        if not app or app.status == "changed":
+        if not app or not app.can_assign:
             return
         self.target = app.id
         if not self.pinned:
