@@ -255,14 +255,35 @@ class ReviewTest(unittest.TestCase):
         self.assertFalse((theme.DATA / shell).exists() or (theme.DATA / cycle).exists())
         self.assertEqual(path.read_text(), "unrelated logout service")
 
-    def test_legacy_logout_keeps_twilight_and_static_crops(self):
+    def test_legacy_logout_keeps_installed_twilight_dependencies(self):
         _, shell = self.install_logout()
         logout = theme.DATA / shell / "contents/logout/Logout.qml"
         logout.write_text('import "../../../../wallpapers/org.pixora.twilight/contents/ui" as Pixora')
+        twilight = "plasma/wallpapers/org.pixora.twilight"
         used = {i.name for i in actions.build("remove").files if i.action == "used"}
-        self.assertEqual(used, {shell, "plasma/wallpapers/org.pixora.twilight", "wallpapers/PixoraDusk",
+        self.assertEqual(used, {shell, twilight, "plasma/wallpapers/org.pixora.daycycle"})
+        (theme.DATA / twilight / "contents/ui/Twilight.qml").write_text('Image { source: "PixoraDusk" }')
+        used = {i.name for i in actions.build("remove").files if i.action == "used"}
+        self.assertEqual(used, {shell, twilight, "wallpapers/PixoraDusk",
                                 "wallpapers/PixoraDuskPortrait", "wallpapers/PixoraDuskPanoramaLeft",
                                 "wallpapers/PixoraDuskPanoramaRight"})
+
+    def test_twilight_on_lock_screen_or_desktop_keeps_daycycle(self):
+        actions.execute(actions.build("setup", keys=["wallpapers"]))
+        expected = {"plasma/wallpapers/org.pixora.twilight", "plasma/wallpapers/org.pixora.daycycle"}
+        self.screens[0]["plugin"] = "org.pixora.twilight"
+        self.assertEqual({i.name for i in actions.build("remove").files if i.action == "used"}, expected)
+        self.screens[0]["plugin"] = "other"
+        locker = self.home / "config/kscreenlockerrc"
+        locker.parent.mkdir(exist_ok=True)
+        locker.touch()
+        with patch.object(theme, "run", return_value="org.pixora.twilight") as read:
+            plan = actions.build("remove")
+            read.assert_called_once_with("kreadconfig6", "--file", str(locker), "--group", "Greeter",
+                                         "--key", "WallpaperPlugin")
+            self.assertEqual({i.name for i in plan.files if i.action == "used"}, expected)
+            read.return_value = "org.kde.image"
+            self.assertFalse(any(i.action == "used" for i in actions.build("remove").files))
 
     def test_uninstall_skips_redirected_kitty_and_preserves_referenced_files(self):
         actions.execute(actions.build("install"))

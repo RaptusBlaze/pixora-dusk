@@ -237,17 +237,25 @@ def protected_files(values, screens):
                         and Path(n).name in content)
             if "org.pixora.dashboard" in content:
                 keep.update(n for n in PACKAGES if n.startswith("ksysguard/"))
+    twilight = "plasma/wallpapers/org.pixora.twilight"
+    daycycle = "plasma/wallpapers/" + theme.CYCLE
+    locker = config / "kscreenlockerrc"
+    if locker.is_file():
+        plugin = theme.run("kreadconfig6", "--file", str(locker), "--group", "Greeter", "--key", "WallpaperPlugin")
+        keep.add("plasma/wallpapers/" + plugin)
     service = theme.DATA / "dbus-1/services/org.kde.LogoutPrompt.service"
     if service.is_file() and b"PLASMA_DEFAULT_SHELL=org.pixora.dusk" in service.read_bytes():
         shell = "plasma/shells/org.pixora.dusk"
         keep.add(shell)
-        # Older installed shells import Twilight and use its four static crops.
         logout = theme.DATA / shell / "contents/logout/Logout.qml"
-        if logout.is_file() and b"org.pixora.twilight" in logout.read_bytes():
-            keep.add("plasma/wallpapers/org.pixora.twilight")
-            keep.update(n for n in PACKAGES if n.startswith("wallpapers/PixoraDusk"))
+        keep.add(twilight if logout.is_file() and b"org.pixora.twilight" in logout.read_bytes() else daycycle)
+    # The lock screen, desktop and older logout shells can all use Twilight.
+    if twilight in keep:
+        scene = theme.DATA / twilight / "contents/ui/Twilight.qml"
+        if scene.is_file() and b"org.pixora.daycycle" in scene.read_bytes():
+            keep.add(daycycle)
         else:
-            keep.add("plasma/wallpapers/" + theme.CYCLE)
+            keep.update(n for n in PACKAGES if n.startswith("wallpapers/PixoraDusk"))
     return keep
 
 
