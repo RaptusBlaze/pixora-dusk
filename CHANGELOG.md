@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+## 0.3.0 · 2026-12-21
+
 - Run the Pixora Theme Manager offline as one Linux x86-64 AppImage.
-  The first launch opens setup. The application menu, color schedule and
-  Dolphin folder actions reuse the same file.
+  When adding a menu entry, move it to `~/Applications`, choose a folder
+  or leave it in place. The menu, color schedule and Dolphin folder
+  actions reuse the same file.
 - Choose the Theme Manager or just the icons on the German and English
   download page. The desktop archive and individual extras remain available.
 - Install the icons with `Pixora-Icons.sh` or the `pixora-dusk-icons` Arch
@@ -15,7 +18,8 @@
 - The source version can install PySide6 in a private virtual environment
   with your consent. Desktop previews also work without KDE QML modules.
 - Review updates from stable or development builds for individual components.
-  Packages → More actions groups backups, diagnostics, repairs and uninstallation.
+  Use Packages to restore previous settings, uninstall individual components,
+  manage backups, run diagnostics and review repairs.
 - Compare color schemes and accents in Colors, schedule light and dark colors
   or add the Dolphin folder menu from Icons. Use Configuration to save a
   desktop design or transfer your settings.
@@ -29,7 +33,7 @@
 - Fixed Kvantum title bar colors and refined window controls and widget states.
 - Moved Kitty, Neovim, LazyVim and Zsh files from `kde/` to `extras/` and
   MIME rules from `mime/` to `extras/mime/`. Installed paths stay the same.
-- Added `--components` and `--kde-only` to the desktop installer. The Theme
+  Added `--components` and `--kde-only` to the desktop installer. The Theme
   Manager and command line now share the selection for future updates.
 
 ## 0.2.0 · 2026-12-20

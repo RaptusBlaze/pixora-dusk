@@ -18,13 +18,18 @@ makepkg -si
 
 Select Pixora, Pixora Dark or Pixora Accent in your desktop's icon settings.
 To uninstall, switch to another icon theme and run `sudo pacman -R pixora-dusk-icons`.
-The recipe builds icons from the release tag. The v0.2.0 release page predates
-this package. For the latest artwork without a checkout, use the
-[standalone download](../README.md#icons-only).
+For a prebuilt package, download `pixora-dusk-icons-0.3.0-1-any.pkg.tar.zst`
+and `SHA256SUMS` from [v0.3.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.3.0).
+Run these commands from the download directory.
+
+```sh
+sha256sum -c --ignore-missing SHA256SUMS
+sudo pacman -U ./pixora-dusk-icons-0.3.0-1-any.pkg.tar.zst
+```
 
 ## Full desktop
 
-[Pixora Dusk v0.2.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.2.0)
+[Pixora Dusk v0.3.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.3.0)
 includes a standalone Arch package and a SHA-256 checksum. Download both files
 to the same directory and follow the [installation instructions](../README.md#arch-linux).
 The package is distributed through GitHub Releases. It is unsigned. The checksum
@@ -32,8 +37,8 @@ detects a damaged download. Check the release source before installing.
 
 The package installs desktop resources, icon themes, cursors, Konsole and
 Kvantum files under `/usr/share`. It does not activate the theme or change
-your login screen. The optional Theme Manager and login installer run from
-a source checkout. User-local copies can take precedence over packaged files.
+your login screen. Use the [AppImage](../docs/appimage.md) for the Theme Manager or run it
+from a checkout. The optional login installer runs from the source tree. User-local copies can take precedence over packaged files.
 
 The package includes the Kitty palette in
 `/usr/share/kitty/themes/Pixora Dusk.conf`. For Kitty’s theme picker,
