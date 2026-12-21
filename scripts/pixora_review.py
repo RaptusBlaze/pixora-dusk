@@ -11,6 +11,7 @@ import pixora_actions as actions
 import pixora_theme as theme
 
 LABELS = {
+    "relink": ("Pfad aktualisieren", "Update path"),
     "accent_color": ("Akzentfarbe", "Accent color"),
     "rollback": ("Frühere Version wiederherstellen", "Restore previous version"),
     "repair": ("Reparieren", "Repair"), "update": ("Installieren / aktualisieren", "Install / update"),

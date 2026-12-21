@@ -15,6 +15,7 @@ image = os.environ.pop("APPIMAGE", "")
 mount = os.environ.pop("APPDIR", "")
 if image and mount and Path(mount).resolve() == root:
     runtime.IMAGE = Path(image).resolve(strict=True)
+    runtime.IMAGE_STAT = runtime.IMAGE.stat()
     runtime.EXTRACT = root.name.startswith("appimage_extracted_")
 else:
     runtime.IMAGE = root / "AppRun"

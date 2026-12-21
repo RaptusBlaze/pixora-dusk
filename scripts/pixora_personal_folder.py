@@ -22,9 +22,9 @@ COLORS = {
 }
 
 
-def service_menu():
+def service_menu(image=None):
     actions = [*COLORS, "reset"]
-    command = desktop_exec(Path(__file__).resolve())
+    command = desktop_exec(Path(__file__).resolve(), image)
     text = f"""[Desktop Entry]
 Type=Service
 X-KDE-ServiceTypes=KonqPopupMenu/Plugin

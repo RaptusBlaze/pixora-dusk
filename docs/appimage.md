@@ -8,15 +8,18 @@ gallery. Setup works offline. Optional online checks are off by default.
 
 ## Start the manager
 
-1. Save the file in a permanent location such as `~/Applications/`.
+1. Download the file.
    Check its [SHA-256](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage.sha256)
    using the [download guide](downloads.md).
 2. In Dolphin, open **Properties → Permissions**, allow execution and
    double-click the file. Run it as your regular user.
 3. Choose your components. **Add Theme Manager to the application menu**
-   creates a shortcut to the file shown below the checkbox. Moving or
-   deleting that file breaks the shortcut. Review the destinations before
-   confirming. Choose **Later** to keep your current desktop settings.
+   moves the file to `~/Applications/` and links to it when you confirm.
+   Select **Choose folder** for another destination or **Keep in place**
+   to link to the current file. Setup never overwrites an existing file at
+   the destination. Clearing the checkbox leaves the file and menu alone.
+   Review the destinations and confirm. Choose **Later** to keep your
+   current desktop settings.
 
 You can also run the file from its directory in a terminal.
 
@@ -62,13 +65,17 @@ path. Do not edit the running file in place. A running schedule picks up
 the new version at the next login. User settings, themes and backups live
 outside the image.
 
-To move the AppImage or switch from a checkout, first turn off the
-optional color schedule and Dolphin folder menu in the old manager.
-Open the new file, choose **Packages → Choose components** and select
-**Update the Theme Manager menu entry** if offered. Review the changes
-and re-enable the optional actions you use. If the existing shortcut is
-unmanaged or edited, Pixora leaves it in place. Open the AppImage directly
-or update the shortcut in your menu editor. If you only delete the
+To move the current AppImage again, open **Packages → Choose components**
+and select **Change AppImage location**. Choose a folder and review the
+move. Pixora updates its own menu entry and any unchanged schedule and
+Dolphin shortcuts pointing to this AppImage. Moving the file manually
+can break these shortcuts.
+
+When switching from a checkout, first turn off the optional color schedule
+and Dolphin folder menu in the old manager. In the AppImage, open
+**Packages → Choose components** and select **Update the Theme Manager menu
+entry**. Review the changes and re-enable the optional actions you use.
+Pixora preserves custom launchers. If you only delete the
 AppImage, your themes remain installed. Use [local package removal](../kde/README.md#uninstall-local-packages)
 first to undo managed changes.
 

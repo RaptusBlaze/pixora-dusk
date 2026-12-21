@@ -74,18 +74,19 @@ The [AppImage](docs/appimage.md) **is the Theme Manager**. It runs offline
 with its own Python and Qt. On first launch it opens the built-in setup
 assistant in German or English.
 
-1. Save [Pixora-Dusk-x86_64.AppImage](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage)
-   somewhere permanent, for example `~/Applications/`. In your file manager,
+1. Download [Pixora-Dusk-x86_64.AppImage](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage).
+   In your file manager,
    enable execution under **Properties → Permissions** and open the file.
 2. Keep **KDE desktop** (the default), choose **Icons only** or open
    **Customize** to pick individual components and extras.
-   **Review selection** shows file destinations, disk space, backups and
-   missing tools. Confirm with **Install**.
-3. Review activation, open System Settings or finish with **Later**. The
-   optional application menu entry opens the same file. Keep it in place.
+   Adding a menu entry moves the AppImage to `~/Applications/` when you
+   confirm. Choose another folder or **Keep in place** if you prefer.
+   **Review selection** shows destinations, disk space, backups and missing tools.
+3. Confirm, then review activation, open System Settings or finish with **Later**.
 
 Updates reuse your selection. Reopen **Packages → Choose components** to
-change it. Unchecking a component keeps its installed files.
+change it. Unchecking a component keeps its installed files. To undo settings
+or remove files, choose **Deactivate or uninstall** and select a component.
 [See the assistant and recovery options](kde/README.md#guided-setup) ·
 [First launch and offline use](kde/README.md#first-launch).
 

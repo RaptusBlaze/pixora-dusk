@@ -1,4 +1,5 @@
 """Read-only change plans shared by the preview and the confirmation step."""
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 import json
 import os
@@ -8,10 +9,11 @@ import shutil
 
 import folder_colors
 import pixora_runtime as runtime
+import pixora_location as location
 import pixora_theme as theme
 import pixora_kvantum
 from pixora_kvantum import ACCENTS
-from pixora_packages import (CURSOR, DESKTOP_ENTRY, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAUNCHER, LAZYVIM,
+from pixora_packages import (CURSOR, desktop_entry, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAUNCHER, LAZYVIM,
                              LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item, component_selection, package_source)
 
 DESKTOP = {
@@ -107,6 +109,8 @@ class Plan:
     backup_bytes: int = 0
     mode: str = "update"
     launcher: bool = False
+    move: location.Move | None = None
+    warnings: list = field(default_factory=list)
     integrations: tuple = ()
     versions: dict = field(default_factory=dict)
 
@@ -129,12 +133,12 @@ def check_space(plan, packages=None):
         volumes[volume] = location, total + size
 
     for item in plan.files:
-        if item.action not in ("add", "replace", "rollback"):
+        if item.action not in ("add", "replace", "rollback", "relink"):
             continue
         if item.action == "rollback":
             size = file_size(item.backup)
         elif item.name == LAUNCHER:
-            size = len(DESKTOP_ENTRY.encode())
+            size = len(desktop_entry(plan.move.target if plan.move else None).encode())
         elif item.name == CURSOR:
             size = len(os.fsencode(theme.DATA / "icons/PixoraDusk"))
         elif item.name in pixora_kvantum.STYLES:
@@ -144,7 +148,7 @@ def check_space(plan, packages=None):
             size = file_size(packages.asset(item.name) if packages else package_source(item.name))
         need(item.path.parent, size)
         plan.install_bytes += size
-        if item.old:
+        if item.old and item.action != "relink":
             size = file_size(item.path)
             need(theme.DATA, size)
             plan.backup_bytes += size
@@ -368,7 +372,7 @@ def folder_theme(choice, current, *, preview):
     return folder_colors.build(*pair, base, style, drives, linked, preview=preview)
 
 
-def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="update", launcher=False):
+def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="update", launcher=False, image_target=None):
     """No file creation, config writes or installation while building a plan."""
     preset = validate(BASE if preset is None else preset)
     plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy)
@@ -379,6 +383,9 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="upd
             raise ValueError("Ungültige Voreinstellung.")
         plan.folders = folders
     packages = theme.packages()
+    if plan.launcher and image_target and image_target != runtime.IMAGE:
+        plan.move = location.preview(image_target, packages)
+        packages.image = image_target
     if action in ("apply", "restore") and plan.keys == ("p10k",):
         p10k_plan(plan, packages)
         return plan
@@ -551,12 +558,16 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="upd
 def execute(plan, progress=None):
     """Re-read settings and fingerprints so a stale dialog cannot authorize new changes."""
     if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy, folders=plan.folders,
-                                    mode=plan.mode, launcher=plan.launcher):
+                                    mode=plan.mode, launcher=plan.launcher,
+                                    image_target=plan.move.target if plan.move else None):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
     if plan.action == "setup":
-        packages.install(plan.files, update=True, selection=plan.components, mode=plan.mode,
-                         launcher=plan.launcher, progress=progress)
+        if plan.move:
+            packages.image = plan.move.target
+        with location.stage(plan.move, plan.warnings) if plan.move else nullcontext():
+            packages.install(plan.files, update=True, selection=plan.components, mode=plan.mode,
+                             launcher=plan.launcher, progress=progress)
         return packages.backup
     if plan.action == "recover":
         packages.recover(plan.files, progress)

@@ -98,9 +98,9 @@ def load_configuration(path):
         raise ValueError(INVALID) from None
 
 
-def service_entries():
+def service_entries(image=None):
     config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
-    command = desktop_exec(Path(__file__).resolve())
+    command = desktop_exec(Path(__file__).resolve(), image)
     autostart = f"""[Desktop Entry]
 Type=Application
 Name=Pixora day and night
@@ -112,7 +112,7 @@ Terminal=false
 """
     return {
         "automatic": (config / "autostart/org.pixora.Schedule.desktop", autostart.encode()),
-        "dolphin": (theme.DATA / "kio/servicemenus/pixora-folder.desktop", service_menu()),
+        "dolphin": (theme.DATA / "kio/servicemenus/pixora-folder.desktop", service_menu(image)),
     }
 
 
@@ -254,10 +254,10 @@ def execute(plan, **choices):
         start_watcher()
 
 
-def start_watcher():
+def start_watcher(*, replacing=False):
     """The same singleton runs immediately and at later KDE logins."""
     subprocess.Popen([*runtime.command(Path(__file__).resolve()), "--watch"], start_new_session=True,
-                     env=runtime.HOST_ENV,
+                     env=dict(runtime.HOST_ENV or os.environ, PIXORA_REPLACING="1") if replacing else runtime.HOST_ENV,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -266,10 +266,16 @@ def watch():
         return
     theme.STATE.mkdir(parents=True, exist_ok=True)
     with destination(theme.STATE, Path("schedule.lock")).open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return
+        # A watcher using the previous path rechecks its shortcut once a minute.
+        deadline = time.monotonic() + (65 if os.getenv("PIXORA_REPLACING") else 0)
+        while True:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    return
+                time.sleep(1)
         previous = None
         while managed(*service_entries()["automatic"]):
             current = preferences()["schedule"]

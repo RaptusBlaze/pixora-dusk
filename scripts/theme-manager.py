@@ -128,6 +128,7 @@ class Manager(QMainWindow):
         self.package_items = []
         self.components = None
         self.groups = {}
+        self.managed_components = ()
         self.available = None
         self.setWindowTitle("Pixora Theme Manager")
         self.setWindowIcon(QIcon(str(APP_ICON)))
@@ -365,6 +366,9 @@ class Manager(QMainWindow):
         self.undo.clicked.connect(lambda: self.execute(True))
         self.apply.clicked.connect(lambda: self.execute(False))
         buttons.addWidget(self.undo)
+        self.deactivate = maintenance.button(buttons, "", self.deactivate_component)
+        self.uninstall = maintenance.button(buttons, "", self.uninstall_component, "remove")
+        self.inventory.currentItemChanged.connect(self.component_actions)
         buttons.addStretch()
         buttons.addWidget(self.apply)
         body.addLayout(buttons)
@@ -454,6 +458,8 @@ class Manager(QMainWindow):
         self.colors.retranslate()
         self.browse.setText(("Symbole durchsuchen …", "Browse icons …")[self.english])
         self.details.setText(("Details und Aktionen …", "Details and actions …")[self.english])
+        self.deactivate.setText(("Deaktivieren …", "Deactivate …")[self.english])
+        self.uninstall.setText(("Deinstallieren …", "Uninstall …")[self.english])
         self.backups.setText(("Sicherungsverlauf …", "Backup history …")[self.english])
         self.diagnostics.setText(("Diagnose und Reparatur …", "Diagnostics and repair …")[self.english])
         for action, title in self.preset_actions:
@@ -513,6 +519,10 @@ class Manager(QMainWindow):
                                        "p10k": "Powerlevel10k"}[key])
         packages = index != 0 and KEYS[index] is None
         self.undo.setVisible(not packages)
+        self.deactivate.setVisible(packages)
+        self.uninstall.setVisible(packages)
+        if packages:
+            self.component_actions()
         self.undo.setMenu(None)
         self.undo.setText(self.translate("Vorherige Einstellung"))
         if index == COLORS:
@@ -775,11 +785,49 @@ class Manager(QMainWindow):
                 self.show_status("Aktiv · {}", "KDE-Standard" if active == theme.MISSING else active)
             self.saved_keys = set(theme.history())
             self.update_actions()
+            if index == PACKAGES:
+                self.component_actions()
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
             if index == PACKAGES and not self.details.isEnabled():
                 self.inventory.clear()
                 self.groups = {}
             self.show_status(str(exc))
+
+    def component_actions(self):
+        if self.forms.currentIndex() != PACKAGES:
+            return
+        current = self.inventory.currentItem()
+        key = current.data(0, Qt.UserRole) if current else None
+        can_restore = bool(maintenance.restore_keys(key, self.saved_keys))
+        managed = key in self.managed_components
+        self.deactivate.setEnabled(can_restore)
+        self.uninstall.setEnabled(managed)
+        if can_restore and key == "p10k":
+            hint = ("Deaktivieren stellt die Zsh-Konfiguration wieder her und entfernt das verwaltete Pixora-Profil.",
+                    "Deactivate restores the Zsh configuration and removes the managed Pixora profile.")
+        elif can_restore:
+            hint = ("Deaktivieren stellt die vorherigen Einstellungen wieder her. Die Dateien bleiben installiert.",
+                    "Deactivate restores previous settings and leaves the files installed.")
+        elif managed:
+            hint = ("Keine früheren Einstellungen gespeichert. Deinstallieren prüft zuerst, welche Dateien noch in Gebrauch sind.",
+                    "No previous settings saved. Uninstall first checks which files are still in use.")
+        else:
+            hint = ("Wähle eine von Pixora installierte Komponente, um sie zu deaktivieren oder zu deinstallieren.",
+                    "Select a component installed by Pixora to deactivate or uninstall it.")
+        self.note.setText(hint[self.english])
+
+    def deactivate_component(self):
+        key = self.inventory.currentItem().data(0, Qt.UserRole)
+        if key == "plasma" and self.integration_enabled("automatic"):
+            self.show_status("Bitte zuerst unter „Farben“ den Zeitplan ausschalten.")
+            return
+        keys = maintenance.restore_keys(key, self.saved_keys)
+        if keys:
+            self.review("restore", keys=keys)
+
+    def uninstall_component(self):
+        key = self.inventory.currentItem().data(0, Qt.UserRole)
+        maintenance.review_component(self, (key,), "uninstall")
 
     def inventory_text(self):
         maintenance.fill(self)
@@ -829,6 +877,15 @@ class Manager(QMainWindow):
             if dialog.english != self.english:
                 self.language.setCurrentIndex(self.language.findData("en" if dialog.english else "de"))
             self.select(PACKAGES)
+            if dialog.finish_action == "manage":
+                for index in range(self.inventory.topLevelItemCount()):
+                    entry = self.inventory.topLevelItem(index)
+                    key = entry.data(0, Qt.UserRole)
+                    if key in self.managed_components or maintenance.restore_keys(key, self.saved_keys):
+                        self.inventory.setCurrentItem(entry)
+                        break
+                self.inventory.setFocus()
+                return
             if dialog.backup:
                 self.show_status("Sicherung · {}", str(dialog.backup))
             else:

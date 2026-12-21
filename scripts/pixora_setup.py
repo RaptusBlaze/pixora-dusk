@@ -1,10 +1,11 @@
 """First-run component picker and a read-only review before installation."""
+from pathlib import Path
 import shutil
 import subprocess
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFrame, QHBoxLayout,
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
                                QLabel, QPushButton, QRadioButton, QSizePolicy, QStackedWidget,
                                QTreeWidget, QVBoxLayout, QWidget)
 
@@ -215,15 +216,26 @@ class Setup(QDialog):
         self.menu_blocked = next((item.path for item in items if item.action == "blocked"), None)
         self.menu_current = bool(items) and all(item.action == "same" for item in items)
         self.menu_exists = bool(items) and items[0].path.is_file()
-        offer_menu = self.menu_blocked is None and not self.menu_current
+        self.can_move = bool(runtime.IMAGE_STAT and not parent.preview and not self.menu_blocked)
+        self.image_target = runtime.IMAGE
+        if self.can_move:
+            self.default_target = (Path.home() / "Applications").resolve() / runtime.IMAGE.name
+            self.image_target = self.default_target
+        offer_menu = self.menu_blocked is None and (not self.menu_current or self.can_move)
         self.launcher.setVisible(offer_menu)
-        self.launcher.setChecked(offer_menu)
+        self.launcher.setChecked(offer_menu and not self.menu_exists)
         self.launcher.setToolTip(str(runtime.IMAGE or ROOT))
         menu.addWidget(self.launcher)
         self.launcher_hint = label()
         self.launcher_hint.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        menu.addWidget(self.launcher_hint)
-        self.launcher.toggled.connect(self.launcher_hint.setVisible)
+        location = QHBoxLayout()
+        menu.addLayout(location)
+        location.addWidget(self.launcher_hint, 1)
+        self.folder = button(self.choose_folder)
+        self.keep = button(self.toggle_move)
+        location.addWidget(self.folder)
+        location.addWidget(self.keep)
+        self.launcher.toggled.connect(self.translate_launcher)
         self.review_page = QWidget()
         self.pages.addWidget(self.review_page)
         review = QVBoxLayout(self.review_page)
@@ -255,11 +267,14 @@ class Setup(QDialog):
         content.addWidget(self.info)
         buttons = QHBoxLayout()
         self.cancel = button(self.reject)
+        self.manage = button(lambda: self.finish("manage"))
+        self.has_installation = existing or bool(packages and (packages.entries or (theme.STATE / "settings.json").exists()))
         self.back = button(self.go_back)
         self.settings = button(lambda: self.finish("settings"))
         self.settings.hide()
         self.next = button(self.proceed, "apply")
         buttons.addWidget(self.cancel)
+        buttons.addWidget(self.manage)
         buttons.addStretch()
         buttons.addWidget(self.back)
         buttons.addWidget(self.settings)
@@ -382,8 +397,24 @@ class Setup(QDialog):
             self.hint.setText(("Eigene Auswahl · {} von {} Komponenten",
                                "Custom selection · {} of {} components")[self.english].format(len(selected), len(self.checks)))
 
+    def choose_folder(self):
+        start = self.image_target.parent
+        chosen = QFileDialog.getExistingDirectory(self, self.folder.text(),
+                                                  str(start if start.is_dir() else start.parent))
+        if chosen:
+            self.image_target = Path(chosen).resolve() / runtime.IMAGE.name
+            self.translate_launcher()
+
+    def toggle_move(self):
+        self.image_target = self.default_target if self.image_target == runtime.IMAGE else runtime.IMAGE
+        self.translate_launcher()
+
     def translate_launcher(self):
         en = self.english
+        moving = self.can_move and self.launcher.isChecked()
+        self.folder.setVisible(moving)
+        self.keep.setVisible(moving and (self.image_target != runtime.IMAGE or self.default_target != runtime.IMAGE))
+        self.launcher_hint.setVisible(self.launcher.isChecked() or self.launcher.isHidden())
         if self.menu_blocked:
             hint = ("Der Menüeintrag kann wegen eines Dateikonflikts nicht eingerichtet werden.",
                     "A file conflict prevents adding the menu entry.")[en]
@@ -396,12 +427,22 @@ class Setup(QDialog):
             self.launcher_hint.setText(hint)
             self.launcher_hint.setToolTip(str(self.menu_blocked))
             return
-        if self.menu_exists:
+        if self.menu_current:
+            caption = ("Speicherort des AppImage ändern", "Change AppImage location")
+        elif self.menu_exists:
             caption = ("Menüeintrag für den Theme Manager aktualisieren", "Update the Theme Manager menu entry")
         else:
             caption = ("Theme Manager zum Anwendungsmenü hinzufügen", "Add Theme Manager to the application menu")
         self.launcher.setText(caption[en])
-        if self.parent().preview:
+        if self.can_move:
+            self.folder.setText(("Ordner wählen …", "Choose folder …")[en])
+            if self.image_target != runtime.IMAGE:
+                hint = ("AppImage verschieben nach", "Move AppImage to")[en]
+                self.keep.setText(("Nicht verschieben", "Keep in place")[en])
+            else:
+                hint = ("AppImage bleibt am aktuellen Ort", "Keep AppImage at its current location")[en]
+                self.keep.setText(("Nach ~/Applications", "Move to ~/Applications")[en])
+        elif self.parent().preview:
             hint = ("Der Menüeintrag ist eine Verknüpfung. Pixora erstellt keine zweite Kopie des Managers.",
                     "The menu entry is a shortcut. Pixora does not create another copy of the manager.")[en]
         elif runtime.IMAGE:
@@ -411,12 +452,15 @@ class Setup(QDialog):
             hint = ("Der Menüeintrag benötigt den Pixora-Ordner. Bitte nicht verschieben oder löschen.",
                     "The menu entry needs the Pixora folder. Keep it in place.")[en]
         if not self.parent().preview:
-            location = str(runtime.IMAGE or ROOT)
+            location = str(self.image_target or ROOT)
+            if self.can_move and self.image_target.is_relative_to(Path.home()):
+                location = "~/" + str(self.image_target.relative_to(Path.home()))
             self.launcher_hint.ensurePolished()
-            hint += "\n" + self.launcher_hint.fontMetrics().elidedText(location, Qt.ElideMiddle, self.width() - 96)
-        self.launcher_hint.setIndent(0 if self.menu_current else 24)
+            width = self.width() - (422 if self.can_move else 96)
+            hint += "\n" + self.launcher_hint.fontMetrics().elidedText(location, Qt.ElideMiddle, width)
+        self.launcher_hint.setIndent(0 if self.launcher.isHidden() else 24)
         self.launcher_hint.setText(hint)
-        self.launcher_hint.setToolTip(self.launcher.toolTip())
+        self.launcher_hint.setToolTip(str(self.image_target or ROOT))
         self.launcher.setAccessibleDescription(hint)
 
     def translate(self):
@@ -453,6 +497,10 @@ class Setup(QDialog):
         self.back.setText(("Zurück", "Back")[en])
         self.back.setVisible(review)
         self.cancel.setText(("Abbrechen", "Cancel")[en])
+        self.manage.setVisible(self.has_installation and not review)
+        self.manage.setText(("Deaktivieren oder entfernen …", "Deactivate or uninstall …")[en])
+        self.manage.setToolTip(("Öffnet die Paketverwaltung. Die aktuelle Auswahl wird nicht gespeichert.",
+                                "Open Packages without saving this selection.")[en])
         self.next.setText(("Auswahl prüfen", "Review selection")[en])
         self.info.setText(("Pixora installiert oder aktualisiert die Auswahl. Abwählen löscht keine Dateien.",
                            "Pixora installs or updates your selection. Unchecking a component keeps its files.")[en])
@@ -477,6 +525,11 @@ class Setup(QDialog):
                              f"{count} selected   ·   New data about {size}   ·   Backup about {backup}")[en])
         self.files.clear()
         self.files.setHeaderLabels(("Vorgang", "Ziel") if not en else ("Action", "Destination"))
+        if plan.move:
+            entry = row(self.files, ("AppImage verschieben", "Move AppImage")[en], str(plan.move.target))
+            entry.setToolTip(0, str(plan.move.source))
+            for shortcut in plan.move.shortcuts:
+                row(self.files, name("relink", en), str(shortcut.path))
         for error in plan.errors:
             entry = row(self.files, name("blocked", en), self.translated(error))
             entry.setForeground(0, QColor("#ffaba5"))
@@ -503,7 +556,7 @@ class Setup(QDialog):
         if "lazyvim" in plan.components:
             text += (" LazyVim lädt Pixora beim nächsten Start.", " LazyVim will load Pixora at next start.")[en]
         self.tools.setText(text)
-        if any(i.action == "replace" for i in plan.files):
+        if plan.move or any(i.action == "replace" for i in plan.files):
             self.next.setText(("Änderungen übernehmen", "Apply changes")[en])
         elif any(i.action == "add" for i in plan.files):
             self.next.setText(("Installieren", "Install")[en])
@@ -532,7 +585,9 @@ class Setup(QDialog):
             lines.append(("Im Anwendungsmenü findest du den Pixora Theme Manager.",
                           "Find Pixora Theme Manager in the application menu.")[en])
             if runtime.IMAGE:
-                lines.append(self.launcher_hint.text())
+                lines.append(("Der Menüeintrag startet diese Datei. Bitte nicht verschieben oder löschen.",
+                              "The menu opens this file. Keep it at this location.")[en] + "\n" + str(runtime.IMAGE))
+                lines.extend(self.translated(w) for w in self.plan.warnings)
         elif runtime.IMAGE:
             lines.append(("Öffne das AppImage erneut, um den Theme Manager zu starten.",
                           "Open the AppImage again to start the Theme Manager.")[en])
@@ -568,7 +623,8 @@ class Setup(QDialog):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             if self.pages.currentIndex() == 0:
-                self.plan = actions.build("setup", keys=self.selected(), launcher=self.launcher.isChecked())
+                self.plan = actions.build("setup", keys=self.selected(), launcher=self.launcher.isChecked(),
+                                          image_target=self.image_target)
                 self.pages.setCurrentIndex(1)
                 self.translate()
                 self.back.setFocus()

@@ -16,13 +16,14 @@ PROBE = "from PySide6 import QtNetwork, QtQuickWidgets, QtSvg, QtWidgets"
 # Only the bundled entry point sets these. A checkout can itself be
 # launched from a terminal or IDE packaged as an unrelated AppImage.
 IMAGE = None
+IMAGE_STAT = None
 EXTRACT = False
 HOST_ENV = None
 
 
-def command(script):
-    if IMAGE:
-        return [str(IMAGE)] + (["--appimage-extract-and-run"] if EXTRACT else [])
+def command(script, image=None):
+    if image or IMAGE:
+        return [str(image or IMAGE)] + (["--appimage-extract-and-run"] if EXTRACT else [])
     return ["python3", "-B", str(script)]
 
 

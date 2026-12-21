@@ -30,10 +30,12 @@ changes the manager.
 
 ### First launch
 
-On Linux x86-64, save the [AppImage](../docs/appimage.md) to a permanent
-location, allow execution and open it. This is the Theme Manager with its
+On Linux x86-64, download the [AppImage](../docs/appimage.md), allow
+execution and open it. This is the Theme Manager with its
 own Python and Qt. First launch opens the setup assistant. Later launches
-open the manager directly. The menu points to this same file.
+open the manager directly. Adding the menu entry moves the AppImage to
+`~/Applications/` on confirmation. You can choose a different folder or
+keep the file in place. The menu points to this same file.
 
 #### From the desktop archive or a checkout
 
@@ -85,7 +87,9 @@ from the extracted source tree. You can reopen the assistant from
 
 For an existing installation, the assistant opens the component list directly.
 Pixora plans an installation or update for the selected components.
-Unchecking a component keeps its files. To **Repair** or **Reinstall**
+Unchecking a component keeps its files. **Deactivate or uninstall** opens
+**Packages** without saving pending choices. Select a component to review
+restoring its previous settings or removing its files. To **Repair** or **Reinstall**
 a component, select it under **Packages → Details and actions**.
 Existing icon links to this checkout are kept. A directory containing only local icon overrides blocks
 replacement. Deselect icons to leave it alone or use the

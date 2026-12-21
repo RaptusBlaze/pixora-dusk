@@ -188,6 +188,49 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(window.recover.isEnabled())
             self.assertEqual(target.read_text(), "custom")
 
+    def test_manage_from_setup_does_not_save_selection_and_reviews_both_actions(self):
+        from PySide6.QtCore import QSettings
+        from PySide6.QtWidgets import QDialog
+        from pixora_setup import Setup
+        from pixora_review import Review
+        from pixora_packages import NVIM
+        import pixora_actions as actions
+        import pixora_maintenance as maintenance
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, KITTY_CONFIG_DIRECTORY=tmp + "/kitty"), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING):
+            actions.execute(actions.build("setup", keys=("nvim",)))
+            window = self.manager(settings=QSettings(tmp + "/local.ini", QSettings.IniFormat))
+            self.addCleanup(window.close)
+
+            def manage(dialog):
+                dialog.pick(["icons"])
+                dialog.manage.click()
+                return dialog.result()
+
+            with patch.object(Setup, "exec", manage):
+                window.setup()
+            self.assertEqual(window.forms.currentIndex(), self.packages_page)
+            self.assertEqual(self.theme.packages().selection(), ("nvim",))
+            self.assertFalse(window.deactivate.isEnabled())
+            self.assertTrue(window.uninstall.isEnabled())
+            with patch.object(Review, "exec", return_value=QDialog.Rejected):
+                window.uninstall.click()
+            self.assertTrue((self.theme.DATA / NVIM).is_file())
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                window.uninstall.click()
+            self.assertFalse((self.theme.DATA / NVIM).exists())
+            self.assertFalse(window.uninstall.isEnabled())
+            window.saved_keys = {"screen-3", "icons", "cursor"}
+            window.inventory.setCurrentItem(window.inventory.topLevelItem(0))
+            self.assertTrue(window.deactivate.isEnabled())
+            with patch.object(window, "review") as review:
+                window.deactivate.click()
+                review.assert_called_once_with("restore", keys=["icons"])
+            self.assertEqual(maintenance.restore_keys("wallpapers", window.saved_keys), ["screen-3"])
+
     def test_package_details_and_opt_in_updates(self):
         import hashlib
         import io

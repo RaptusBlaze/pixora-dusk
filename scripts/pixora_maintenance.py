@@ -10,6 +10,7 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QMessageBox,
                                QProgressBar, QPushButton, QTextBrowser, QTreeWidget, QVBoxLayout)
 
+import pixora_actions as actions
 import pixora_maintenance_data as data
 import pixora_runtime as runtime
 import pixora_theme as theme
@@ -68,6 +69,16 @@ def inventory(manager, packages):
             status = ("Unverwaltet", "Unmanaged")
         manager.groups[key] = (status, versions, group, needed)
     manager.local_build = packages.build
+    manager.managed_components = data.managed_groups(packages)
+
+
+def restore_keys(component, saved):
+    """Only offer to undo settings recorded for this particular component."""
+    if component == "wallpapers":
+        return sorted(k for k in saved if k.startswith("screen-"))
+    keys = {"kvantum": ("kvantum", "widget"), "plasma": (*actions.ACTIVATION["plasma"], "accent_color"),
+            "kitty": ("kitty", "variant"), "p10k": ("p10k",)}.get(component, actions.ACTIVATION.get(component, ()))
+    return [k for k in keys if k in saved]
 
 
 def release_status(status, builds, info):
@@ -106,7 +117,7 @@ def fill(manager):
         entry.setToolTip(1, "\n".join(manager.translate(i) for i in needed) or status[en])
         entry.setToolTip(2, "\n".join(versions) or "—")
         entry.setToolTip(3, info.url if info else str(runtime.IMAGE or ROOT))
-        if selected == key or (not selected and key == "icons"):
+        if selected == key or (not selected and key == next(iter(manager.managed_components), "icons")):
             tree.setCurrentItem(entry)
 
 

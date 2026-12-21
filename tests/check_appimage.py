@@ -37,7 +37,7 @@ def exercise():
         dialog.show()
         QApplication.processEvents()
         assert dialog.desktop.isChecked() and dialog.launcher.isChecked()
-        assert dialog.launcher_hint.toolTip() == str(Path.cwd() / "Pixora Dusk.AppImage")
+        assert dialog.launcher_hint.toolTip() == str(Path.home() / "Applications/Pixora Dusk.AppImage")
         assert "Pixora Dusk.AppImage" in dialog.launcher_hint.text()
         dialog.next.click()
         assert dialog.pages.currentWidget() == dialog.review_page, dialog.info.text()
@@ -54,7 +54,7 @@ def exercise():
         import pixora_runtime as runtime
         import pixora_theme as theme
         assert seen == (["setup"] if fresh else [])
-        assert runtime.IMAGE == Path.cwd() / "Pixora Dusk.AppImage"
+        assert runtime.IMAGE == Path.home() / "Applications/Pixora Dusk.AppImage"
         assert runtime.HOST_ENV["QT_STYLE_OVERRIDE"] == "test-host-style"
         assert "QT_STYLE_OVERRIDE" not in os.environ
         window, = [w for w in app.topLevelWidgets() if isinstance(w, QMainWindow)]
@@ -142,6 +142,9 @@ def check(image, work, platform, mounted):
             "import runpy,sys; runpy.run_path(sys.argv.pop())['exercise']()", Path(__file__).resolve(),
             environment=dict(env, APPDIR=str(target), APPIMAGE=str(app)))
         if not attempt:
+            assert not app.exists()
+            app = home / "Applications" / app.name
+            command[0] = str(app)
             run("desktop-file-validate", menu)
             run("desktop-file-validate", schedule)
             for path, tail in ((menu, []), (schedule, ["--watch"]), (dolphin, ["--folder", "blue", "%f"])):

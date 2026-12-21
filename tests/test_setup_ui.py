@@ -15,8 +15,10 @@ class SetupUiTest(unittest.TestCase):
         except ImportError:
             raise unittest.SkipTest("The optional setup dialog requires PySide6")
         scripts = Path(__file__).resolve().parents[1] / "scripts"
-        with patch.object(sys, "path", [str(scripts), *sys.path]):
-            import pixora_setup
+        path = patch.object(sys, "path", [str(scripts), *sys.path])
+        path.start()
+        cls.addClassCleanup(path.stop)
+        import pixora_setup
         cls.ui = pixora_setup
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
@@ -130,7 +132,34 @@ class SetupUiTest(unittest.TestCase):
         self.assertEqual(dialog.next.text(), "Apply changes")
         self.assertEqual(destination.read_bytes(), b"")
 
-    def test_appimage_path_is_explained_only_when_adding_a_shortcut(self):
+    def test_move_options_and_review_do_not_change_files_until_confirmed(self):
+        image = Path.home() / "Pixora.AppImage"
+        image.write_bytes(b"image")
+        image.chmod(0o755)
+        with patch.multiple(self.ui.runtime, IMAGE=image, IMAGE_STAT=image.stat()):
+            dialog = self.dialog(("nvim",))
+            self.assertIn("~/Applications/", dialog.launcher_hint.text())
+            dialog.launcher.click()
+            self.assertTrue(dialog.folder.isHidden())
+            dialog.launcher.click()
+            dialog.keep.click()
+            self.assertEqual(dialog.image_target, image)
+            dialog.next.click()
+            self.assertIsNone(dialog.plan.move)
+            dialog.back.click()
+            target = Path.home() / "Apps"
+            target.mkdir()
+            with patch.object(self.ui.QFileDialog, "getExistingDirectory", return_value=str(target)):
+                dialog.folder.click()
+            dialog.next.click()
+            self.assertEqual(dialog.plan.move.target, target / image.name)
+            self.assertTrue(image.is_file())
+            dialog.next.click()
+            self.assertEqual(dialog.pages.currentWidget(), dialog.finished_page, dialog.info.text())
+            self.assertIn(str(target / image.name), dialog.details.text())
+            self.assertFalse(image.exists())
+
+    def test_extracted_app_is_not_moved_when_adding_a_shortcut(self):
         image = Path.home() / "My Applications/Pixora Dusk.AppImage"
         with patch.object(self.ui.runtime, "IMAGE", image):
             dialog = self.dialog(("nvim",))

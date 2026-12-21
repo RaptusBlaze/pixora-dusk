@@ -5,8 +5,9 @@ The site shows the actual file sizes, source commit, base version and build
 date. Choose **DE** or **EN** to change languages.
 
 - **[Pixora Theme Manager](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage)**
-  for KDE Plasma 6 on Linux x86-64. Keep the file in a permanent location,
-  allow execution and open it. First launch opens setup. Use the same
+  for KDE Plasma 6 on Linux x86-64. Allow execution and open it. First
+  launch opens setup. For the optional menu entry, setup offers to move
+  the file to `~/Applications/` or a folder of your choice. Use the same
   application for later adjustments. Python and Qt are included.
   [AppImage guide and FUSE help](appimage.md)
 - **[Icons only](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz)**

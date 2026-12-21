@@ -8,6 +8,17 @@ contain files from multiple versions when other components share resources.
 
 ## Local actions
 
+From setup, **Deactivate or uninstall** opens **Packages** without saving
+pending selections. Select a row to see the available actions.
+
+- **Deactivate** reviews the previous settings saved by Pixora. If you
+  activated a theme manually, switch back in KDE System Settings or the
+  relevant application first.
+- **Uninstall** previews removal of the selected component. Active,
+  shared and edited files are protected.
+- **More actions → Uninstall local packages** reviews all managed changes.
+  The AppImage itself stays in its folder.
+
 Select a row and open **Details and actions** or double-click the row.
 The preview lists destinations and any required tools. Review the proposed
 changes before confirming.

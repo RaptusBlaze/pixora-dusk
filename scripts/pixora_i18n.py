@@ -60,6 +60,13 @@ EXTRA_NOTES = {
 }
 
 ENGLISH = {
+    "Bitte zuerst unter „Farben“ den Zeitplan ausschalten.": "Turn off the schedule under Colors first.",
+    "Am Ziel liegt bereits eine Datei. Wähle einen anderen Ordner oder behalte den aktuellen Speicherort.":
+        "A file already exists there. Choose another folder or keep the current location.",
+    "Das AppImage kann hier nicht verschoben werden. Wähle einen anderen Ordner oder behalte den aktuellen Speicherort.":
+        "Cannot move this AppImage here. Choose another folder or keep the current location.",
+    "Die ursprüngliche Datei wurde nicht entfernt.": "The original file was not removed.",
+    "Der Zeitplan startet bei der nächsten Anmeldung.": "The schedule will start at next sign-in.",
     "Sprache": "Language",
     "Aussehen": "Appearance",
     "Programme": "Applications",

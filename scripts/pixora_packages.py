@@ -51,21 +51,40 @@ def desktop_path(path, *, command=False):
     return value.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
 
 
-def desktop_exec(script):
+def desktop_exec(script, image=None):
     return " ".join(f'"{desktop_path(arg, command=True)}"' if os.path.isabs(arg) else arg
-                    for arg in runtime.command(script))
+                    for arg in runtime.command(script, image))
 
 
-DESKTOP_ENTRY = f"""[Desktop Entry]
+def desktop_entry(image=None, *, checkout=None):
+    if checkout:
+        command = f'python3 -B "{desktop_path(checkout / "scripts/theme-manager.py", command=True)}"'
+        icon = desktop_path(checkout / "favicon.svg")
+    else:
+        command = desktop_exec(ROOT / "scripts/theme-manager.py", image)
+        icon = "org.pixora.ThemeManager" if image or runtime.IMAGE else desktop_path(APP_ICON)
+    return f"""[Desktop Entry]
 Type=Application
 Name=Pixora Theme Manager
 Comment=Manage Pixora desktop settings
 Comment[de]=Pixora-Design und Hintergrund einrichten
-Exec={desktop_exec(ROOT / "scripts/theme-manager.py")}
-Icon={"org.pixora.ThemeManager" if runtime.IMAGE else desktop_path(APP_ICON)}
+Exec={command}
+Icon={icon}
 Categories=Settings;DesktopSettings;
 Terminal=false
 """
+
+
+def checkout_launcher(path):
+    """Only offer migration for the exact unedited source launcher."""
+    if not runtime.IMAGE or not path.is_file() or path.is_symlink() or path.stat().st_size > 16384:
+        return False
+    content = path.read_bytes()
+    match = re.search(rb"^Icon=(/[^\n]+)/favicon\.svg$", content, re.M)
+    return bool(match and content == desktop_entry(checkout=Path(os.fsdecode(match[1]))).encode())
+
+
+DESKTOP_ENTRY = desktop_entry()
 OLD_DESKTOP_ENTRY = DESKTOP_ENTRY.replace(
     f"Icon={desktop_path(APP_ICON)}",
     f"Icon={desktop_path(ROOT)}/kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg")
@@ -180,6 +199,7 @@ def valid_entry(entry):
 class Packages:
     def __init__(self, data, state, kitty, *, source=ROOT, build=None):
         self.data, self.kitty = data, kitty
+        self.image = runtime.IMAGE
         self.source = source
         self.build = build or pixora_version.current()
         self.config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -263,7 +283,7 @@ class Packages:
         path = item.path
         if item.action == "same" and not runtime.IMAGE:
             return
-        if item.action == "replace" and not self.managed(LAUNCHER, path):
+        if not runtime.IMAGE and item.action == "replace" and not self.managed(LAUNCHER, path):
             # Migrate the exact legacy launcher without claiming an unmanaged file.
             with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
                 updated = Path(tmp) / path.name
@@ -284,12 +304,18 @@ class Packages:
             # overwrite it with a link to itself.
             return Item(name, path, "same", old)
         if name == LAUNCHER:
-            new = file_digest(DESKTOP_ENTRY.encode())
+            new = file_digest(desktop_entry(self.image).encode())
             if old == new:
                 action = "same"
             elif not old:
                 action = "add"
+            elif (self.image != runtime.IMAGE and self.managed(name, path)
+                  and old == self.entries[name]["digest"] == file_digest(desktop_entry().encode())):
+                # The old shortcut would point at a file that has moved. Keep
+                # the original pre-Pixora backup, never offer this path as undo.
+                action = "relink"
             elif not path.is_symlink() and (old == file_digest(OLD_DESKTOP_ENTRY.encode()) or
+                                           (name not in self.entries and checkout_launcher(path)) or
                                            (self.managed(name, path) and old == self.entries[name]["digest"])):
                 action = "replace"
             else:
@@ -473,7 +499,7 @@ class Packages:
         if item.action == "rollback":
             copy_item(item.backup, stage)
         elif name == LAUNCHER:
-            stage.write_text(DESKTOP_ENTRY)
+            stage.write_text(desktop_entry(self.image))
         elif name in self.links and item.new is None:
             stage.symlink_to(self.links[name])
         elif name in kvantum.STYLES:
@@ -484,7 +510,7 @@ class Packages:
         if item.new is not None and new != item.new:
             raise RuntimeError(f"Changed · {name}")
         entry = self.entries[name].copy() if self.managed(name, path) else {}
-        if item.old:
+        if item.old and item.action != "relink":
             if self.backup is None:
                 self.data.mkdir(parents=True, exist_ok=True)
                 self.backup = Path(tempfile.mkdtemp(prefix="pixora-backup-", dir=self.data))
@@ -624,7 +650,7 @@ class Packages:
                     action = "foreign"
             elif name == LAUNCHER:
                 if (not path.is_symlink() and path.is_file()
-                        and path.read_bytes() in (DESKTOP_ENTRY.encode(), OLD_DESKTOP_ENTRY.encode())):
+                        and path.read_bytes() in (desktop_entry(self.image).encode(), OLD_DESKTOP_ENTRY.encode())):
                     action = "remove" if legacy else "legacy"
                 else:
                     action = "foreign"
