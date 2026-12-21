@@ -22,7 +22,7 @@ case "${1:---enable}" in
             echo "This Plasma installation does not match the supported logout layout." >&2
             exit 1
         fi
-        for package in plasma/shells/org.pixora.dusk plasma/wallpapers/org.pixora.twilight; do
+        for package in plasma/shells/org.pixora.dusk plasma/wallpapers/org.pixora.daycycle; do
             diff -qr --no-dereference "$package" "$data/$package" || {
                 echo "Install the matching Pixora package first: $package" >&2
                 exit 1

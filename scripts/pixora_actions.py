@@ -237,8 +237,17 @@ def protected_files(values, screens):
                         and Path(n).name in content)
             if "org.pixora.dashboard" in content:
                 keep.update(n for n in PACKAGES if n.startswith("ksysguard/"))
-    if (theme.DATA / "dbus-1/services/org.kde.LogoutPrompt.service").exists():
-        keep.add("plasma/shells/org.pixora.dusk")
+    service = theme.DATA / "dbus-1/services/org.kde.LogoutPrompt.service"
+    if service.is_file() and b"PLASMA_DEFAULT_SHELL=org.pixora.dusk" in service.read_bytes():
+        shell = "plasma/shells/org.pixora.dusk"
+        keep.add(shell)
+        # Older installed shells import Twilight and use its four static crops.
+        logout = theme.DATA / shell / "contents/logout/Logout.qml"
+        if logout.is_file() and b"org.pixora.twilight" in logout.read_bytes():
+            keep.add("plasma/wallpapers/org.pixora.twilight")
+            keep.update(n for n in PACKAGES if n.startswith("wallpapers/PixoraDusk"))
+        else:
+            keep.add("plasma/wallpapers/" + theme.CYCLE)
     return keep
 
 

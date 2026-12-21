@@ -18,6 +18,32 @@ PARTS = "topleft top topright left center right bottomleft bottom bottomright".s
 
 
 class PlasmaStyleTest(unittest.TestCase):
+    def test_logout_requires_matching_daycycle_assets(self):
+        script = ROOT / "scripts/enable-logout.sh"
+        shell = Path("plasma/shells/org.pixora.dusk")
+        cycle = Path("plasma/wallpapers/org.pixora.daycycle")
+        service = Path("dbus-1/services/org.kde.LogoutPrompt.service")
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "data"
+            env = dict(os.environ, HOME=tmp, XDG_DATA_HOME=str(data))
+            shutil.copytree(ROOT / "kde" / shell, data / shell)
+            missing = subprocess.run([script, "--enable"], env=env, capture_output=True, text=True)
+            if "does not match the supported logout layout" in missing.stderr:
+                self.skipTest("Requires the supported Plasma logout layout")
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn(str(cycle), missing.stderr)
+            self.assertFalse((data / service).exists())
+            shutil.copytree(ROOT / "kde" / cycle, data / cycle)
+            night = cycle / "contents/images/panorama-night.png"
+            (data / night).write_bytes(b"damaged")
+            mismatch = subprocess.run([script, "--enable"], env=env, capture_output=True, text=True)
+            self.assertNotEqual(mismatch.returncode, 0)
+            self.assertIn(str(cycle), mismatch.stderr)
+            self.assertFalse((data / service).exists())
+            shutil.copyfile(ROOT / "kde" / night, data / night)
+            subprocess.run([script, "--enable"], env=env, check=True)
+            self.assertEqual((data / service).read_bytes(), (ROOT / "kde" / service).read_bytes())
+
     def test_logout_is_opt_in(self):
         shell = Path("plasma/shells/org.pixora.dusk")
         metadata = json.loads((ROOT / "kde" / shell / "metadata.json").read_text())

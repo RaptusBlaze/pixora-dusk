@@ -231,6 +231,39 @@ class ReviewTest(unittest.TestCase):
                     self.assertEqual(self.conf.read_bytes(),
                                      b"font_size 12" + (ending or "\n").encode() + b"background_opacity 0.62\n")
 
+    def install_logout(self):
+        actions.execute(actions.build("setup", keys=["wallpapers"]))
+        service = "dbus-1/services/org.kde.LogoutPrompt.service"
+        path = theme.DATA / service
+        path.parent.mkdir(parents=True)
+        path.write_bytes((theme.ROOT / "kde" / service).read_bytes())
+        return path, "plasma/shells/org.pixora.dusk"
+
+    def test_active_logout_keeps_installed_shell_and_wallpaper_until_disabled(self):
+        from pixora_maintenance_data import scope
+        path, shell = self.install_logout()
+        cycle = "plasma/wallpapers/org.pixora.daycycle"
+        scoped = scope(["wallpapers"], "uninstall")
+        self.assertIn(str(theme.DATA / cycle), scoped.errors)
+        plan = actions.build("remove")
+        self.assertEqual({i.name for i in plan.files if i.action == "used"}, {shell, cycle})
+        actions.execute(plan)
+        self.assertTrue((theme.DATA / shell / "contents/logout/Logout.qml").is_file())
+        self.assertTrue((theme.DATA / cycle / "contents/ui/Daycycle.qml").is_file())
+        path.write_text("unrelated logout service")
+        actions.execute(actions.build("remove"))
+        self.assertFalse((theme.DATA / shell).exists() or (theme.DATA / cycle).exists())
+        self.assertEqual(path.read_text(), "unrelated logout service")
+
+    def test_legacy_logout_keeps_twilight_and_static_crops(self):
+        _, shell = self.install_logout()
+        logout = theme.DATA / shell / "contents/logout/Logout.qml"
+        logout.write_text('import "../../../../wallpapers/org.pixora.twilight/contents/ui" as Pixora')
+        used = {i.name for i in actions.build("remove").files if i.action == "used"}
+        self.assertEqual(used, {shell, "plasma/wallpapers/org.pixora.twilight", "wallpapers/PixoraDusk",
+                                "wallpapers/PixoraDuskPortrait", "wallpapers/PixoraDuskPanoramaLeft",
+                                "wallpapers/PixoraDuskPanoramaRight"})
+
     def test_uninstall_skips_redirected_kitty_and_preserves_referenced_files(self):
         actions.execute(actions.build("install"))
         keys = ("kitty", *theme.KITTY_EXTRAS)
