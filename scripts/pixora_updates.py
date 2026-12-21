@@ -85,6 +85,10 @@ def unpack(info, content, target):
             seen.add(path)
             if len(path.parts) < 2 or path.parts[1] not in ROOTS:
                 continue
+            # Only install-login.py handles this system greeter. Its shared
+            # artwork links do not belong in per-user update transactions.
+            if path.parts[1:5] == ("kde", "plasma", "wallpapers", "org.pixora.login"):
+                continue
             dest = target.joinpath(*path.parts[1:])
             if member.isdir():
                 dest.mkdir(parents=True, exist_ok=True)

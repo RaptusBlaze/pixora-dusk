@@ -72,6 +72,21 @@ class UpdateTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 updates.release("development", bad)
 
+    def test_skip_system_greeter_but_keep_desktop_wallpapers(self):
+        wallpapers = "kde/plasma/wallpapers/"
+        login = wallpapers + "org.pixora.login"
+        daycycle = wallpapers + "org.pixora.daycycle/contents/"
+        content = archive((login + "/metadata.json", b"greeter"),
+                          (login + "/contents/images", "../../org.pixora.daycycle/contents/images"),
+                          (daycycle + "images/wide-dawn.png", b"dawn"))
+        for channel in updates.CHANNELS:
+            with self.subTest(channel=channel):
+                source = self.unpack(content, channel)
+                self.assertFalse((source / login).exists())
+                self.assertEqual((source / daycycle / "images/wide-dawn.png").read_bytes(), b"dawn")
+        with self.assertRaises(ValueError):
+            self.unpack(archive((login + "-other/contents/images", "../../org.pixora.daycycle/contents/images")))
+
     def test_unsafe_archive_members(self):
         for item in (("../outside", b"file"), ("pixora/index.theme", b"duplicate"),
                      ("pixora/link", "../../etc/passwd"), ("pixora/link", "/etc/passwd"),
