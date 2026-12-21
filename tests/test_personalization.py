@@ -68,6 +68,23 @@ class PersonalTest(TemporaryHome):
                          [("palette", "BreezeLight"), ("palette", "PixoraDusk")])
         self.assertFalse(data.preferences()["automatic"])
 
+    def test_service_entries_quote_checkout_paths_and_keep_dolphin_argument(self):
+        source = self.home / 'Pixora 100% "%f" $HOME'
+        with patch.object(data, "__file__", str(source / "timer.py")), \
+             patch.object(folders, "__file__", str(source / "folder.py")):
+            data.apply_integrations(data.integration_plan(data.SCHEDULE, True, True))
+            self.assertTrue(data.preferences()["automatic"])
+            self.assertTrue(data.preferences()["dolphin"])
+            services = data.service_entries()
+            for key, (path, _) in services.items():
+                lines = [line for line in path.read_text().splitlines() if line.startswith("Exec=")]
+                self.assertTrue(lines)
+                for line in lines:
+                    self.assertIn(r'Pixora 100%% \\"%%f\\" \\$HOME/', line)
+                    self.assertTrue(line.endswith(" %f" if key == "dolphin" else " --watch"))
+            data.apply_integrations(data.cleanup_plan())
+            self.assertFalse(any(path.exists() for path, _ in services.values()))
+
     def test_dolphin_and_autostart_reject_conflicts_and_stale_review(self):
         services = data.service_entries()
         command, content = services["dolphin"]

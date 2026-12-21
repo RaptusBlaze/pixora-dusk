@@ -13,7 +13,7 @@ import time
 import folder_colors as folders
 import pixora_actions as actions
 import pixora_theme as theme
-from pixora_packages import component_selection
+from pixora_packages import component_selection, desktop_path
 from pixora_personal_folder import destination, service_menu, store
 
 SCHEDULE = {"day": "07:00", "night": "19:00", "palette": "PixoraDusk"}
@@ -99,10 +99,7 @@ def load_configuration(path):
 
 def service_entries():
     config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
-    script = Path(__file__).resolve()
-    # Exec field codes and shell metacharacters must not come from the checkout name.
-    if not str(script).isprintable() or any(ch in str(script) for ch in '%"$`\\'):
-        raise ValueError(str(script))
+    script = desktop_path(Path(__file__).resolve(), command=True)
     autostart = f"""[Desktop Entry]
 Type=Application
 Name=Pixora day and night
