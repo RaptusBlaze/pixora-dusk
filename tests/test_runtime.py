@@ -19,7 +19,8 @@ class RuntimeTest(unittest.TestCase):
         self.env = self.cache / "pixora" / f"manager-{sys.implementation.cache_tag}"
         self.python = self.env / "bin/python"
         self.args = ["scripts/theme-manager.py", "--setup"]
-        for mock in (patch.dict(os.environ, XDG_CACHE_HOME=str(self.cache), LANGUAGE="de_DE:en"),
+        for mock in (patch.dict(os.environ, XDG_CACHE_HOME=str(self.cache), LANGUAGE="de_DE:en",
+                                DISPLAY="", WAYLAND_DISPLAY=""),
                      patch.dict(sys.modules, {"PySide6": None}), patch.object(sys, "argv", self.args)):
             mock.start()
             self.addCleanup(mock.stop)

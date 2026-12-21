@@ -7,11 +7,11 @@ ACCENTS = ("PixoraDusk", "PixoraEmber", "PixoraMint")
 STYLES = tuple("Kvantum/" + accent for accent in ACCENTS)
 
 
-def files(accent):
+def files(accent, kde=KDE):
     if accent not in ACCENTS:
         raise ValueError(accent)
     scheme = configparser.ConfigParser(interpolation=None)
-    scheme.read(KDE / "color-schemes" / (accent + ".colors"))
+    scheme.read(kde / "color-schemes" / (accent + ".colors"))
     selection = scheme["Colors:Selection"]
 
     def rgb(key):
@@ -19,7 +19,7 @@ def files(accent):
 
     result = {}
     for suffix in (".kvconfig", ".svg"):
-        text = (KDE / STYLES[0] / ("PixoraDusk" + suffix)).read_text()
+        text = (kde / STYLES[0] / ("PixoraDusk" + suffix)).read_text()
         if accent != "PixoraDusk":
             text = (text.replace("Pixora Dusk", "Pixora " + accent[6:])
                     .replace("#365982", rgb("BackgroundNormal"))
@@ -29,7 +29,7 @@ def files(accent):
     return result
 
 
-def write(directory, accent):
+def write(directory, accent, kde=KDE):
     directory.mkdir(parents=True)
-    for name, content in files(accent).items():
+    for name, content in files(accent, kde).items():
         (directory / name).write_bytes(content)

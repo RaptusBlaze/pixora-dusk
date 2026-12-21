@@ -1,7 +1,8 @@
 """Plan user-local package changes. Never derive deletion targets from a receipt."""
 import argparse
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import subprocess
 import tempfile
 
 import pixora_kvantum as kvantum
+import pixora_version
 
 ROOT = Path(__file__).resolve().parents[1]
 KDE_GROUPS = {}
@@ -71,6 +73,10 @@ def component_selection(names):
     return tuple(n for n in COMPONENTS if n in selected)
 
 
+def file_digest(content):
+    return hashlib.sha256(b".\0F" + hashlib.sha256(content).digest()).hexdigest()
+
+
 def save_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
@@ -121,6 +127,7 @@ class Item:
     old: str | None
     new: str | None = None
     backup: Path | None = None
+    build: dict | None = None
 
 
 def copy_item(source, dest):
@@ -133,8 +140,10 @@ def copy_item(source, dest):
 
 
 class Packages:
-    def __init__(self, data, state, kitty):
+    def __init__(self, data, state, kitty, *, source=ROOT, build=None):
         self.data, self.kitty = data, kitty
+        self.source = source
+        self.build = build or pixora_version.current()
         self.config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
         self.receipt = state / "packages.json"
         self.choice = state / "components.json"
@@ -143,12 +152,19 @@ class Packages:
                       **{f"icons/{name}": ROOT / name for name in ICONS}}
         self.backup = None
 
+    def asset(self, name):
+        source = package_source(name)
+        if self.source == ROOT:
+            return source
+        return self.source / source.relative_to(ROOT)
+
     def selection(self):
         if self.choice.is_symlink():
             raise ValueError(str(self.choice))
         if not self.choice.exists():
             return None
-        return component_selection(json.loads(self.choice.read_text()))
+        names = json.loads(self.choice.read_text())
+        return () if names == [] else component_selection(names)
 
     def destination(self, name):
         if name == CURSOR:
@@ -222,22 +238,36 @@ class Packages:
         if not self.safe_parent(name, path):
             return Item(name, path, "blocked", None)
         old = digest(path)
+        if name == LAUNCHER:
+            new = file_digest(DESKTOP_ENTRY.encode())
+            if old == new:
+                action = "same"
+            elif not old:
+                action = "add"
+            elif not path.is_symlink() and (old == file_digest(OLD_DESKTOP_ENTRY.encode()) or
+                                           (self.managed(name, path) and old == self.entries[name]["digest"])):
+                action = "replace"
+            else:
+                action = "blocked"
+            return Item(name, path, action, old, new)
         if name in self.links and (not copy_icon or path.is_symlink()):
             target = self.links[name]
             same = path.is_symlink() and os.readlink(path) == str(target)
+            if self.source != ROOT and name in ICON_FILES:
+                same = False
             action = "same" if same else "blocked" if old else "add"
             return Item(name, path, action, old)
         if name in kvantum.STYLES:
             # Hash the expected two-file directory without writing during review.
             expected = hashlib.sha256(b".\0D")
-            for filename, content in sorted(kvantum.files(path.name).items()):
+            for filename, content in sorted(kvantum.files(path.name, self.source / "kde").items()):
                 expected.update(os.fsencode(filename) + b"\0F" + hashlib.sha256(content).digest())
             new = expected.hexdigest()
             action = "add" if not old else "same" if old == new else "blocked"
             if action == "blocked" and self.managed(name, path) and old == self.entries[name]["digest"]:
                 action = "replace"
             return Item(name, path, action, old, new)
-        source = package_source(name)
+        source = self.asset(name)
         new = digest(source)
         if not new or path.is_symlink() or (old and path.is_dir() != source.is_dir()):
             action = "blocked"
@@ -255,10 +285,31 @@ class Packages:
             action = "replace"
         return Item(name, path, action, old, new)
 
-    def install_plan(self, icons=False, *, extras=True, components=None):
+    def install_plan(self, icons=False, *, extras=True, components=None, mode="update", launcher=False):
         if components is not None:
-            names = dict.fromkeys(name for key in component_selection(components) for name in COMPONENTS[key])
-            return [self.inspect(name, copy_icon=name in ICON_FILES) for name in names]
+            if mode not in ("update", "repair", "reinstall"):
+                raise ValueError(mode)
+            groups = component_selection(components) if components else ()
+            names = dict.fromkeys(name for key in groups for name in COMPONENTS[key])
+            if launcher:
+                names[LAUNCHER] = None
+            items = []
+            for name in names:
+                item = self.inspect(name, copy_icon=name in ICON_FILES)
+                owned = self.managed(name, item.path)
+                if (owned and mode == "update" and self.source == ROOT and item.action == "replace"
+                        and self.entries[name]["digest"] == item.old
+                        and (self.entries[name].get("build") or {}).get("channel")):
+                    # Activation and local refresh must not undo an explicit online update.
+                    continue
+                if mode == "repair" and item.action == "replace" and name != LAUNCHER:
+                    # Preserve local additions and intact files from a different release.
+                    if not owned or self.entries[name]["digest"] == item.old:
+                        continue
+                if mode == "reinstall" and item.action == "same" and owned and item.new:
+                    item = replace(item, action="replace")
+                items.append(item)
+            return items
         names = (PACKAGES if extras else KDE_PACKAGES) + [CURSOR]
         if extras and (shutil.which("kitty") or self.kitty.is_dir()):
             names.extend(KITTY_PALETTES.values())
@@ -289,20 +340,20 @@ class Packages:
 
     @staticmethod
     def mime_changes(items):
-        return any(item.name in MIME_FILES and item.action in ("add", "replace", "remove", "restore", "recover")
+        return any(item.name in MIME_FILES and item.action in ("add", "replace", "remove", "restore", "recover", "rollback")
                    for item in items)
 
     def update_mime(self):
         subprocess.run(["update-mime-database", str(self.data / "mime")], check=True,
                        capture_output=True, timeout=30)
 
-    def install(self, items, update=False, *, selection=None):
+    def install(self, items, update=False, *, selection=None, mode="update", launcher=False, progress=None):
         items = list(items)
         if selection is not None:
             selection = component_selection(selection)
             if self.choice.is_symlink():
                 raise RuntimeError(f"Conflict · {self.choice}")
-            if items != self.install_plan(components=selection):
+            if items != self.install_plan(components=selection, mode=mode, launcher=launcher):
                 raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
         errors = self.problems(items)
         if errors:
@@ -313,7 +364,7 @@ class Packages:
             copy_icon = item.name in ICON_FILES and item.new is not None
             if selection is None and self.inspect(item.name, copy_icon=copy_icon) != item:
                 raise RuntimeError(f"Changed · {item.path}")
-        self._commit([i for i in items if i.action != "same"], selection)
+        self._commit(items, selection, progress)
 
     def verified_backup(self, name, record):
         folder = record.get("backup", "")
@@ -328,7 +379,7 @@ class Packages:
     def recovery_plan(self):
         """Only offer the last group of replacements, at known destinations."""
         items = []
-        for name in dict.fromkeys(n for group in COMPONENTS.values() for n in group):
+        for name in dict.fromkeys([LAUNCHER, *(n for group in COMPONENTS.values() for n in group)]):
             entry = self.entries.get(name, {})
             if "recent" not in entry:
                 continue
@@ -341,10 +392,10 @@ class Packages:
                               entry["recent"]["previous"], backup))
         return items
 
-    def recover(self, items):
+    def recover(self, items, progress=None):
         if not items or self.recovery_plan() != items or any(i.action != "recover" for i in items):
             raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
-        self._commit(items)
+        self._commit(items, progress=progress)
 
     def _prepare(self, item, stage):
         name, path = item.name, item.path
@@ -358,6 +409,7 @@ class Packages:
                 raise RuntimeError(f"Backup · {path}")
             if item.action == "recover" and record["managed"]:
                 entry["digest"] = record["previous"]
+                entry["build"] = record.get("build")
                 del entry["recent"]
             else:
                 del self.entries[name]
@@ -365,12 +417,16 @@ class Packages:
         if item.action == "remove":
             self.entries.pop(name, None)
             return
-        if name in self.links and item.new is None:
+        if item.action == "rollback":
+            copy_item(item.backup, stage)
+        elif name == LAUNCHER:
+            stage.write_text(DESKTOP_ENTRY)
+        elif name in self.links and item.new is None:
             stage.symlink_to(self.links[name])
         elif name in kvantum.STYLES:
-            kvantum.write(stage, path.name)
+            kvantum.write(stage, path.name, self.source / "kde")
         else:
-            copy_item(package_source(name), stage)
+            copy_item(self.asset(name), stage)
         new = digest(stage)
         if item.new is not None and new != item.new:
             raise RuntimeError(f"Changed · {name}")
@@ -387,13 +443,15 @@ class Packages:
             if digest(prior) != item.old:
                 raise RuntimeError(f"Backup · {path}")
             managed = entry.get("digest") == item.old
-            entry["recent"] = dict(backup=self.backup.name, previous=item.old, managed=managed)
+            entry["recent"] = dict(backup=self.backup.name, previous=item.old, managed=managed,
+                                   build=entry.get("build") if managed else None)
             if not managed:
                 entry.update(backup=self.backup.name, previous=item.old)
-        entry.update(path=str(path), real=str(path.parent.resolve()), digest=new)
+        entry.update(path=str(path), real=str(path.parent.resolve()), digest=new,
+                     build=item.build if item.action == "rollback" else self.build)
         self.entries[name] = entry
 
-    def _commit(self, items, selection=None):
+    def _commit(self, items, selection=None, progress=None):
         """Stage all files and backups before replacing any installed asset."""
         original = deepcopy(self.entries)
         self.backup = None
@@ -401,6 +459,13 @@ class Packages:
         refresh = saved = committed = False
         try:
             for item in items:
+                if (item.action == "same" and item.new and self.managed(item.name, item.path)
+                        and self.entries[item.name].get("digest") == item.old):
+                    self.entries[item.name]["build"] = self.build
+            items = [item for item in items if item.action != "same"]
+            for index, item in enumerate(items):
+                if progress:
+                    progress(index, 2 * len(items), "backup" if item.old else "prepare", item.name)
                 path = item.path
                 if path != self.destination(item.name) or not self.safe_parent(item.name, path):
                     raise RuntimeError(f"Conflict · {path}")
@@ -408,7 +473,14 @@ class Packages:
                 tmp = Path(tempfile.mkdtemp(prefix=".pixora-stage-", dir=path.parent))
                 staged.append((item, tmp))
                 self._prepare(item, tmp / "new")
-            for item, tmp in staged:
+            if self.backup:
+                records = {n: dict(e["recent"], path=e["path"], real=e["real"])
+                           for n, e in self.entries.items() if "recent" in e}
+                save_json(self.backup / "manifest.json", dict(
+                    created=datetime.now(timezone.utc).isoformat(), files=records))
+            for index, (item, tmp) in enumerate(staged, len(staged)):
+                if progress:
+                    progress(index, 2 * len(items), item.action, item.name)
                 path = item.path
                 if not self.safe_parent(item.name, path) or digest(path) != item.old:
                     raise RuntimeError(f"Changed · {path}")
@@ -422,12 +494,14 @@ class Packages:
             if self.mime_changes(items):
                 refresh = True
                 self.update_mime()
-            if items:
+            if items or original != self.entries:
                 self.save()
                 saved = True
             if selection is not None:
                 save_json(self.choice, selection)
             committed = True
+            if progress and items:
+                progress(2 * len(items), 2 * len(items), items[-1].action, items[-1].name)
         except (Exception, KeyboardInterrupt):
             self.entries = original
             # Keep the original in its staging directory if rollback itself fails.
@@ -509,8 +583,8 @@ class Packages:
             items.append(Item(name, path, action, old, backup=backup))
         return items
 
-    def remove(self, items):
-        self._commit([item for item in items if item.action in ("remove", "restore")])
+    def remove(self, items, progress=None):
+        self._commit([item for item in items if item.action in ("remove", "restore")], progress=progress)
 
 
 if __name__ == "__main__":

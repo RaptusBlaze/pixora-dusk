@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFra
 import pixora_actions as actions
 import pixora_theme as theme
 from pixora_i18n import ENGLISH
-from pixora_packages import DEFAULT_SELECTION, ROOT
+from pixora_packages import COMPONENTS, DEFAULT_SELECTION, LAUNCHER, ROOT
+from pixora_progress import progress
 from pixora_review import name, row
 
 
@@ -120,7 +121,11 @@ class Setup(QDialog):
         self.plan = None
         self.backup = None
         self.checks = {}
-        self.initial = None if parent.preview else theme.packages().selection()
+        self.finish_action = "later"
+        packages = None if parent.preview else theme.packages()
+        self.initial = packages.selection() if packages else None
+        existing = packages and (self.initial is not None or any(
+            packages.destination(n).exists() for group in COMPONENTS.values() for n in group))
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -152,6 +157,11 @@ class Setup(QDialog):
         shortcuts.addWidget(self.only_icons)
         shortcuts.addWidget(self.desktop)
         shortcuts.addStretch()
+        self.mode = QComboBox()
+        for mode in ("update", "repair", "reinstall"):
+            self.mode.addItem("", mode)
+        self.mode.setVisible(bool(existing))
+        shortcuts.addWidget(self.mode)
         shortcuts.addWidget(self.reset)
         layout.addLayout(shortcuts)
         groups = QHBoxLayout()
@@ -178,6 +188,11 @@ class Setup(QDialog):
                 panel.addWidget(box)
             panel.addStretch()
             groups.addWidget(card, 1)
+        self.launcher = QCheckBox()
+        self.launcher.setChecked(not packages or packages.inspect(LAUNCHER).action != "blocked")
+        self.launcher.setToolTip(str(ROOT))
+        layout.addWidget(self.launcher)
+        self.mode.currentIndexChanged.connect(self.translate)
         self.review_page = QWidget()
         self.pages.addWidget(self.review_page)
         review = QVBoxLayout(self.review_page)
@@ -193,18 +208,35 @@ class Setup(QDialog):
         review.addWidget(self.files)
         self.tools = label()
         review.addWidget(self.tools)
+        self.finished_page = QWidget()
+        self.pages.addWidget(self.finished_page)
+        finish = QVBoxLayout(self.finished_page)
+        finish.addStretch()
+        self.summary = label("status")
+        self.summary.setAlignment(Qt.AlignCenter)
+        finish.addWidget(self.summary)
+        self.details = label()
+        self.details.setAlignment(Qt.AlignCenter)
+        self.details.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        finish.addWidget(self.details)
+        finish.addStretch()
         self.info = label()
         content.addWidget(self.info)
         buttons = QHBoxLayout()
         self.cancel = button(self.reject)
         self.back = button(self.go_back)
+        self.settings = button(lambda: self.finish("settings"))
+        self.settings.hide()
         self.next = button(self.proceed, "apply")
         buttons.addWidget(self.cancel)
         buttons.addStretch()
         buttons.addWidget(self.back)
+        buttons.addWidget(self.settings)
         buttons.addWidget(self.next)
         content.addLayout(buttons)
-        self.pick(self.initial or DEFAULT_SELECTION)
+        suggested = getattr(parent, "suggested_components", None)
+        self.pick(suggested if suggested is not None else
+                  self.initial if self.initial is not None else DEFAULT_SELECTION)
         self.translate()
 
     @property
@@ -227,10 +259,19 @@ class Setup(QDialog):
 
     def translate(self):
         en = self.english
+        if self.pages.currentWidget() == self.finished_page:
+            self.show_finish()
+            return
         review = self.pages.currentIndex() == 1
         self.language.setAccessibleName(("Sprache", "Language")[en])
-        self.title.setText(("2 / 2   Installation prüfen", "2 / 2   Review installation")[en] if review else
-                           ("1 / 2   Pixora Dusk einrichten", "1 / 2   Set up Pixora Dusk")[en])
+        self.title.setText(("2 / 3   Installation prüfen", "2 / 3   Review installation")[en] if review else
+                           ("1 / 3   Pixora Dusk einrichten", "1 / 3   Set up Pixora Dusk")[en])
+        self.launcher.setText(("Theme Manager ins Anwendungsmenü aufnehmen · Quellordner behalten",
+                               "Add Theme Manager to the application menu · keep this folder")[en])
+        self.mode.setAccessibleName(("Vorhandene Installation", "Existing installation")[en])
+        for i, caption in enumerate((("Aktualisieren", "Update"), ("Reparieren", "Repair"),
+                                     ("Neu installieren", "Reinstall"))):
+            self.mode.setItemText(i, caption[en])
         self.only_icons.setText(("Nur Symbole", "Icons only")[en])
         self.desktop.setText("Desktop")
         self.reset.setText(("Gespeicherte Auswahl", "Saved selection")[en] if self.initial else
@@ -247,6 +288,12 @@ class Setup(QDialog):
                            "Du kannst den Desktop anschließend unter „Pakete“ aktivieren.",
                            "Updates use this selection. Unchecking a component keeps its files. "
                            "You can activate the desktop later under Packages.")[en])
+        if self.mode.currentData() == "repair":
+            self.info.setText(("Fehlende Dateien ergänzen und beschädigte verwaltete Pakete aus dieser Quelle wiederherstellen.",
+                               "Add missing files and restore damaged managed packages from this source.")[en])
+        elif self.mode.currentData() == "reinstall":
+            self.info.setText(("Auch unveränderte verwaltete Pakete sichern und neu kopieren. Abgewählte Dateien bleiben erhalten.",
+                               "Back up and recopy managed packages, including current ones. Unchecked files stay in place.")[en])
         if review:
             self.show_review()
 
@@ -304,23 +351,61 @@ class Setup(QDialog):
     def translated(self, text):
         return ENGLISH.get(text, text) if self.english else text
 
+    def show_finish(self):
+        en = self.english
+        self.pages.setCurrentWidget(self.finished_page)
+        self.title.setText(("3 / 3   Einrichtung abgeschlossen", "3 / 3   Setup complete")[en])
+        self.summary.setText("  ·  ".join(self.checks[c].text() for c in self.plan.components))
+        lines = []
+        if self.plan.launcher:
+            lines.append(("Im Anwendungsmenü findest du den Pixora Theme Manager.",
+                          "Find Pixora Theme Manager in the application menu.")[en])
+        if self.backup:
+            lines.append(("Sicherung", "Backup")[en] + " · " + str(self.backup))
+        self.details.setText("\n\n".join(lines))
+        self.info.setText(("Vor dem Aktivieren kannst du alle Änderungen prüfen.",
+                           "Review changes before activating your selection.")[en])
+        self.back.hide()
+        self.settings.setVisible(bool(shutil.which("systemsettings") or shutil.which("kcmshell6")))
+        self.settings.setText(("Systemeinstellungen", "System Settings")[en])
+        self.next.setVisible(any(c in actions.ACTIVATION or c == "kvantum" for c in self.plan.components))
+        self.next.setText(("Aktivierung prüfen", "Review activation")[en])
+        self.cancel.setText(("Später", "Later")[en])
+        self.cancel.setFocus()
+
+    def finish(self, action):
+        self.finish_action = action
+        self.accept()
+
+    def reject(self):
+        if self.pages.currentWidget() == self.finished_page:
+            self.finish("later")
+        else:
+            super().reject()
+
     def proceed(self):
         if self.parent().preview:
+            return
+        if self.pages.currentWidget() == self.finished_page:
+            self.finish("activate")
             return
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             if self.pages.currentIndex() == 0:
                 keys = [k for k, check in self.checks.items() if check.isChecked()]
-                self.plan = actions.build("setup", keys=keys)
+                self.plan = actions.build("setup", keys=keys, mode=self.mode.currentData(),
+                                          launcher=self.launcher.isChecked())
                 self.pages.setCurrentIndex(1)
                 self.translate()
                 self.back.setFocus()
                 return
-            self.backup = actions.execute(self.plan)
+            with progress(self) as report:
+                self.backup = actions.execute(self.plan, progress=report)
+            self.parent().suggested_components = None
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
             self.go_back()
             self.info.setText(self.translated(str(exc)))
             return
         finally:
             QApplication.restoreOverrideCursor()
-        self.accept()
+        self.show_finish()

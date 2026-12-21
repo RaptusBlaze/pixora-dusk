@@ -1,5 +1,6 @@
 """Start the manager with the existing Qt bindings or a private user environment."""
 import fcntl
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import shutil
@@ -48,6 +49,33 @@ def notify():
         subprocess.run(["notify-send", "Pixora Dusk", text], check=False)
 
 
+@contextmanager
+def download_progress():
+    """Provide feedback before Qt is available, also when launched from Dolphin."""
+    process = None
+    address = []
+    title = message("PySide6 wird eingerichtet …", "Setting up PySide6 …")
+    if os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY"):
+        if shutil.which("zenity"):
+            process = subprocess.Popen(["zenity", "--progress", "--title=Pixora Dusk", "--text", title,
+                                        "--pulsate", "--no-cancel", "--auto-close"], stdin=subprocess.PIPE)
+        elif shutil.which("kdialog") and shutil.which("qdbus6"):
+            result = subprocess.run(["kdialog", "--title", "Pixora Dusk", "--progressbar", title, "0"],
+                                    text=True, capture_output=True)
+            if result.returncode == 0 and len(result.stdout.split()) == 2:
+                address = result.stdout.split()
+    try:
+        if not (process or address):
+            notify()
+        yield
+    finally:
+        if process:
+            process.stdin.close()
+            process.wait()
+        if address:
+            subprocess.run(["qdbus6", *address, "close"], check=False)
+
+
 def usable(python):
     if not python.is_file():
         return False
@@ -67,7 +95,12 @@ def prepare(directory):
             "PySide6 is missing. Download the GUI dependencies from PyPI (about 85 MB) "
             "and set them up for your account?") + f"\n\n{directory}", question=True):
         raise SystemExit(0)
-    notify()
+    with download_progress():
+        install_runtime(directory, python)
+    return python
+
+
+def install_runtime(directory, python):
     if subprocess.run([sys.executable, "-I", "-m", "venv", directory]).returncode:
         raise RuntimeError(message(
             "Die Python-Umgebung konnte nicht erstellt werden. Prüfe den freien Speicher und "
@@ -82,7 +115,6 @@ def prepare(directory):
             "erneut oder installiere PySide6 über deine Paketverwaltung.",
             "Could not download PySide6. Check your connection and start Pixora again "
             "or install PySide6 with your package manager."))
-    return python
 
 
 def ensure_gui():

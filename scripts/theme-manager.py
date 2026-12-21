@@ -29,6 +29,7 @@ from pixora_packages import APP_ICON, KITTY_EXTRA_FILES, LAUNCHER, LAZYVIM, NVIM
 from pixora_review import Review, name, row
 from pixora_i18n import ENGLISH, EXTRA_NOTES, NOTES, system_language
 from pixora_setup import Setup, requirements
+from pixora_progress import progress
 
 PAGES = [
     ("Tageszeiten", "Hintergrund", "preferences-desktop-wallpaper"),
@@ -744,6 +745,11 @@ class Manager(QMainWindow):
                 self.show_status("Sicherung · {}", str(dialog.backup))
             else:
                 self.show_status("Auswahl gespeichert. Die Komponenten sind installiert.")
+            if dialog.finish_action == "activate":
+                self.activate()
+            elif dialog.finish_action == "settings":
+                module = "kcm_icons" if dialog.plan.components == ("icons",) else "kcm_lookandfeel"
+                subprocess.Popen([shutil.which("kcmshell6") or "systemsettings", module])
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
             QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 
@@ -812,7 +818,8 @@ class Manager(QMainWindow):
             dialog = Review(self, actions.build(action, preset, keys, folders=folders))
             if not dialog.exec():
                 return
-            backup = actions.execute(dialog.plan)
+            with progress(self) as report:
+                backup = actions.execute(dialog.plan, progress=report)
             index = self.forms.currentIndex()
             if action == "remove" or (action == "restore" and index == WIDGET):
                 self.app_style.setCurrentIndex(0)

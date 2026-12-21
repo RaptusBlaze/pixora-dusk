@@ -10,7 +10,7 @@ import folder_colors
 import pixora_theme as theme
 import pixora_kvantum
 from pixora_kvantum import ACCENTS
-from pixora_packages import (CURSOR, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAZYVIM,
+from pixora_packages import (CURSOR, DESKTOP_ENTRY, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAUNCHER, LAZYVIM,
                              LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item, component_selection, package_source)
 
 DESKTOP = {
@@ -99,6 +99,9 @@ class Plan:
     saved_components: tuple | None = None
     install_bytes: int = 0
     backup_bytes: int = 0
+    mode: str = "update"
+    launcher: bool = False
+    integrations: tuple = ()
 
 
 def file_size(path):
@@ -107,7 +110,7 @@ def file_size(path):
     return sum(file_size(child) for child in path.iterdir())
 
 
-def check_space(plan):
+def check_space(plan, packages=None):
     """Estimate payload and backup bytes on each destination filesystem."""
     volumes = {}
 
@@ -121,12 +124,14 @@ def check_space(plan):
     for item in plan.files:
         if item.action not in ("add", "replace"):
             continue
-        if item.name == CURSOR:
+        if item.name == LAUNCHER:
+            size = len(DESKTOP_ENTRY.encode())
+        elif item.name == CURSOR:
             size = len(os.fsencode(theme.DATA / "icons/PixoraDusk"))
         elif item.name in pixora_kvantum.STYLES:
             size = sum(map(len, pixora_kvantum.files(item.path.name).values()))
         else:
-            size = file_size(package_source(item.name))
+            size = file_size(packages.asset(item.name) if packages else package_source(item.name))
         need(item.path.parent, size)
         plan.install_bytes += size
         if item.old:
@@ -321,10 +326,12 @@ def folder_theme(choice, current, *, preview):
     return folder_colors.build(*pair, base, style, drives, linked, preview=preview)
 
 
-def build(action, preset=None, keys=(), legacy=False, *, folders=None):
+def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="update", launcher=False):
     """No file creation, config writes or installation while building a plan."""
     preset = validate(BASE if preset is None else preset)
     plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy)
+    if action == "setup":
+        plan.mode, plan.launcher = mode, launcher
     if folders is not None:
         if action != "apply" or plan.keys != ("icons",):
             raise ValueError("Ungültige Voreinstellung.")
@@ -348,7 +355,8 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
     if action in ("setup", "install", "all"):
         plan.saved_components = packages.selection()
         plan.components = component_selection(plan.keys) if action == "setup" else plan.saved_components
-        plan.files = packages.install_plan(icons=action == "all", components=plan.components)
+        plan.files = packages.install_plan(icons=action == "all", components=plan.components,
+                                           mode=plan.mode, launcher=plan.launcher)
         plan.errors.extend(packages.problems(plan.files))
         if action == "setup":
             check_space(plan)
@@ -495,24 +503,26 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
     return plan
 
 
-def execute(plan):
+def execute(plan, progress=None):
     """Re-read settings and fingerprints so a stale dialog cannot authorize new changes."""
-    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy, folders=plan.folders):
+    if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy, folders=plan.folders,
+                                    mode=plan.mode, launcher=plan.launcher):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
     if plan.action == "setup":
-        packages.install(plan.files, update=True, selection=plan.components)
+        packages.install(plan.files, update=True, selection=plan.components, mode=plan.mode,
+                         launcher=plan.launcher, progress=progress)
         return packages.backup
     if plan.action == "recover":
-        packages.recover(plan.files)
+        packages.recover(plan.files, progress)
         return
     if (plan.action in ("apply", "restore") and len(plan.keys) == 1
             and plan.keys[0] in ("lazyvim", "p10k", *theme.KITTY_EXTRAS)):
         if plan.action == "restore":
             theme.restore(plan.changes)
-            packages.remove(plan.files)
+            packages.remove(plan.files, progress)
         else:
-            packages.install(plan.files, update=True)
+            packages.install(plan.files, update=True, progress=progress)
             for key, (_, new) in plan.changes.items():
                 theme.change(key, new)
         return packages.backup
@@ -524,10 +534,10 @@ def execute(plan):
             checked = build("remove", legacy=plan.legacy)
             if checked.files != plan.files:
                 raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
-            packages.remove(plan.files)
+            packages.remove(plan.files, progress)
         return
     if plan.action in ("install", "all") or "widget" in plan.keys:
-        packages.install([item for item in plan.files if item.action != "profile"], update=True)
+        packages.install([item for item in plan.files if item.action != "profile"], update=True, progress=progress)
     elif plan.action == "apply" and "kitty" in plan.keys and "kitty" not in plan.changes:
         theme.apply_kitty(plan.preset["variant"])
     preset = plan.preset
