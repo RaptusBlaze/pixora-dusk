@@ -1,5 +1,6 @@
 """Plan user-local package changes. Never derive deletion targets from a receipt."""
 import argparse
+from copy import deepcopy
 from dataclasses import dataclass
 import hashlib
 import json
@@ -7,12 +8,17 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tempfile
 
 import pixora_kvantum as kvantum
 
 ROOT = Path(__file__).resolve().parents[1]
-KDE_PACKAGES = (ROOT / "scripts/dusk-packages.txt").read_text().splitlines()
+KDE_GROUPS = {}
+for line in (ROOT / "scripts/dusk-packages.txt").read_text().splitlines():
+    group, asset = line.split(maxsplit=1)
+    KDE_GROUPS.setdefault(group, []).append(asset)
+KDE_PACKAGES = list(dict.fromkeys(asset for group in KDE_GROUPS.values() for asset in group))
 KITTY = "kitty/themes/Pixora Dusk.conf"
 KITTY_PALETTES = {"classic": KITTY, **{
     key: f"kitty/themes/Pixora Dusk {key.title()}.conf" for key in ("plum", "graphite", "espresso")}}
@@ -44,11 +50,43 @@ Terminal=false
 OLD_DESKTOP_ENTRY = DESKTOP_ENTRY.replace(
     f"Icon={APP_ICON}", f"Icon={ROOT}/kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg")
 ICONS = ("pixora", "pixora-dark", "pixora-accent")
+ICON_FILES = tuple(f"icons/{name}" for name in ICONS)
+MIME_FILES = ("mime/packages/application-x-safetensors.xml", "mime/packages/pixora-filetypes.xml")
+COMPONENTS = {
+    "icons": ICON_FILES, **KDE_GROUPS, "cursors": (*KDE_GROUPS["cursors"], CURSOR),
+    "kvantum": kvantum.STYLES, "kitty": tuple(KITTY_PALETTES.values()), "nvim": EDITOR_FILES,
+    "lazyvim": (LAZYVIM,), "p10k": (P10K,), "mime": MIME_FILES,
+}
+DEFAULT_SELECTION = ("icons", "plasma", "frames", "cursors", "wallpapers")
 PROFILE = re.compile(r"konsole/Pixora-[0-9a-f]{12}\.profile")
+
+
+def component_selection(names):
+    if not isinstance(names, (list, tuple)) or not names or any(
+            not isinstance(n, str) or n not in COMPONENTS for n in names):
+        raise ValueError("Ungültige Komponentenauswahl.")
+    selected = set(names)
+    if "lazyvim" in selected:
+        selected.add("nvim")
+    return tuple(n for n in COMPONENTS if n in selected)
+
+
+def save_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as out:
+        json.dump(data, out, indent=2)
+    try:
+        os.replace(out.name, path)
+    finally:
+        Path(out.name).unlink(missing_ok=True)
 
 
 def package_source(name):
     """Keep installed paths and receipt keys independent of the source tree."""
+    if name in ICON_FILES:
+        return ROOT / Path(name).name
+    if name in MIME_FILES:
+        return ROOT / "extras/mime" / Path(name).name
     return ROOT / ("extras" if name in EXTRA_FILES else "kde") / name
 
 
@@ -99,10 +137,18 @@ class Packages:
         self.data, self.kitty = data, kitty
         self.config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
         self.receipt = state / "packages.json"
+        self.choice = state / "components.json"
         self.entries = json.loads(self.receipt.read_text()) if self.receipt.exists() else {}
         self.links = {CURSOR: data / "icons/PixoraDusk",
                       **{f"icons/{name}": ROOT / name for name in ICONS}}
         self.backup = None
+
+    def selection(self):
+        if self.choice.is_symlink():
+            raise ValueError(str(self.choice))
+        if not self.choice.exists():
+            return None
+        return component_selection(json.loads(self.choice.read_text()))
 
     def destination(self, name):
         if name == CURSOR:
@@ -115,7 +161,7 @@ class Packages:
             return self.config / "nvim/lua/plugins" / Path(name).name
         if name in kvantum.STYLES:
             return self.config / name
-        if name in PACKAGES or name in self.links or name == LAUNCHER or PROFILE.fullmatch(name):
+        if name in PACKAGES or name in self.links or name in MIME_FILES or name == LAUNCHER or PROFILE.fullmatch(name):
             return self.data / name
         raise ValueError(name)
 
@@ -124,6 +170,8 @@ class Packages:
         if name in kvantum.STYLES or name == LAZYVIM:
             base = self.config
         parent = path.parent.resolve()
+        if not path.is_symlink() and ROOT.is_relative_to(parent / path.name):
+            return False
         # Never follow a redirected plugin directory into a dotfiles checkout.
         if name == LAZYVIM and parent != base.resolve() / "nvim/lua/plugins":
             return False
@@ -131,13 +179,10 @@ class Packages:
                 and not parent.is_relative_to("/usr") and not parent.is_relative_to("/etc"))
 
     def save(self):
-        self.receipt.parent.mkdir(parents=True, exist_ok=True)
         if not self.entries:
             self.receipt.unlink(missing_ok=True)
             return
-        with tempfile.NamedTemporaryFile(mode="w", dir=self.receipt.parent, delete=False) as out:
-            json.dump(self.entries, out, indent=2)
-        os.replace(out.name, self.receipt)
+        save_json(self.receipt, self.entries)
 
     def record_created(self, name):
         path = self.destination(name)
@@ -172,12 +217,12 @@ class Packages:
             out.write(DESKTOP_ENTRY)
         self.record_created(LAUNCHER)
 
-    def inspect(self, name):
+    def inspect(self, name, *, copy_icon=False):
         path = self.destination(name)
         if not self.safe_parent(name, path):
             return Item(name, path, "blocked", None)
         old = digest(path)
-        if name in self.links:
+        if name in self.links and (not copy_icon or path.is_symlink()):
             target = self.links[name]
             same = path.is_symlink() and os.readlink(path) == str(target)
             action = "same" if same else "blocked" if old else "add"
@@ -189,10 +234,18 @@ class Packages:
                 expected.update(os.fsencode(filename) + b"\0F" + hashlib.sha256(content).digest())
             new = expected.hexdigest()
             action = "add" if not old else "same" if old == new else "blocked"
+            if action == "blocked" and self.managed(name, path) and old == self.entries[name]["digest"]:
+                action = "replace"
             return Item(name, path, action, old, new)
         source = package_source(name)
         new = digest(source)
         if not new or path.is_symlink() or (old and path.is_dir() != source.is_dir()):
+            action = "blocked"
+        elif name in ICON_FILES and old and not (path / "index.theme").is_file():
+            # A local per-icon overlay must never be replaced by a whole theme.
+            action = "blocked"
+        elif name in (LAZYVIM, P10K, *MIME_FILES) and old and (
+                not self.managed(name, path) or old != self.entries[name]["digest"]):
             action = "blocked"
         elif not old:
             action = "add"
@@ -202,7 +255,10 @@ class Packages:
             action = "replace"
         return Item(name, path, action, old, new)
 
-    def install_plan(self, icons=False, *, extras=True):
+    def install_plan(self, icons=False, *, extras=True, components=None):
+        if components is not None:
+            names = dict.fromkeys(name for key in component_selection(components) for name in COMPONENTS[key])
+            return [self.inspect(name, copy_icon=name in ICON_FILES) for name in names]
         names = (PACKAGES if extras else KDE_PACKAGES) + [CURSOR]
         if extras and (shutil.which("kitty") or self.kitty.is_dir()):
             names.extend(KITTY_PALETTES.values())
@@ -214,55 +270,182 @@ class Packages:
                         names.append(f"icons/{name}")
         return [self.inspect(name) for name in names]
 
-    def install(self, items, update=False):
+    def problems(self, items):
+        """Check non-file prerequisites without running user configuration."""
+        errors = [str(item.path) for item in items if item.action == "blocked"]
+        if any(item.name == LAZYVIM for item in items) and not self.lazyvim_ready():
+            errors.append("Keine LazyVim-Konfiguration mit Plugin-Import gefunden.")
+        if self.mime_changes(items) and not shutil.which("update-mime-database"):
+            errors.append("update-mime-database")
+        return errors
+
+    def lazyvim_ready(self):
+        config = self.config / "nvim"
+        setup = config / "lua/config/lazy.lua"
+        source = setup.read_text() if setup.is_file() else ""
+        source = re.sub(r"--[^\n]*", "", source)
+        return ((config / "init.lua").is_file() and "LazyVim/LazyVim" in source
+                and bool(re.search(r"""\bimport\s*=\s*["']plugins["']""", source)))
+
+    @staticmethod
+    def mime_changes(items):
+        return any(item.name in MIME_FILES and item.action in ("add", "replace", "remove", "restore", "recover")
+                   for item in items)
+
+    def update_mime(self):
+        subprocess.run(["update-mime-database", str(self.data / "mime")], check=True,
+                       capture_output=True, timeout=30)
+
+    def install(self, items, update=False, *, selection=None):
+        items = list(items)
+        if selection is not None:
+            selection = component_selection(selection)
+            if self.choice.is_symlink():
+                raise RuntimeError(f"Conflict · {self.choice}")
+            if items != self.install_plan(components=selection):
+                raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
+        errors = self.problems(items)
+        if errors:
+            raise RuntimeError(f"Conflict · {errors[0]}")
         for item in items:
-            if item.action == "blocked" or (item.action == "replace" and not update):
+            if item.action == "replace" and not update:
                 raise RuntimeError(f"Conflict · {item.path}")
-            if self.inspect(item.name) != item:
+            copy_icon = item.name in ICON_FILES and item.new is not None
+            if selection is None and self.inspect(item.name, copy_icon=copy_icon) != item:
                 raise RuntimeError(f"Changed · {item.path}")
-        for item in items:
-            if item.action == "same":
+        self._commit([i for i in items if i.action != "same"], selection)
+
+    def verified_backup(self, name, record):
+        folder = record.get("backup", "")
+        if not isinstance(folder, str) or not re.fullmatch(r"pixora-backup-[a-zA-Z0-9_-]+", folder):
+            return None
+        source = self.data / folder / name
+        if (source.is_symlink() or source.resolve() != self.data.resolve() / folder / name
+                or not source.exists() or digest(source) != record.get("previous")):
+            return None
+        return source
+
+    def recovery_plan(self):
+        """Only offer the last group of replacements, at known destinations."""
+        items = []
+        for name in dict.fromkeys(n for group in COMPONENTS.values() for n in group):
+            entry = self.entries.get(name, {})
+            if "recent" not in entry:
                 continue
-            name, path = item.name, item.path
-            if not self.safe_parent(name, path):
-                raise RuntimeError(f"Conflict · {path}")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-                stage = Path(tmp) / "new"
-                if name in self.links:
-                    stage.symlink_to(self.links[name])
-                else:
-                    if name in kvantum.STYLES:
-                        kvantum.write(stage, path.name)
-                    else:
-                        copy_item(package_source(name), stage)
-                    if digest(stage) != item.new:
-                        raise RuntimeError(f"Changed · {name}")
-                if digest(path) != item.old:
+            path = self.destination(name)
+            old = digest(path)
+            backup = self.verified_backup(name, entry["recent"])
+            valid = (self.safe_parent(name, path) and self.managed(name, path) and old
+                     and old == entry["digest"] and backup)
+            items.append(Item(name, path, "recover" if valid else "blocked", old,
+                              entry["recent"]["previous"], backup))
+        return items
+
+    def recover(self, items):
+        if not items or self.recovery_plan() != items or any(i.action != "recover" for i in items):
+            raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
+        self._commit(items)
+
+    def _prepare(self, item, stage):
+        name, path = item.name, item.path
+        if item.action in ("restore", "recover"):
+            entry = self.entries[name]
+            record = entry if item.action == "restore" else entry["recent"]
+            if not item.backup or item.backup != self.verified_backup(name, record):
+                raise RuntimeError(f"Backup · {path}")
+            copy_item(item.backup, stage)
+            if digest(stage) != record["previous"]:
+                raise RuntimeError(f"Backup · {path}")
+            if item.action == "recover" and record["managed"]:
+                entry["digest"] = record["previous"]
+                del entry["recent"]
+            else:
+                del self.entries[name]
+            return
+        if item.action == "remove":
+            self.entries.pop(name, None)
+            return
+        if name in self.links and item.new is None:
+            stage.symlink_to(self.links[name])
+        elif name in kvantum.STYLES:
+            kvantum.write(stage, path.name)
+        else:
+            copy_item(package_source(name), stage)
+        new = digest(stage)
+        if item.new is not None and new != item.new:
+            raise RuntimeError(f"Changed · {name}")
+        entry = self.entries[name].copy() if self.managed(name, path) else {}
+        if item.old:
+            if self.backup is None:
+                self.data.mkdir(parents=True, exist_ok=True)
+                self.backup = Path(tempfile.mkdtemp(prefix="pixora-backup-", dir=self.data))
+                for saved in self.entries.values():
+                    saved.pop("recent", None)
+            prior = self.backup / name
+            prior.parent.mkdir(parents=True, exist_ok=True)
+            copy_item(path, prior)
+            if digest(prior) != item.old:
+                raise RuntimeError(f"Backup · {path}")
+            managed = entry.get("digest") == item.old
+            entry["recent"] = dict(backup=self.backup.name, previous=item.old, managed=managed)
+            if not managed:
+                entry.update(backup=self.backup.name, previous=item.old)
+        entry.update(path=str(path), real=str(path.parent.resolve()), digest=new)
+        self.entries[name] = entry
+
+    def _commit(self, items, selection=None):
+        """Stage all files and backups before replacing any installed asset."""
+        original = deepcopy(self.entries)
+        self.backup = None
+        staged, swapped = [], []
+        refresh = saved = committed = False
+        try:
+            for item in items:
+                path = item.path
+                if path != self.destination(item.name) or not self.safe_parent(item.name, path):
+                    raise RuntimeError(f"Conflict · {path}")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = Path(tempfile.mkdtemp(prefix=".pixora-stage-", dir=path.parent))
+                staged.append((item, tmp))
+                self._prepare(item, tmp / "new")
+            for item, tmp in staged:
+                path = item.path
+                if not self.safe_parent(item.name, path) or digest(path) != item.old:
                     raise RuntimeError(f"Changed · {path}")
-                entry = self.entries.get(name, {}).copy() if self.managed(name, path) else {}
+                swapped.append((item, tmp))
                 if item.old:
-                    if not self.backup:
-                        self.backup = Path(tempfile.mkdtemp(prefix="pixora-backup-", dir=self.data))
-                    prior = self.backup / name
-                    prior.parent.mkdir(parents=True, exist_ok=True)
-                    copy_item(path, prior)
-                    if digest(prior) != item.old:
-                        raise RuntimeError(f"Backup · {path}")
-                    if entry.get("digest") != item.old:
-                        entry.update(backup=self.backup.name, previous=item.old)
-                    path.rename(Path(tmp) / "old")
-                try:
-                    stage.rename(path)
-                    entry.update(path=str(path), real=str(path.parent.resolve()), digest=digest(path))
-                    self.entries[name] = entry
-                    self.save()
-                except Exception:
-                    if not stage.exists() and not stage.is_symlink():
-                        path.rename(stage)
-                    if item.old:
-                        (Path(tmp) / "old").rename(path)
-                    raise
+                    path.rename(tmp / "old")
+                    if digest(tmp / "old") != item.old:
+                        raise RuntimeError(f"Changed · {path}")
+                if item.action != "remove":
+                    (tmp / "new").rename(path)
+            if self.mime_changes(items):
+                refresh = True
+                self.update_mime()
+            if items:
+                self.save()
+                saved = True
+            if selection is not None:
+                save_json(self.choice, selection)
+            committed = True
+        except (Exception, KeyboardInterrupt):
+            self.entries = original
+            # Keep the original in its staging directory if rollback itself fails.
+            for item, tmp in reversed(swapped):
+                if item.action != "remove" and not (tmp / "new").exists() and not (tmp / "new").is_symlink():
+                    item.path.rename(tmp / "new")
+                if (tmp / "old").exists() or (tmp / "old").is_symlink():
+                    (tmp / "old").rename(item.path)
+            if saved:
+                self.save()
+            if refresh:
+                self.update_mime()
+            raise
+        finally:
+            for item, tmp in staged:
+                old = tmp / "old"
+                if committed or not (old.exists() or old.is_symlink()):
+                    shutil.rmtree(tmp, ignore_errors=True)
 
     def extra_removal(self, name):
         """Only undo an extra installed by us at this exact path."""
@@ -278,8 +461,8 @@ class Packages:
         return Item(name, path, action, old)
 
     def removal_plan(self, legacy=False, protected=()):
-        names = [CURSOR, *reversed(PACKAGES), *KITTY_PALETTES.values(), LAUNCHER, *(f"icons/{n}" for n in ICONS)]
-        names.extend(name for name in kvantum.STYLES if name in self.entries)
+        names = [CURSOR, *reversed(PACKAGES), *KITTY_PALETTES.values(), LAUNCHER, *reversed(ICON_FILES)]
+        names.extend(name for name in (*kvantum.STYLES, *MIME_FILES) if name in self.entries)
         names.extend(n for n in self.entries if PROFILE.fullmatch(n))
         items = []
         names.extend(name for name in (*KITTY_EXTRA_FILES.values(), P10K) if name in self.entries)
@@ -302,11 +485,8 @@ class Packages:
                 entry = self.entries[name]
                 action = "remove" if old == entry["digest"] else "edited"
                 if action == "remove" and "backup" in entry:
-                    action = "blocked"
-                    if re.fullmatch(r"pixora-backup-[a-zA-Z0-9_-]+", entry["backup"]):
-                        backup = self.data / entry["backup"] / name
-                        if not backup.is_symlink() and digest(backup) == entry["previous"]:
-                            action = "restore"
+                    backup = self.verified_backup(name, entry)
+                    action = "restore" if backup else "blocked"
             elif name.startswith("icons/pixora") and path.is_dir() and not path.is_symlink():
                 if legacy and name not in self.entries and old == digest(ROOT / path.name):
                     action = "remove"
@@ -322,63 +502,68 @@ class Packages:
                 action = "remove" if legacy else "legacy"
             else:
                 action = "foreign"
+            # Dark links to Pixora, and Accent inherits it. Keep their base if
+            # either local variant needs to stay after cleanup.
+            if name in ICON_FILES[1:] and action not in ("remove", "restore") and not path.is_symlink():
+                protected = {*protected, ICON_FILES[0]}
             items.append(Item(name, path, action, old, backup=backup))
         return items
 
     def remove(self, items):
-        for item in items:
-            if item.action not in ("remove", "restore"):
-                continue
-            name, path = item.name, item.path
-            if path != self.destination(name) or not self.safe_parent(name, path) or digest(path) != item.old:
-                raise RuntimeError(f"Changed · {path}")
-            with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-                old = Path(tmp) / "old"
-                restored = Path(tmp) / "restored"
-                if item.backup:
-                    copy_item(item.backup, restored)
-                    if digest(restored) != self.entries[name]["previous"]:
-                        raise RuntimeError(f"Backup · {path}")
-                path.rename(old)
-                try:
-                    if digest(old) != item.old:
-                        raise RuntimeError(f"Changed · {path}")
-                    if item.backup:
-                        restored.rename(path)
-                    self.entries.pop(name, None)
-                    self.save()
-                except Exception:
-                    if item.backup and path.exists():
-                        path.rename(restored)
-                    old.rename(path)
-                    raise
+        self._commit([item for item in items if item.action in ("remove", "restore")])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--kde-only", action="store_true", help="Skip Kitty and Neovim files")
-    parser.add_argument("--launcher", action="store_true", help=argparse.SUPPRESS)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--kde-only", action="store_true", help="Select KDE resources without application extras")
+    group.add_argument("--components", metavar="NAMES", help="Comma-separated selection saved for updates")
+    group.add_argument("--list-components", action="store_true", help="Show available component names")
+    group.add_argument("--restore-backup", action="store_true", help="Restore the last group of replaced files")
+    group.add_argument("--launcher", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.list_components:
+        print(", ".join(COMPONENTS))
+        raise SystemExit(0)
     home = Path.home()
     data = Path(os.getenv("XDG_DATA_HOME") or home / ".local/share")
     state = Path(os.getenv("XDG_STATE_HOME") or home / ".local/state") / "pixora"
     config = Path(os.getenv("XDG_CONFIG_HOME") or home / ".config")
-    packages = Packages(data, state, Path(os.getenv("KITTY_CONFIG_DIRECTORY") or config / "kitty"))
     try:
+        packages = Packages(data, state, Path(os.getenv("KITTY_CONFIG_DIRECTORY") or config / "kitty"))
         if args.launcher:
             if not args.dry_run:
                 packages.install_launcher()
             raise SystemExit(0)
-        plan = packages.install_plan(extras=not args.kde_only)
+        selection = None
+        if args.restore_backup:
+            plan = packages.recovery_plan()
+            if not plan:
+                raise SystemExit("No backup available.")
+            problems = [str(i.path) for i in plan if i.action == "blocked"]
+        else:
+            if args.components is not None:
+                selection = component_selection([n.strip() for n in args.components.split(",")])
+            elif args.kde_only:
+                selection = tuple(KDE_GROUPS)
+            plan = packages.install_plan(components=selection or packages.selection())
+            problems = packages.problems(plan)
         if args.dry_run:
             for item in plan:
                 print(item.action, item.path)
+        if problems:
+            raise SystemExit("Conflict · " + "\n".join(problems))
+        if args.dry_run:
+            raise SystemExit(0)
+        if args.restore_backup:
+            packages.recover(plan)
+            print("Previous files restored.")
         else:
-            packages.install(plan, args.update)
+            packages.install(plan, args.update, selection=selection)
             if packages.backup:
                 print(f"Backup: {packages.backup}")
-            print(f"Pixora Dusk installed in {data}")
-    except (RuntimeError, ValueError, OSError) as exc:
+            print("Pixora Dusk installed.")
+    except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
         raise SystemExit(str(exc))

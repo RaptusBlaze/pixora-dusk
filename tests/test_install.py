@@ -35,9 +35,9 @@ class InstallerTests(unittest.TestCase):
         self.env = os.environ.copy()
         self.env["XDG_DATA_HOME"] = str(self.data)
 
-    def run_installer(self, answers):
+    def run_installer(self, answers, *args):
         return subprocess.run(
-            ["bash", str(self.repo / "scripts/install.sh")],
+            ["bash", str(self.repo / "scripts/install.sh"), *args],
             input=answers, text=True, capture_output=True,
             cwd=self.work, env=self.env,
         )
@@ -73,6 +73,52 @@ class InstallerTests(unittest.TestCase):
             result = self.run_installer(answers)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assert_complete(links)
+
+    def test_backup_and_restore_partial_override_and_linked_installation(self):
+        local = self.icons / "pixora-dark/scalable"
+        local.mkdir(parents=True)
+        (local / "my.svg").symlink_to(self.work / "private.svg")
+        result = self.run_installer("y\n1\n\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        backup = next(self.icons.glob(".pixora-backup.*"))
+        self.assertIn(str(backup), result.stdout)
+        self.assertEqual(self.run_installer("n\n", "--restore", backup).returncode, 0)
+        self.assert_complete(links=True)
+        result = self.run_installer("y\n", "--restore", str(backup) + "/")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((local / "my.svg").readlink(), self.work / "private.svg")
+        self.assertFalse((self.icons / "pixora").is_symlink())
+        self.assertFalse((self.icons / "pixora-accent").exists())
+        undo, = set(self.icons.glob(".pixora-backup.*")) - {backup}
+        self.assertEqual(self.run_installer("y\n", "--restore", undo).returncode, 0)
+        self.assert_complete(links=True)
+
+    def test_incomplete_or_redirected_backup_is_rejected(self):
+        self.assertEqual(self.run_installer("2\n\n").returncode, 0)
+        self.assertEqual(self.run_installer("y\n1\n\n").returncode, 0)
+        backup = next(self.icons.glob(".pixora-backup.*"))
+        alias = self.icons / ".pixora-backup.12345678"
+        alias.symlink_to(backup)
+        self.assertNotEqual(self.run_installer("y\n", "--restore", alias).returncode, 0)
+        shutil.rmtree(backup / "pixora")
+        self.assertNotEqual(self.run_installer("y\n", "--restore", backup).returncode, 0)
+        self.assert_complete(links=True)
+
+    def test_swap_failure_restores_every_previous_variant(self):
+        self.assertEqual(self.run_installer("2\n\n").returncode, 0)
+        marker = self.icons / "pixora/keep"
+        marker.write_text("custom")
+        tools = self.work / "tools"
+        tools.mkdir()
+        move = tools / "mv"
+        move.write_text('#!/bin/sh\ncase "$3" in */.pixora-install.*/pixora-dark) exit 72;; esac\n'
+                        'exec /usr/bin/mv "$@"\n')
+        move.chmod(0o755)
+        self.env["PATH"] = str(tools) + os.pathsep + self.env["PATH"]
+        self.assertEqual(self.run_installer("y\n1\n\n").returncode, 72)
+        self.assert_complete(links=False)
+        self.assertEqual(marker.read_text(), "custom")
+        self.assertFalse(list(self.icons.glob(".pixora-*")))
 
     def test_cancel_after_reinstall_confirmation_keeps_existing_themes(self):
         self.assertEqual(self.run_installer("2\n\n").returncode, 0)

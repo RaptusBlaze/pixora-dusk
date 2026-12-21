@@ -8,9 +8,10 @@ import shutil
 
 import folder_colors
 import pixora_theme as theme
+import pixora_kvantum
 from pixora_kvantum import ACCENTS
 from pixora_packages import (CURSOR, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAZYVIM,
-                             LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item)
+                             LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item, component_selection, package_source)
 
 DESKTOP = {
     "global": "org.pixora.dusk", "icons": "pixora-dark",
@@ -22,6 +23,12 @@ OPTIONS = {
     "palette": ("PixoraDusk", "PixoraEmber", "PixoraMint", "BreezeDark"),
     "style": ("pixora-dusk", "default"),
     "switcher": ("org.pixora.dusk", "thumbnail_grid"),
+}
+ACTIVATION = {
+    "plasma": ("global", "splash", "palette", "style", "switcher"),
+    "icons": ("icons",), "cursors": ("cursor",),
+    "frames": ("library", "decoration", "border", "automatic"),
+    "wallpapers": ("wallpaper",), "konsole": ("terminal",), "kitty": ("kitty",),
 }
 TOOLS = {"palette": "plasma-apply-colorscheme", "style": "plasma-apply-desktoptheme",
          "cursor": "plasma-apply-cursortheme", "wallpaper": "qdbus6", "switcher": "qdbus6",
@@ -88,6 +95,48 @@ class Plan:
     errors: list = field(default_factory=list)
     kept: list = field(default_factory=list)
     folders: tuple | None = None
+    components: tuple | None = None
+    saved_components: tuple | None = None
+    install_bytes: int = 0
+    backup_bytes: int = 0
+
+
+def file_size(path):
+    if path.is_symlink() or not path.is_dir():
+        return path.lstat().st_size
+    return sum(file_size(child) for child in path.iterdir())
+
+
+def check_space(plan):
+    """Estimate payload and backup bytes on each destination filesystem."""
+    volumes = {}
+
+    def need(directory, size):
+        while not directory.exists():
+            directory = directory.parent
+        volume = directory.stat().st_dev
+        location, total = volumes.get(volume, (directory, 0))
+        volumes[volume] = location, total + size
+
+    for item in plan.files:
+        if item.action not in ("add", "replace"):
+            continue
+        if item.name == CURSOR:
+            size = len(os.fsencode(theme.DATA / "icons/PixoraDusk"))
+        elif item.name in pixora_kvantum.STYLES:
+            size = sum(map(len, pixora_kvantum.files(item.path.name).values()))
+        else:
+            size = file_size(package_source(item.name))
+        need(item.path.parent, size)
+        plan.install_bytes += size
+        if item.old:
+            size = file_size(item.path)
+            need(theme.DATA, size)
+            plan.backup_bytes += size
+    for directory, size in volumes.values():
+        if shutil.disk_usage(directory).free < size:
+            plan.errors.append("Nicht genügend freier Speicherplatz.")
+            break
 
 
 def kvantum_available():
@@ -122,7 +171,8 @@ def application_style(plan, packages):
     if uses_kvantum and theme.read("kvantum") == accent:
         return {}
     item = packages.inspect("Kvantum/" + accent)
-    plan.files.append(item)
+    if item not in plan.files:
+        plan.files.append(item)
     if item.action == "blocked":
         plan.errors.append(str(item.path))
     config = packages.config / theme.KEYS["kvantum"][0]
@@ -187,13 +237,7 @@ def lazyvim_plan(plan, packages):
                 plan.errors.append(str(plugin.path))
         return
 
-    # Detect the starter layout without executing the user's Lua during review.
-    config = packages.config / "nvim"
-    setup = config / "lua/config/lazy.lua"
-    source = setup.read_text() if setup.is_file() else ""
-    source = re.sub(r"--[^\n]*", "", source)
-    if (not (config / "init.lua").is_file() or "LazyVim/LazyVim" not in source
-            or not re.search(r"""\bimport\s*=\s*["']plugins["']""", source)):
+    if not packages.lazyvim_ready():
         plan.errors.append("Keine LazyVim-Konfiguration mit Plugin-Import gefunden.")
         return
     for name in (NVIM, LUALINE, LAZYVIM):
@@ -295,10 +339,20 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
     if action in ("apply", "restore") and len(plan.keys) == 1 and plan.keys[0] in theme.KITTY_EXTRAS:
         kitty_extra_plan(plan, packages, plan.keys[0])
         return plan
-    if action in ("install", "all"):
-        plan.files = packages.install_plan(icons=action == "all")
-        plan.errors.extend(str(item.path) for item in plan.files if item.action == "blocked")
-        if action == "install":
+    if action == "recover":
+        plan.files = packages.recovery_plan()
+        plan.errors.extend(str(i.path) for i in plan.files if i.action == "blocked")
+        if packages.mime_changes(plan.files) and not shutil.which("update-mime-database"):
+            plan.errors.append("update-mime-database")
+        return plan
+    if action in ("setup", "install", "all"):
+        plan.saved_components = packages.selection()
+        plan.components = component_selection(plan.keys) if action == "setup" else plan.saved_components
+        plan.files = packages.install_plan(icons=action == "all", components=plan.components)
+        plan.errors.extend(packages.problems(plan.files))
+        if action == "setup":
+            check_space(plan)
+        if action != "all":
             return plan
     history = theme.history()
     if action in ("restore", "remove"):
@@ -340,7 +394,9 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
             if P10K in packages.entries and "p10k" not in plan.changes:
                 # The profile may still be loaded via a hand-edited shell config.
                 current = theme.read("p10k")
-                if current == theme.MISSING or ".p10k-dusk.zsh" in current:
+                zshrc = theme.zshrc_path()
+                if ((current == theme.MISSING and (zshrc.exists() or zshrc.is_symlink()))
+                        or ".p10k-dusk.zsh" in current):
                     keep.add(P10K)
             for key, asset in KITTY_EXTRA_FILES.items():
                 if asset in keep or asset not in packages.entries:
@@ -353,6 +409,8 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
             if any(k.startswith("screen-") for k in plan.kept):
                 keep.update(n for n in PACKAGES if "wallpapers/" in n)
             plan.files = packages.removal_plan(legacy, keep)
+            if packages.mime_changes(plan.files) and not shutil.which("update-mime-database"):
+                plan.errors.append("update-mime-database")
         plan.errors.extend(dependencies("wallpaper" if k.startswith("screen-") else k for k in plan.changes))
         return plan
 
@@ -376,13 +434,17 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None):
         keys = [*DESKTOP, *OPTIONS, *(k for k in ("terminal", "kitty") if preset[k])]
         if preset["screens"]:
             keys.append("wallpaper")
+        if plan.components is not None:
+            allowed = {k for c in plan.components for k in ACTIVATION.get(c, ())}
+            keys = [key for key in keys if key in allowed]
     if "kitty" in keys:
-        keys = [*keys, "variant"]
+        if plan.components is None or "nvim" in plan.components:
+            keys = [*keys, "variant"]
     plan.errors.extend(dependencies(keys))
     if plan.errors:
         return plan
     desktop = DESKTOP
-    if action == "all" or "widget" in keys:
+    if (action == "all" and (plan.components is None or "kvantum" in plan.components)) or "widget" in keys:
         style = application_style(plan, packages)
         desktop = {**DESKTOP, **style}
         keys = [k for k in keys if k != "widget"] + list(style)
@@ -438,6 +500,12 @@ def execute(plan):
     if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy, folders=plan.folders):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
+    if plan.action == "setup":
+        packages.install(plan.files, update=True, selection=plan.components)
+        return packages.backup
+    if plan.action == "recover":
+        packages.recover(plan.files)
+        return
     if (plan.action in ("apply", "restore") and len(plan.keys) == 1
             and plan.keys[0] in ("lazyvim", "p10k", *theme.KITTY_EXTRAS)):
         if plan.action == "restore":

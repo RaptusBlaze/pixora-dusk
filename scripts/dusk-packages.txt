@@ -1,28 +1,29 @@
-aurorae/themes/Pixora
-color-schemes/PixoraDusk.colors
-color-schemes/PixoraEmber.colors
-color-schemes/PixoraMint.colors
-konsole/PixoraDusk.colorscheme
-konsole/PixoraDusk.profile
-icons/PixoraDusk
-kwin/effects/pixorafocus
-kwin/tabbox/org.pixora.dusk
-ksysguard/sensorfaces/org.pixora.coregrid
-ksysguard/sensorfaces/org.pixora.cpupixels
-ksysguard/sensorfaces/org.pixora.pixelring
-ksysguard/sensorfaces/org.pixora.memorygrid
-ksysguard/sensorfaces/org.pixora.network
-ksysguard/sensorfaces/org.pixora.gpu
-ksysguard/sensorfaces/org.pixora.dashboard
-plasma/plasmoids/org.pixora.gpu
-plasma/plasmoids/org.pixora.dashboard
-plasma/wallpapers/org.pixora.twilight
-plasma/wallpapers/org.pixora.daycycle
-plasma/shells/org.pixora.dusk
-plasma/desktoptheme/pixora-dusk
-plasma/look-and-feel/org.pixora.dusk
-wallpapers/PixoraDawn
-wallpapers/PixoraDusk
-wallpapers/PixoraDuskPortrait
-wallpapers/PixoraDuskPanoramaLeft
-wallpapers/PixoraDuskPanoramaRight
+plasma      color-schemes/PixoraDusk.colors
+plasma      color-schemes/PixoraEmber.colors
+plasma      color-schemes/PixoraMint.colors
+plasma      plasma/desktoptheme/pixora-dusk
+plasma      plasma/look-and-feel/org.pixora.dusk
+plasma      kwin/tabbox/org.pixora.dusk
+plasma      wallpapers/PixoraDawn
+plasma      wallpapers/PixoraDusk
+frames      aurorae/themes/Pixora
+frames      kwin/effects/pixorafocus
+cursors     icons/PixoraDusk
+wallpapers  plasma/wallpapers/org.pixora.twilight
+wallpapers  plasma/wallpapers/org.pixora.daycycle
+wallpapers  plasma/shells/org.pixora.dusk
+wallpapers  wallpapers/PixoraDusk
+wallpapers  wallpapers/PixoraDuskPortrait
+wallpapers  wallpapers/PixoraDuskPanoramaLeft
+wallpapers  wallpapers/PixoraDuskPanoramaRight
+widgets     ksysguard/sensorfaces/org.pixora.coregrid
+widgets     ksysguard/sensorfaces/org.pixora.cpupixels
+widgets     ksysguard/sensorfaces/org.pixora.pixelring
+widgets     ksysguard/sensorfaces/org.pixora.memorygrid
+widgets     ksysguard/sensorfaces/org.pixora.network
+widgets     ksysguard/sensorfaces/org.pixora.gpu
+widgets     ksysguard/sensorfaces/org.pixora.dashboard
+widgets     plasma/plasmoids/org.pixora.gpu
+widgets     plasma/plasmoids/org.pixora.dashboard
+konsole     konsole/PixoraDusk.colorscheme
+konsole     konsole/PixoraDusk.profile

@@ -29,6 +29,7 @@ LABELS = {
     "edited": ("Bearbeitet · bleibt", "Edited · kept"), "used": ("In Gebrauch · bleibt", "In use · kept"),
     "legacy": ("Ältere Kopie · bleibt", "Older copy · kept"), "foreign": ("Unverwaltet · bleibt", "Unmanaged · kept"),
     "install": ("Pakete aktualisieren", "Update packages"), "all": ("Design aktivieren", "Activate theme"),
+    "recover": ("Sicherung wiederherstellen", "Restore backup"),
     "apply": ("Übernehmen", "Apply"), "profile": ("Profil anlegen", "Create profile"),
 }
 
@@ -85,6 +86,8 @@ class Review(QDialog):
         if plan.action == "all":
             toggles = QHBoxLayout()
             for key, app in (("terminal", "Konsole"), ("kitty", "Kitty")):
+                if plan.components is not None and app.lower() not in plan.components:
+                    continue
                 box = QCheckBox((app + " einbeziehen", "Include " + app)[en])
                 box.setChecked(plan.preset[key])
                 box.toggled.connect(self.rebuild)
@@ -148,12 +151,15 @@ class Review(QDialog):
         for item in plan.files:
             if item.action == "same":
                 continue
-            changed |= item.action in ("remove", "restore", "add", "replace")
+            changed |= item.action in ("remove", "restore", "recover", "add", "replace")
             target = str(item.backup or item.path)
             if item.action in ("used", "foreign", "legacy", "edited", "blocked"):
                 target = ("Bleibt erhalten", "Kept")[en]
             if item.action == "blocked" and item.backup:
                 target = ("Sicherung fehlt oder ist verändert", "Backup missing or changed")[en]
+            if item.action == "recover":
+                entry = row(self.tree, name("restore", en), str(item.backup), str(item.path))
+                continue
             entry = row(self.tree, name(item.action, en), item.name, target)
             entry.setToolTip(1, str(item.path))
             if item.backup:
@@ -164,6 +170,9 @@ class Review(QDialog):
             kept = len(plan.kept) + sum(item.action not in ("remove", "restore") for item in plan.files)
             summary = (f"{kept} Einträge bleiben erhalten. Sicherungen, Voreinstellungen und Systempakete bleiben unberührt.",
                        f"{kept} entries kept. Backups, presets and system packages stay untouched.")[en]
+        elif plan.action == "recover":
+            summary = ("Nur zuletzt ersetzte Dateien werden zurückgesetzt. Neue Dateien und Einstellungen bleiben erhalten.",
+                       "Only the last batch of replaced files will be restored. New files and settings are kept.")[en]
         elif not changed:
             summary = ("Alles aktuell.", "Already up to date.")[en]
         elif plan.action == "all":

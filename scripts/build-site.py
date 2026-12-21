@@ -20,7 +20,7 @@ def build():
         copyfile(ROOT / "site" / name, OUT / name)
     copyfile(ROOT / ".github/social-preview.png", OUT / "social-preview.png")
     copyfile(ROOT / "favicon.svg", OUT / "favicon.svg")
-    for name in ("desktop", "manager", "dashboard", "switcher", "lock", "windows"):
+    for name in ("desktop", "setup", "manager", "dashboard", "switcher", "lock", "windows"):
         copyfile(KDE / f"{name}.png", OUT / f"{name}.png")
     scenes = KDE / "plasma/wallpapers/org.pixora.daycycle/contents/images"
     for phase in ("dawn", "day", "dusk", "night"):

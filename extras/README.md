@@ -5,6 +5,11 @@
 Use these integrations individually. The manual steps below run from the
 repository root and work independently of the Plasma theme. The optional
 [Theme Manager](../kde/README.md#theme-manager) requires Plasma 6 and PySide6.
+In [guided setup](../README.md#guided-setup), extras start unchecked.
+To install just the Kitty palettes and Neovim colors from the command line,
+run `./scripts/install-global-theme.sh --components kitty,nvim`.
+This saves those two components for later updates and leaves the active
+terminal and editor settings alone.
 
 ## Kitty
 
@@ -20,7 +25,7 @@ theme include in `kitty.conf`. Restart Kitty to see the new colors.
 **Restore previous** restores the previous include. The manager
 leaves `current-theme.conf` untouched.
 
-The default desktop installer registers the palette if Kitty is installed.
+With no saved selection, the command-line desktop installer registers the palette if Kitty is installed.
 Use `--kde-only` to skip it. To install just the palette from the
 checkout, copy it into Kitty’s themes directory and use the
 [Kitty theme picker](https://sw.kovidgoyal.net/kitty/kittens/themes/).
@@ -130,7 +135,7 @@ set `vim.g.pixora_dusk_variant` to `"plum"`, `"graphite"`, `"espresso"` or
 
 ### Standalone Neovim
 
-The default desktop installer copies the scheme without enabling it.
+With no saved selection, the command-line installer copies the scheme without enabling it.
 Use `--kde-only` to skip it.
 To install just the editor theme, run
 

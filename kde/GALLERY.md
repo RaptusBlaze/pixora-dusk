@@ -14,6 +14,8 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![Pixora Theme Manager with live wallpaper controls](manager.png)](manager.png)
 
+[![Pixora Dusk setup assistant with the desktop components selected](setup.png)](setup.png)
+
 ## [Day cycle](README.md#day-cycle)
 
 [![Pixora lake at dawn, midday, dusk and night](daycycle.png)](daycycle.png)

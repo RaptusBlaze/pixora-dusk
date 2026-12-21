@@ -62,6 +62,8 @@ if python3 -c 'import PySide6.QtQuickWidgets' 2>/dev/null; then
     echo "Rendering Manager"
     timeout -k 2 20 dbus-run-session --config-file="$tmp/bus.conf" -- \
         python3 -B "$root/scripts/theme-manager.py" --preview "$tmp/output/manager.png"
+    timeout -k 2 20 dbus-run-session --config-file="$tmp/bus.conf" -- \
+        python3 -B "$root/scripts/theme-manager.py" --preview-setup "$tmp/output/setup.png"
 else
     echo "Skipping Manager (requires PySide6)" >&2
 fi

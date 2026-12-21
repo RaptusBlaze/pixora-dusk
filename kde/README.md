@@ -4,7 +4,9 @@
 
 ![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](desktop.png)
 
-Install [Pixora Dark](../README.md#icons-only) first. This package uses Plasma 6 and KWin's Aurorae
+The [setup assistant](#guided-setup) includes Pixora Dark. For manual
+activation, install [Pixora Dark](../README.md#icons-only) first.
+This package uses Plasma 6 and KWin's Aurorae
 SVG decoration engine. The optional Qt Widgets style requires Kvantum. The ivory and gold cursor
 theme includes 36 designs, with animated wait and progress indicators.
 Breeze supplies a fallback for unknown cursor names. Run
@@ -30,21 +32,51 @@ Run `python3 -B scripts/theme-manager.py` with PySide6 and KDE Plasma 6.
 To add it to the application menu, run `scripts/install-manager.sh` from
 a permanent checkout. The launcher points to this checkout.
 
+### Guided setup
+
+![Pixora Dusk setup assistant with the desktop components selected](setup.png)
+
+Run [Pixora-Setup.sh](../Pixora-Setup.sh) from the extracted source tree
+to open the assistant directly. It also opens automatically on a fresh
+first start of the manager. You can reopen it from **Packages → Choose
+components**. Select **Deutsch** or **English** at the top.
+
+**Desktop** selects the three icon themes, Plasma style and colors, window
+frames, cursors and wallpapers. Widgets, Kvantum and application integrations
+are opt-in. **Icons only** copies the three themes into your user icon
+directory. Existing links to this checkout are kept. A directory containing
+only local icon overrides blocks replacement. Deselect icons to leave it
+alone or use the [standalone installer](../docs/install-icons.md) to back it up.
+
+Choose **Review selection** to check destinations and estimated space for
+new files and backups. Missing tools for later activation are listed separately.
+Go **Back** to change the selection. **Install** copies the files for your
+account. If the files already match, **Save selection** records your choices.
+The installer checks the preview again before changing any packages.
+
+Selecting **LazyVim** also selects Neovim and enables Pixora on the next
+start of a compatible LazyVim configuration. **Register file types** updates
+the user MIME database. The Kitty and Powerlevel10k options copy palettes
+and a profile. Use the Kitty and Extras pages to enable them.
+
 ### Review and apply
 
-**Packages** lists the local files, installed versions that differ from
-the checkout, and missing KDE tools. Choose **Activate Pixora Dusk** for
-the default desktop settings. This installs the appearance packages
-and selects the global theme, icons, colors,
-Plasma style, cursor, window decoration, splash, switcher and day cycle.
-Missing icon themes are linked from the checkout when needed. Existing
-icon overrides are preserved. The panel layout and login screen stay
-unchanged. Some settings take effect at the next login.
+**Packages** lists the selected files, differences from the checkout and
+missing tools. Choose **Activate selection** to review the desktop changes
+for those components. The panel layout and login screen stay unchanged.
+Some settings take effect at the next login.
+
+Without a saved selection, **Activate Pixora Dusk** installs the default
+packages and selects the global theme, icons, colors, Plasma style, cursor,
+window decoration, splash, switcher and day cycle. It links missing icon
+themes from the checkout when needed and preserves local icon overrides.
 
 The wallpaper page controls which screens participate. The default
 activation uses the checked displays, or all connected screens on a
 fresh installation with no selection. Konsole and Kitty are optional in
-the review dialog. **Update packages** only updates files.
+the review dialog when selected. **Update packages** reads the local
+checkout and uses your saved components. Unchecking a component stops
+future updates for it and keeps its files in place.
 
 Each appearance page can be applied independently. The day cycle and
 Pixora splash use their actual QML. Select a color scheme, try a font
@@ -60,8 +92,20 @@ Activating the desktop or loading a preset leaves your editor selection alone.
 Review the proposed changes before confirming. Cancel leaves the
 desktop untouched. If a reviewed setting or package changes, reopen the
 preview. **Restore previous** restores the saved selection for that
-page or the checked monitors with a backup. A failed operation may
-leave earlier steps applied. Review the current state before retrying.
+page or the checked monitors with a backup. A failure during desktop
+activation can leave earlier settings applied. Review the state before retrying.
+
+### Restore package backups
+
+Before replacing packages, the installer stages the new files and checks
+the backup copies. **Packages → Restore backup** shows the last group of
+replacements. Confirm to restore those files. Files added for the first
+time, desktop settings and component choices remain in place. If an installed
+file or its backup has changed since the update, automatic recovery stops.
+The originals are under `$XDG_DATA_HOME/pixora-backup-*`, normally
+`~/.local/share/pixora-backup-*`. Keep these directories for recovery.
+The [standalone icon installer](../docs/install-icons.md#restore-previous-icons)
+prints its own undo command.
 
 ### Folders and drives
 
@@ -102,7 +146,8 @@ Open **Packages → Uninstall local packages**. The preview lists settings
 to restore, package backups to put back, files to remove and items to
 keep. The manager checks its records in `$XDG_STATE_HOME/pixora/`
 (normally `~/.local/state/pixora/`). It stores settings in
-`settings.json` and file paths and fingerprints in `packages.json`.
+`settings.json`, component choices in `components.json` and file paths
+and fingerprints in `packages.json`. Cleanup keeps your component choices.
 Locally edited files, external changes and recognized active dependencies
 are kept. Switch away from remaining Pixora components and remove any
 widgets that still use them before running cleanup again.
@@ -487,26 +532,42 @@ adds the faces to the selector and leaves existing sensor settings intact.
 
 ## Installation
 
-Run from the repository root to install for your user and then activate.
+Run from the repository root as your regular user with Python 3.10+.
+For the same desktop components as guided setup, run the following commands
+and activate the global theme only if you want to change your appearance.
 
 ```sh
-scripts/install-global-theme.sh
+scripts/install-global-theme.sh --components icons,plasma,frames,cursors,wallpapers
 plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 
-Add `--kde-only` to the installer to skip the [Kitty and Neovim files](../extras/README.md).
-Use the same flag with `--update` to keep those files untouched.
+Use `--list-components` to list the available names. Pass a comma-separated
+list to `--components` to select any combination of `icons`, `plasma`,
+`frames`, `cursors`, `wallpapers`, `widgets`, `konsole`, `kvantum`,
+`kitty`, `nvim`, `lazyvim`, `p10k` and `mime`. The Plasma style includes
+the images used by its splash and default wallpaper. The cursor package
+also adds the Xcursor link `~/.icons/PixoraDusk`.
 
-Run `scripts/install-global-theme.sh --dry-run` to inspect destinations
-without writing files. The installer uses Python 3.10 or later.
-It checks all package destinations before copying and skips
-identical packages. To update, use `scripts/install-global-theme.sh --update`.
-It copies differing Pixora packages to a unique backup
-directory named `pixora-backup-*` under the data directory and prints
-its location. Keep this directory if you have local customizations.
-It preserves Pixora Dark overrides and links the pointer theme into
-`~/.icons/PixoraDusk` for Xcursor. Activation changes appearance settings
-for your session. The system login screen has its own [optional installer](#login-screen).
+`--kde-only` selects the KDE resources including widgets and Konsole.
+Install Pixora Dark separately for that option. With no saved selection
+and no flags, the installer also includes Neovim and detected Kitty palettes.
+
+```sh
+scripts/install-global-theme.sh --components icons,kitty --dry-run
+scripts/install-global-theme.sh --components icons,kitty
+scripts/install-global-theme.sh --update --dry-run
+scripts/install-global-theme.sh --update
+```
+
+`--dry-run` leaves the disk and the saved selection untouched. A successful
+install with `--components` or `--kde-only` saves the selection for the
+manager and future commands. Use `--update` to allow replacements after
+reviewing the destinations. Identical packages are skipped. The installer
+prints the backup location. Preview recovery with
+`scripts/install-global-theme.sh --restore-backup --dry-run` and omit
+`--dry-run` to [restore the replaced files](#restore-package-backups).
+
+The system login screen has its own [optional installer](#login-screen).
 To switch back, select the previous global theme in System Settings and
 reselect any individual overrides you had set.
 

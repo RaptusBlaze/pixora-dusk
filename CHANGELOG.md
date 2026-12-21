@@ -6,7 +6,12 @@
   `pixora-dusk-icons` Arch recipe. Both include Pixora, Dark and Accent.
 - Moved Kitty, Neovim, LazyVim and Zsh files from `kde/` to `extras/` and
   MIME rules from `mime/` to `extras/mime/`. Installed paths stay the same.
-- Added `--kde-only` to the desktop installer to skip Kitty and Neovim files.
+- Added `Pixora-Setup.sh` and a German and English setup assistant with
+  13 components, storage estimates, conflict checks and a separate activation step.
+- Added `--components` and `--kde-only` to the desktop installer. The Theme
+  Manager and command line now share the selection for future updates.
+- Added automatic backups and an undo command to the standalone icon installer.
+  The Theme Manager can restore the most recent package replacements.
 
 ## 0.2.0 · 2026-12-20
 

@@ -14,14 +14,14 @@ animated cursors and a mountain lake that changes with local time.
 | Choose what to install | Included | Get started |
 | --- | --- | --- |
 | [Icons only](#icons-only) | Pixora, Pixora Dark and Pixora Accent | [Download icons · tar.gz](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz) · [Gallery](ICONS.md) |
-| KDE Plasma desktop | Global theme, icons, frames, cursors, wallpapers and widgets | [Install](#kde-plasma-desktop) · [Try the panorama](https://raptusblaze.github.io/pixora-dusk/) |
+| KDE Plasma desktop | Choose icons, Plasma style, frames, cursors, wallpapers and optional widgets | [Guided setup](#guided-setup) · [Arch or CLI](#kde-plasma-desktop) |
 | Optional extras | Kitty, Neovim, LazyVim, Powerlevel10k and file type rules | [Pick an extra](extras/README.md) |
 
 <!-- dusk:start -->
 
 [![Pixora Dusk desktop with the launcher, floating panel and a Dolphin transfer](kde/desktop.png)](kde/GALLERY.md)
 
-[Explore all 20 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
+[Explore all 21 previews](kde/GALLERY.md) · [Theme guide](kde/README.md) · [Install Pixora Dusk](kde/README.md#installation)
 
 <!-- dusk:end -->
 
@@ -37,7 +37,7 @@ animated cursors and a mountain lake that changes with local time.
 Download the [icon archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz)
 and [SHA-256 checksum](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz.sha256)
 from the latest `main` build. You only need tar, gzip, Bash and GNU coreutils.
-Back up any local Pixora icon overrides before replacing them.
+The installer backs up existing Pixora themes and prints an undo command.
 
 ```sh
 sha256sum -c pixora-dusk-icons.tar.gz.sha256
@@ -49,8 +49,26 @@ cd pixora-dusk-icons
 Choose **2** to copy the themes, then select a Pixora variant in your
 desktop's icon settings. You can delete the extracted directory afterwards.
 If you already have the repository, just run `./scripts/install.sh` there.
-See the [variant and uninstall guide](docs/install-icons.md), [individual overrides](ICONS.md#keep-a-system-wide-installation)
+See the [variant, recovery and uninstall guide](docs/install-icons.md), [individual overrides](ICONS.md#keep-a-system-wide-installation)
 or the [icons-only Arch package](aur/README.md#icons-only).
+
+### Guided setup
+
+On Plasma 6, use the German or English setup assistant with Bash, Python 3.10+
+and PySide6 including Qt Quick Widgets.
+
+1. [Download the source archive](https://github.com/RaptusBlaze/pixora-dusk/archive/refs/heads/main.tar.gz)
+   and extract it, or open your checkout. In the file manager, choose **Run**
+   on [Pixora-Setup.sh](Pixora-Setup.sh).
+2. Choose **Icons only**, **Desktop** or individual components.
+   **Review selection** shows file destinations, disk space, backups and
+   missing tools. Confirm with **Install**.
+3. To change the desktop, choose **Packages → Activate selection** and
+   review the settings. You can also pick an icon theme in System Settings.
+
+Updates reuse your selection. Reopen **Packages → Choose components** to
+change it. Unchecking a component keeps its installed files.
+[See the assistant and recovery options](kde/README.md#guided-setup).
 
 ### KDE Plasma desktop
 
@@ -83,22 +101,23 @@ plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 
 Skip the first script if you already have Pixora Dark. Otherwise choose **1**
-to link your checkout or **2** to copy the icons. The second script also
-copies the Neovim scheme and, when Kitty is present, its palettes.
-Use `./scripts/install-global-theme.sh --kde-only` to skip both. Keep
-`--kde-only` on updates if you use this option.
+to link your checkout or **2** to copy the icons. With no saved selection,
+the second script also copies the Neovim scheme and Kitty palettes if Kitty
+is present. Use `--kde-only` to skip both or
+`--components icons,plasma,frames,cursors,wallpapers` for the assistant's
+desktop selection in one step. [See the component options](kde/README.md#installation).
 
 Activation changes your appearance and keeps your panel layout.
-For a guided installation with Plasma 6 and PySide6, run
-`python3 -B scripts/theme-manager.py` from the checkout and choose
-**Packages → Activate Pixora Dusk**. The experimental
+The experimental
 [Theme Manager](kde/README.md#theme-manager) previews changes, exports
 presets and can [uninstall local packages](kde/README.md#uninstall-local-packages).
 [Login](kde/README.md#login-screen), [logout](kde/README.md#logout-screen) and
 [Kvantum](kde/README.md#application-style) are optional.
 
 For source updates run `git pull --ff-only` and `./scripts/install-global-theme.sh --update`.
-The updater prints the backup location for replaced packages.
+The updater respects your last selection and prints the backup location for
+replaced packages. Use `./scripts/install-global-theme.sh --restore-backup`
+to restore the last group of replacements.
 To switch back, choose your previous global theme and restore any
 [individual overrides](kde/README.md#installation).
 

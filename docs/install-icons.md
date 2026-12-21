@@ -9,7 +9,7 @@ Keep the directories together. **Pixora Dark** shares its drawings with
 
 Extract the archive with `tar -xzf pixora-dusk-icons.tar.gz` and enter
 `pixora-dusk-icons/`. If you already have the source checkout, use its root
-instead. Back up any local Pixora customizations before allowing replacement.
+instead.
 
 Run `./scripts/install.sh` with Bash and GNU coreutils. Choose **2** to copy
 all three themes. You can then remove the extracted directory. Choose **1**
@@ -18,6 +18,21 @@ to link the themes if you intend to keep the source directory in place.
 The installer writes only to `${XDG_DATA_HOME:-$HOME/.local/share}/icons/`.
 You can also copy the three directories there manually, preserving symlinks.
 No administrator access, Plasma installation or Theme Manager is required.
+
+## Restore previous icons
+
+If a Pixora variant already exists, the installer asks before replacing it.
+It prepares all three variants first and saves the previous directories
+or links in a hidden `.pixora-backup.*` directory under your user icon
+directory. This includes folders with individual overrides. Replacing such
+a folder makes its overrides inactive until you restore or reapply them.
+
+Keep the **Undo** command printed at the end. You can also run
+`./scripts/install.sh --restore "/absolute/path/to/backup"` from a new
+extraction, using the full backup path the installer printed. Confirm with
+`y`. This restores the previous set, including any variants that were absent,
+and saves the current set in another backup. Restored links still need their
+original source directory. The Theme Manager has separate package backups.
 
 ## Choose a variant
 

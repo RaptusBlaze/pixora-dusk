@@ -66,6 +66,116 @@ class ManagerUiTest(unittest.TestCase):
                 self.assertEqual(shell.property("visible"), tab == 0)
                 self.assertEqual(root.property("selected"), 1)
 
+    def test_setup_centers_the_mouse_without_stretching_it(self):
+        from pixora_setup import Setup
+        window = self.manager(preview=True, settings=self.settings)
+        self.addCleanup(window.close)
+        wizard = Setup(window)
+        box = wizard.checks["cursors"]
+        for scale in (1.0, 1.5, 2.0):
+            with self.subTest(scale=scale):
+                image = box.icon().pixmap(box.iconSize(), scale).toImage()
+                self.assertEqual(image.size(), box.iconSize() * scale)
+                columns = [x for x in range(image.width())
+                           if any(image.pixelColor(x, y).alpha() for y in range(image.height()))]
+                self.assertTrue(columns)
+                left, right = columns[0], image.width() - 1 - columns[-1]
+                self.assertGreater(min(left, right), 0)
+                self.assertLessEqual(abs(left - right), 1)
+
+    def test_setup_first_run_selection_review_and_back(self):
+        from PySide6.QtCore import QSettings
+        from pixora_setup import Setup
+        from pixora_packages import COMPONENTS, DEFAULT_SELECTION
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, KITTY_CONFIG_DIRECTORY=tmp + "/kitty"), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING):
+            settings = QSettings(tmp + "/local.ini", QSettings.IniFormat)
+            window = self.manager(settings=settings)
+            self.addCleanup(window.close)
+            self.assertTrue(window.first_run())
+            wizard = Setup(window)
+            self.assertEqual(wizard.checks.keys(), COMPONENTS.keys())
+            self.assertEqual({k for k, b in wizard.checks.items() if b.isChecked()}, set(DEFAULT_SELECTION))
+            wizard.reset.click()
+            self.assertFalse(wizard.next.isEnabled())
+            wizard.checks["lazyvim"].click()
+            self.assertTrue(wizard.checks["nvim"].isChecked())
+            self.assertFalse(wizard.checks["nvim"].isEnabled())
+            wizard.next.click()
+            self.assertFalse(wizard.next.isEnabled())
+            wizard.language.setCurrentIndex(1)
+            self.assertIn("No LazyVim", wizard.files.topLevelItem(0).text(1))
+            wizard.back.click()
+            wizard.only_icons.click()
+            wizard.next.click()
+            self.assertTrue(wizard.next.isEnabled())
+            self.assertIn("MiB", wizard.totals.text())
+            self.assertEqual(wizard.files.topLevelItemCount(), 3)
+            wizard.language.setCurrentIndex(0)
+            self.assertEqual(wizard.next.text(), "Installieren")
+            wizard.cancel.click()
+            self.assertFalse(self.theme.DATA.exists() or self.theme.STATE.exists())
+            with patch.object(Setup, "exec", return_value=0):
+                window.setup()
+            self.assertFalse(window.first_run())
+            self.assertFalse(self.theme.DATA.exists() or self.theme.STATE.exists())
+
+    def test_setup_success_update_and_restore_through_packages(self):
+        from PySide6.QtCore import QSettings
+        from PySide6.QtWidgets import QDialog
+        from pixora_setup import Setup
+        from pixora_review import Review
+        from pixora_packages import NVIM
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, KITTY_CONFIG_DIRECTORY=tmp + "/kitty"), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING):
+            window = self.manager(settings=QSettings(tmp + "/local.ini", QSettings.IniFormat))
+            self.addCleanup(window.close)
+            target = self.theme.DATA / NVIM
+            target.parent.mkdir(parents=True)
+            target.write_text("custom")
+            window.select(self.packages_page)
+            def choose(dialog):
+                dialog.language.setCurrentIndex(1)
+                dialog.pick(["nvim"])
+                dialog.next.click()
+                self.assertIn("Backup about 6 B", dialog.totals.text())
+                dialog.next.click()
+                return dialog.result()
+            with patch.object(Setup, "exec", choose):
+                window.setup_button.click()
+            self.assertTrue(window.english)
+            self.assertFalse(window.first_run())
+            self.assertTrue(window.recover.isEnabled())
+            self.assertFalse(window.full.isEnabled())
+            self.assertNotEqual(target.read_text(), "custom")
+            self.assertEqual(len(window.package_items), 2)
+            wizard = Setup(window)
+            self.assertEqual([k for k, b in wizard.checks.items() if b.isChecked()], ["nvim"])
+            wizard.cancel.click()
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                window.apply.click()
+                self.assertFalse((self.theme.DATA / "plasma").exists())
+                window.recover.click()
+            self.assertFalse(window.recover.isEnabled())
+            self.assertEqual(target.read_text(), "custom")
+
+    def test_application_menu_entry_still_opens_setup_on_first_run(self):
+        from PySide6.QtCore import QSettings
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING):
+            self.theme.packages().install_launcher()
+            window = self.manager(settings=QSettings(tmp + "/local.ini", QSettings.IniFormat))
+            self.addCleanup(window.close)
+            self.assertTrue(window.first_run())
+
     def test_kitty_variant_preview_and_selection(self):
         with patch.object(self.theme, "read", return_value=self.theme.kitty_block("plum")), \
              patch.object(self.theme, "history", return_value={}):

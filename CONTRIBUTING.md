@@ -7,6 +7,7 @@ Pixora Dusk welcomes bug reports, pull and feature requests, and suggestions!
 
 | Area | Source | Entry point |
 | --- | --- | --- |
+| Guided setup | `scripts/pixora_setup.py` and `scripts/pixora_actions.py` | `./Pixora-Setup.sh` |
 | Icons | `pixora/`, `pixora-dark/`, `pixora-accent/` | [Icon guide](docs/install-icons.md) · `scripts/install.sh` |
 | Plasma desktop | [kde/](kde/README.md) | `scripts/install-global-theme.sh --kde-only` |
 | App themes and MIME rules | [extras/](extras/README.md) | Individual setup guides |
@@ -19,10 +20,12 @@ paths. Run `python3 scripts/icon_archive.py` to build the icon download and
 its SHA-256 checksum under `dist/`. The Pages build uses the same builder.
 The [icon guide](docs/install-icons.md) doubles as the archive's README.
 
-The desktop installer also includes Neovim and detected Kitty palettes
-by default. Keep KDE entries in `scripts/dusk-packages.txt` and map
-application files in `scripts/pixora_packages.py`. Installed paths are
-also keys in the Theme Manager's installation records.
+Keep KDE assets in `scripts/dusk-packages.txt`, one component name and
+relative path per line. Shared assets can appear in more than one group.
+Map application files in `scripts/pixora_packages.py`. Keep the component
+keys stable for saved selections and the installed paths stable for the
+Theme Manager's installation records. Test new components with a temporary
+home and XDG directories. A preview must leave packages and settings untouched.
 
 ## Bug Reports
 

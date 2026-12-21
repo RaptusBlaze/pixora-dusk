@@ -24,6 +24,7 @@ from pixora_controls import Controls
 from pixora_packages import APP_ICON, KITTY_EXTRA_FILES, LAUNCHER, LAZYVIM, NVIM, P10K
 from pixora_review import Review, name, row
 from pixora_i18n import ENGLISH, EXTRA_NOTES, NOTES, system_language
+from pixora_setup import Setup, requirements
 
 PAGES = [
     ("Tageszeiten", "Hintergrund", "preferences-desktop-wallpaper"),
@@ -104,6 +105,7 @@ class Manager(QMainWindow):
         self.screen_numbers = {}
         self.include = {}
         self.package_items = []
+        self.components = None
         self.setWindowTitle("Pixora Theme Manager")
         self.setWindowIcon(QIcon(str(APP_ICON)))
         self.resize(930, 666)
@@ -294,6 +296,15 @@ class Manager(QMainWindow):
                 source.setText(source.fontMetrics().elidedText(str(theme.ROOT), Qt.ElideMiddle, 420))
                 source.setToolTip(str(theme.ROOT))
                 form.addRow(self.caption("Quelle"), source)
+                self.setup_button = QPushButton()
+                self.setup_button.clicked.connect(self.setup)
+                self.recover = QPushButton()
+                self.recover.clicked.connect(lambda: self.review("recover"))
+                tools = QHBoxLayout()
+                tools.setSpacing(10)
+                tools.addWidget(self.setup_button)
+                tools.addWidget(self.recover)
+                form.addRow(tools)
                 self.full = QPushButton()
                 self.full.clicked.connect(self.activate)
                 form.addRow(self.full)
@@ -381,7 +392,9 @@ class Manager(QMainWindow):
         self.presets.setText(self.translate("Voreinstellungen"))
         for action, title in self.preset_actions:
             action.setText(self.translate(title))
-        self.full.setText(self.translate("Pixora Dusk aktivieren …"))
+        self.full.setText(self.translate("Auswahl aktivieren …" if self.components else "Pixora Dusk aktivieren …"))
+        self.setup_button.setText(self.translate("Komponenten wählen …"))
+        self.recover.setText(self.translate("Sicherung wiederherstellen …"))
         self.remove.setText(self.translate("Lokale Installation entfernen …"))
         if self.package_items:
             self.inventory_text()
@@ -600,7 +613,10 @@ class Manager(QMainWindow):
                     self.load_screens()
                 self.refresh_scene()
             elif index == PACKAGES:
-                self.package_items = theme.packages().install_plan()
+                packages = theme.packages()
+                self.components = packages.selection()
+                self.package_items = packages.install_plan(components=self.components)
+                self.recover.setEnabled(any("recent" in entry for entry in packages.entries.values()))
                 self.inventory_text()
             elif index == WIDGET:
                 active = theme.read("widget")
@@ -656,16 +672,24 @@ class Manager(QMainWindow):
         self.inventory.clear()
         en = self.english
         self.inventory.setHeaderLabels(("Status", ("Paket / Programm", "Package / tool")[en]))
-        missing = actions.dependencies([*actions.DESKTOP, *actions.OPTIONS, "wallpaper"])
-        for tool in missing:
-            row(self.inventory, ("Fehlt", "Missing")[en], tool)
-        if not missing:
-            row(self.inventory, ("Verfügbar", "Available")[en], ("KDE-Werkzeuge", "KDE tools")[en])
-        kvantum = ("Verfügbar", "Available") if actions.kvantum_available() else ("Optional · fehlt", "Optional · missing")
-        row(self.inventory, kvantum[en], "Kvantum (Qt 6)")
-        for app in ("konsole", "kitty", "nvim"):
-            if not shutil.which(app):
-                row(self.inventory, ("Optional · fehlt", "Optional · missing")[en], app)
+        if self.components:
+            self.full.setText(self.translate("Auswahl aktivieren …"))
+            self.full.setEnabled(any(c in actions.ACTIVATION or c == "kvantum" for c in self.components))
+            for tool in requirements(self.components):
+                row(self.inventory, ("Fehlt", "Missing")[en], tool)
+        else:
+            self.full.setText(self.translate("Pixora Dusk aktivieren …"))
+            self.full.setEnabled(True)
+            missing = actions.dependencies([*actions.DESKTOP, *actions.OPTIONS, "wallpaper"])
+            for tool in missing:
+                row(self.inventory, ("Fehlt", "Missing")[en], tool)
+            if not missing:
+                row(self.inventory, ("Verfügbar", "Available")[en], ("KDE-Werkzeuge", "KDE tools")[en])
+            kvantum = ("Verfügbar", "Available") if actions.kvantum_available() else ("Optional · fehlt", "Optional · missing")
+            row(self.inventory, kvantum[en], "Kvantum (Qt 6)")
+            for app in ("konsole", "kitty", "nvim"):
+                if not shutil.which(app):
+                    row(self.inventory, ("Optional · fehlt", "Optional · missing")[en], app)
         for item in sorted(self.package_items, key=lambda it: it.action == "same"):
             status = {"replace": ("Abweichend", "Different"), "add": ("Nicht installiert", "Not installed")}
             text = status[item.action][en] if item.action in status else name(item.action, en)
@@ -688,6 +712,36 @@ class Manager(QMainWindow):
         self.review("all", dict(actions.BASE, screens=screens, panorama=len(screens) > 1,
                                 widget=preset["widget"], accent=preset["accent"], palette=preset["palette"],
                                 variant=preset["variant"]))
+
+    def first_run(self):
+        if self.preview or self.settings.value("setupSeen", False, type=bool):
+            return False
+        if any((theme.STATE / filename).exists() for filename in ("components.json", "settings.json")):
+            return False
+        try:
+            # Installing the application menu entry also creates a receipt.
+            return not set(theme.packages().entries).difference({LAUNCHER})
+        except (ValueError, OSError):
+            return False
+
+    def setup(self):
+        if self.preview:
+            return
+        try:
+            dialog = Setup(self)
+            accepted = dialog.exec()
+            self.settings.setValue("setupSeen", True)
+            if not accepted:
+                return
+            if dialog.english != self.english:
+                self.language.setCurrentIndex(self.language.findData("en" if dialog.english else "de"))
+            self.select(PACKAGES)
+            if dialog.backup:
+                self.show_status("Sicherung · {}", str(dialog.backup))
+            else:
+                self.show_status("Auswahl gespeichert. Die Komponenten sind installiert.")
+        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
+            QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 
     def export_preset(self):
         path, _ = QFileDialog.getSaveFileName(self, self.translate("Auswahl exportieren …"), "Pixora.json", "JSON (*.json)")
@@ -765,7 +819,8 @@ class Manager(QMainWindow):
                 if action == "all":
                     for key, option in self.include.items():
                         option.setChecked(dialog.plan.preset[key])
-                if index != 0:
+                if index != 0 and (action == "remove" or dialog.plan.components is None
+                                   or "wallpapers" in dialog.plan.components):
                     self.load_screens()
             else:
                 self.drafts.discard(index)
@@ -774,6 +829,7 @@ class Manager(QMainWindow):
                 self.show_status("Sicherung · {}", str(backup))
             else:
                 self.show_status({"restore": "Vorherige Einstellung wiederhergestellt.",
+                                  "recover": "Gesicherte Dateien wiederhergestellt.",
                                   "install": "Pakete installiert.", "remove": "Entfernung abgeschlossen."
                                  }.get(action, "Auswahl übernommen."))
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
@@ -784,10 +840,22 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setDesktopFileName(Path(LAUNCHER).stem)
     app.setWindowIcon(QIcon(str(APP_ICON)))
-    demo = "--preview" in sys.argv
+    setup_preview = "--preview-setup" in sys.argv
+    demo = "--preview" in sys.argv or setup_preview
     window = Manager(preview=demo)
     window.show()
-    if demo:
+    if not demo and ("--setup" in sys.argv or window.first_run()):
+        QTimer.singleShot(0, window.setup)
+    if setup_preview:
+        dialog = Setup(window)
+        dialog.show()
+
+        def capture_setup():
+            dialog.grab().save(sys.argv[sys.argv.index("--preview-setup") + 1])
+            app.quit()
+
+        QTimer.singleShot(100, capture_setup)
+    elif demo:
         window.animate.setChecked(False)
         window.mode.setCurrentIndex(3)
         def capture():
