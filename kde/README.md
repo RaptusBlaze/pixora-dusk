@@ -127,6 +127,8 @@ size, click the example tabs or switch windows in the preview. The
 terminal samples use the project palettes. The thumbnail grid uses
 sample images so your open windows stay private.
 
+![Theme Manager comparing Pixora Dusk and Pixora Mint in the same file list](manager-colors.png)
+
 In **Colors → Color scheme**, try Pixora Dusk, Pixora Mint or Pixora Ember.
 Drag the slider to compare the colors before and after the change. Your
 wallpaper and Alt+Tab switcher stay as they are. Under **KDE accent**,

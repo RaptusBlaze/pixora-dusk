@@ -16,6 +16,8 @@ Open an image at full size or follow a section link for setup details. The previ
 
 [![Pixora Dusk setup assistant with the desktop components selected](setup.png)](setup.png)
 
+[![Theme Manager comparing Pixora Dusk and Pixora Mint in the same file list](manager-colors.png)](manager-colors.png)
+
 ## [Day cycle](README.md#day-cycle)
 
 [![Pixora lake at dawn, midday, dusk and night](daycycle.png)](daycycle.png)

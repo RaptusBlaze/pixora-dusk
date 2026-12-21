@@ -1,35 +1,34 @@
 # Personalize Pixora Dusk
 
-Open **Personalize …** in the Theme Manager. The slider compares the current
-manager selection and the proposed design on the same sample window. The
-preview uses Pixora wallpaper artwork and color files. Plasma calculates the
-final selection color and contrast when it applies a custom accent.
+Open **Colors** in the Theme Manager to change the KDE color scheme and
+accent. **Wallpaper** controls the background and animations. **Alt + Tab**
+controls the window switcher. Changing colors leaves both of those choices
+alone.
 
-## Choose a design
+## Compare colors
 
-| Profile | Color scheme | Wallpaper | Alt + Tab |
-| --- | --- | --- | --- |
-| Dusk Classic | Pixora Dusk | Animated, follows local time | Pixora Dusk |
-| Dusk Minimal | Pixora Mint | Still dusk scene | Thumbnail grid |
-| Dusk Colorful | Pixora Ember | Animated dawn scene | Pixora Dusk |
+![Theme Manager comparing Pixora Dusk on the left with Mint on the right](../kde/manager-colors.png)
 
-Choose displays on the wallpaper page first. If you have no active Pixora
-wallpapers and have left the display selection untouched, the profiles use
-all detected displays. Check the list of monitors under **Review changes…**.
-Install the Plasma theme and wallpaper components in Setup if they are missing.
+Choose **Pixora Dusk** for blue selections, **Pixora Mint** for teal or
+**Pixora Ember** for warm red. Click a file in the sample list and drag
+the slider to see how the selection changes. The left side shows the
+current colors when the manager recognizes your scheme. Otherwise the
+label reads **Pixora Dusk** and that scheme serves as the reference.
+The slider appears when the two previews differ.
 
-Choose a swatch or open **Custom…** to preview a KDE accent. **Use scheme**
-returns to the color built into the scheme. Use **Current selection** to
-change just the accent or the optional integrations. Applying a design leaves
-terminal choices, installed components and panel layouts alone.
+Choose a swatch or open **Custom** to preview your own KDE accent.
+**Use scheme** returns to the built-in color. Plasma calculates the final
+selection color and contrast when it applies a custom accent. Choose
+**Apply** to review the changes before confirming.
 
-**Restore accent…** reviews the original KDE value. The individual color,
-wallpaper and Alt + Tab pages also offer restore actions. Pixora stops if a
-setting it manages has changed elsewhere.
+The restore button at the bottom left offers **Restore accent** or
+**Restore color scheme**. When both are available, open **Restore previous**
+and choose which one to undo. Pixora checks for external edits before it
+restores a value.
 
 ## Switch between light and dark
 
-Enable automatic switching, select two different local times and choose a
+Open **Colors → Schedule**. Enable switching, select two different local times and choose a
 dark scheme. During the light interval the manager uses Breeze Light. An
 interval can cross midnight. Both color schemes must be installed. The
 wallpaper clock works independently.
@@ -43,7 +42,7 @@ the last scheme in place. Use the color page to restore an earlier scheme.
 
 ## Give one folder a color in Dolphin
 
-Enable the Dolphin context menu and review the change. Right-click a single
+Choose **Icons → Add Dolphin menu** and review the change. Right-click a single
 local folder you own and choose **Pixora folder color**. Reopen Dolphin if
 the menu has not appeared yet. The action sets the folder icon in
 `.directory`. Choosing **Restore previous icon** on the same path restores
@@ -53,7 +52,7 @@ a folder to another path or machine.
 The action stores generated SVGs in `$XDG_DATA_HOME/pixora/folder-icons`
 and original metadata in `$XDG_STATE_HOME/pixora/folder-icons`. It refuses
 ambiguous icon entries, symbolic links and conflicting icon edits. Removing
-the menu leaves colored folders and their data intact.
+the menu with **Icons → Remove Dolphin menu** leaves colored folders and their data intact.
 
 Both integrations reference the extracted Pixora directory. Turn them off
 before moving that directory. A full uninstall removes the unchanged menu
@@ -62,7 +61,7 @@ and `~/.local/state`.
 
 ## Share your preferences
 
-**Export…** saves the previewed choices in a local JSON file. It includes
+**Configuration → Export configuration** saves your choices in a local JSON file. It includes
 the manager preset, monitor numbers, folder and drive styles, named color
 pairs, accent, schedule, integration choices, language, update preferences,
 component selection and [launcher icon assignments](icon-browser.md).
@@ -70,7 +69,7 @@ Launcher and artwork IDs identify assigned icons. Inspect these IDs and
 custom names before sharing. Folder paths, launcher commands, backups and
 individual folder overrides stay local.
 
-**Import…** stages the file. Check the preview and review the changes.
+Choose **Configuration → Load configuration** to review the file.
 Manager controls and the next Setup selection are prefilled. You still
 choose when to apply those controls or install anything. Confirmed accents,
 integrations, launcher assignments and preferences take effect directly.
@@ -79,5 +78,10 @@ Enabling automatic online checks requires a separate confirmation.
 The selected displays must exist on this machine. If a target launcher or
 drawing is unavailable, uncheck **Import application icons** and review
 again. Existing assignments to other applications and color pairs with
-the same name are preserved. For a smaller file containing only the basic
-design choices, use the separate **Presets** menu.
+the same name are preserved.
+
+**Configuration → Export design only** saves a smaller file with the basic
+desktop choices. **Load configuration** also recognizes older design files.
+It fills in the controls so you can check each page or use **Apply selection**
+to review them together. The saved scheme, wallpaper and switcher remain
+independently editable.
