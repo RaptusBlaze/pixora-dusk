@@ -139,6 +139,24 @@ def copy_item(source, dest):
         shutil.copy2(source, dest)
 
 
+def valid_entry(entry):
+    if not isinstance(entry, dict) or not all(isinstance(entry.get(k), str) for k in ("path", "real", "digest")):
+        return False
+    records = [entry]
+    if "recent" in entry:
+        recent = entry["recent"]
+        if (not isinstance(recent, dict) or type(recent.get("managed")) is not bool
+                or not isinstance(recent.get("previous"), str) or not isinstance(recent.get("backup"), str)):
+            return False
+        records.append(recent)
+    for record in records:
+        build = record.get("build")
+        if build is not None and (not isinstance(build, dict) or not isinstance(build.get("version"), str)
+                                  or not isinstance(build.get("revision", ""), str)):
+            return False
+    return True
+
+
 class Packages:
     def __init__(self, data, state, kitty, *, source=ROOT, build=None):
         self.data, self.kitty = data, kitty
@@ -147,7 +165,11 @@ class Packages:
         self.config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
         self.receipt = state / "packages.json"
         self.choice = state / "components.json"
+        if self.receipt.is_symlink():
+            raise ValueError(str(self.receipt))
         self.entries = json.loads(self.receipt.read_text()) if self.receipt.exists() else {}
+        if not isinstance(self.entries, dict) or not all(map(valid_entry, self.entries.values())):
+            raise ValueError(str(self.receipt))
         self.links = {CURSOR: data / "icons/PixoraDusk",
                       **{f"icons/{name}": ROOT / name for name in ICONS}}
         self.backup = None

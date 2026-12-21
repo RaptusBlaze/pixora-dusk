@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -72,6 +73,37 @@ class MaintenanceTest(unittest.TestCase):
         self.assertEqual(self.target.read_text(), "user")
         self.assertEqual(path.read_text(), "custom")
 
+    def test_bad_receipts_cannot_authorize_changes(self):
+        state = theme.packages().receipt
+        state.parent.mkdir(parents=True)
+        for damaged in ([], {"a": []}, {"a": {"digest": "broken"}}):
+            state.write_text(json.dumps(damaged))
+            with self.assertRaises(ValueError):
+                data.scope(("nvim",), "update")
+        self.assertFalse(self.target.exists())
+
+    def test_activation_does_not_replace_online_files_with_local_copies(self):
+        source = self.root / "download"
+        build = self.online("4").build
+        for name in pkg.KITTY_PALETTES.values():
+            path = source / "extras" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("online")
+        for component in ("Kvantum", "color-schemes"):
+            shutil.copytree(ROOT / "kde" / component, source / "kde" / component)
+        config = source / "kde/Kvantum/PixoraDusk/PixoraDusk.kvconfig"
+        config.write_text(config.read_text() + "\n# online\n")
+        data.apply(data.scope(("kitty", "kvantum"), "update", source, build))
+        with patch.object(actions, "kvantum_available", return_value=True), \
+                patch.object(actions, "dependencies", return_value=[]):
+            plan = actions.build("all", dict(actions.BASE, widget="kvantum", kitty=True))
+        self.assertFalse(plan.errors)
+        self.assertFalse(plan.files)
+        self.assertEqual(theme.check_kitty()[1].read_text(), "online")
+        (self.config / pkg.KITTY).write_text("edited")
+        with self.assertRaises(RuntimeError):
+            theme.check_kitty()
+
     def test_online_versions_and_rollback_preserve_original(self):
         self.target.parent.mkdir(parents=True)
         self.target.write_text("untouched")
@@ -131,6 +163,26 @@ class MaintenanceTest(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 data.apply(removal)
         self.assertTrue((self.root / pkg.CURSOR).exists())
+
+    def test_unchecked_wallpaper_still_needs_shared_files(self):
+        data.apply(data.scope(("plasma", "wallpapers"), "update"))
+        actions.execute(actions.build("setup", keys=("plasma",)))
+        self.assertEqual(theme.packages().selection(), ("plasma",))
+        data.apply(data.scope(("plasma",), "uninstall"))
+        self.assertTrue((self.data / "wallpapers/PixoraDusk").is_dir())
+        self.assertEqual(theme.packages().selection(), ())
+
+    def test_unchanged_files_can_record_a_new_online_build(self):
+        data.apply(self.online("1"))
+        original = self.target.stat()
+        second = self.online("2")
+        for name in pkg.EDITOR_FILES:
+            (second.source / "extras" / name).write_text("1")
+        plan = data.scope(("nvim",), "update", second.source, second.build)
+        self.assertEqual(set(plan.versions), set(pkg.EDITOR_FILES))
+        self.assertIsNone(data.apply(plan))
+        self.assertEqual(theme.packages().entries[pkg.NVIM]["build"], second.build)
+        self.assertEqual(self.target.stat().st_ino, original.st_ino)
 
     def test_uninstall_reviews_and_removes_only_our_integrations(self):
         from pixora_personal_data import service_entries

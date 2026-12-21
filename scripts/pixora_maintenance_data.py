@@ -25,14 +25,16 @@ class Maintenance(actions.Plan):
     snapshot: Path | None = None
 
 
-def installed(packages):
-    saved = packages.selection()
-    if saved is not None:
-        return saved
-    # Some older installations have receipts but no saved component list.
+def managed_groups(packages):
+    """Derive installed components independently from the update selection."""
     return tuple(c for c, assets in COMPONENTS.items()
                  if any(n in packages.entries and packages.managed(n, packages.destination(n))
                         for n in assets if n != "wallpapers/PixoraDusk"))
+
+
+def installed(packages):
+    saved = packages.selection()
+    return managed_groups(packages) if saved is None else saved
 
 
 def protection(keys, remaining, packages):
@@ -66,14 +68,15 @@ def scope(keys, mode, source=ROOT, build=None):
         if len(keys) != 1 or keys[0] not in COMPONENTS:
             raise ValueError(str(keys))
         remaining = tuple(c for c in chosen if c != keys[0])
-        keep = protection(keys, remaining, packages)
+        retained = set(remaining).union(managed_groups(packages)).difference(keys)
+        keep = protection(keys, retained, packages)
         assets = COMPONENTS[keys[0]]
         plan.files = [item for item in packages.removal_plan(protected=keep) if item.name in assets]
         # Never leave half of an active theme or a dependency in use.
-        shared = {n for c in remaining for n in COMPONENTS[c]}
+        shared = {n for c in retained for n in COMPONENTS[c]}
         plan.errors.extend(str(item.path) for item in plan.files if item.action == "blocked"
                            or (item.action == "used" and item.name not in shared))
-        if keys[0] == "nvim" and "lazyvim" in remaining:
+        if keys[0] == "nvim" and "lazyvim" in retained:
             plan.errors.append("LazyVim")
         plan.components = remaining
         if packages.mime_changes(plan.files) and not shutil.which("update-mime-database"):

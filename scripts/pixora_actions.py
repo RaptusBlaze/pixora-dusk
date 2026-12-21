@@ -181,7 +181,7 @@ def application_style(plan, packages):
     if uses_kvantum and theme.read("kvantum") == accent:
         return {}
     item = packages.inspect("Kvantum/" + accent)
-    if item not in plan.files:
+    if item not in plan.files and not packages.online_copy(item):
         plan.files.append(item)
     if item.action == "blocked":
         plan.errors.append(str(item.path))
@@ -252,6 +252,8 @@ def lazyvim_plan(plan, packages):
         return
     for name in (NVIM, LUALINE, LAZYVIM):
         item = packages.inspect(name)
+        if packages.online_copy(item):
+            continue
         plan.files.append(item)
         if item.action == "blocked" or (name == LAZYVIM and plugin and plugin.action != "remove"):
             plan.errors.append(str(item.path))
@@ -302,6 +304,8 @@ def extra_file_plan(plan, packages, asset):
             plan.files.append(existing)
     else:
         item = packages.inspect(asset)
+        if packages.online_copy(item):
+            return
         if item.action == "blocked":
             plan.errors.append(str(item.path))
         plan.files.append(item)
@@ -489,9 +493,10 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="upd
             new = theme.kitty_block(variant)
             if not any(item.name == asset for item in plan.files):
                 item = packages.inspect(asset)
-                if item.action == "blocked":
-                    plan.errors.append(str(item.path))
-                plan.files.append(item)
+                if not packages.online_copy(item):
+                    if item.action == "blocked":
+                        plan.errors.append(str(item.path))
+                    plan.files.append(item)
         elif key == "variant":
             new = theme.MISSING if preset["variant"] == "classic" else preset["variant"]
         elif key == "terminal":

@@ -654,9 +654,14 @@ class Manager(QMainWindow):
                     self.load_screens()
                 self.refresh_scene()
             elif index == PACKAGES:
+                self.groups = {}
+                for control in (self.online, self.details, self.full, self.recover, self.remove, self.backups):
+                    control.setEnabled(False)
                 packages = theme.packages()
                 self.components = packages.selection()
                 maintenance.inventory(self, packages)
+                for control in (self.online, self.details, self.remove, self.backups):
+                    control.setEnabled(True)
                 self.recover.setEnabled(any("recent" in entry for entry in packages.entries.values()))
                 self.inventory_text()
             elif index == WIDGET:
@@ -707,6 +712,9 @@ class Manager(QMainWindow):
             self.saved_keys = set(theme.history())
             self.update_actions()
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
+            if index == PACKAGES and not self.details.isEnabled():
+                self.inventory.clear()
+                self.groups = {}
             self.show_status(str(exc))
 
     def inventory_text(self):

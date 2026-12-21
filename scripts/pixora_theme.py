@@ -150,7 +150,9 @@ def check_kitty(variant="classic"):
     kitty_config()  # Validate the existing include before installing any files.
     target = directory / KITTY_PALETTES[variant].removeprefix("kitty/")
     source = package_source(KITTY_PALETTES[variant])
-    if target.is_symlink() or (target.exists() and target.read_bytes() != source.read_bytes()):
+    owner = packages()
+    if target.is_symlink() or (target.exists() and target.read_bytes() != source.read_bytes()
+                               and not owner.online_copy(owner.inspect(KITTY_PALETTES[variant]))):
         raise RuntimeError("Abweichende Kitty-Palette. Bitte zuerst die Pakete prüfen.")
     return source, target
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Publish the last numbered release for managed data updates, including pre-split 0.2."""
+import gzip
 import hashlib
 from io import BytesIO
 import json
@@ -32,7 +33,9 @@ def build(output):
     manifest, name = CHANNELS["stable"]
     output.mkdir(exist_ok=True, parents=True)
     archive = output / name
-    with tarfile.open(fileobj=BytesIO(raw)) as source, tarfile.open(archive, "w:gz") as bundle:
+    with (tarfile.open(fileobj=BytesIO(raw)) as source, archive.open("wb") as stream,
+          gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as compressed,
+          tarfile.open(fileobj=compressed, mode="w") as bundle):
         for entry in source:
             path = Path(entry.name)
             if path.parts[0] == "mime":

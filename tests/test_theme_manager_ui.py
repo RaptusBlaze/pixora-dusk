@@ -258,6 +258,11 @@ class ManagerUiTest(unittest.TestCase):
                 backups.revert()
             self.assertEqual(target.read_bytes(), previous)
             self.assertEqual(backups.tree.topLevelItemCount(), 2)
+            self.theme.packages().receipt.write_text("[]")
+            window.select(self.packages_page)
+            self.assertFalse(window.details.isEnabled())
+            self.assertTrue(window.diagnostics.isEnabled())
+            self.assertEqual(window.inventory.topLevelItemCount(), 0)
 
     def test_application_menu_entry_still_opens_setup_on_first_run(self):
         from PySide6.QtCore import QSettings
