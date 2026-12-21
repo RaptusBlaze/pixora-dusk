@@ -83,6 +83,25 @@ class ManagerUiTest(unittest.TestCase):
                 self.assertGreater(min(left, right), 0)
                 self.assertLessEqual(abs(left - right), 1)
 
+    def test_manager_previews_without_native_kde_qml_modules(self):
+        import pixora_preview
+        with patch.object(pixora_preview, "kde_module", return_value=False), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING), \
+             patch.object(self.theme, "history", return_value={}):
+            window = self.manager(preview=True, settings=self.settings)
+            self.addCleanup(window.close)
+            window.show()
+            window.mode.setCurrentIndex(3)
+            self.assertEqual(window.scene.rootObject().property("phase"), 3)
+            for page in (1, 2, 4, 5, 6, 7):
+                with self.subTest(page=page):
+                    window.select(page)
+                    self.app.processEvents()
+                    root = window.scene.rootObject()
+                    self.assertIsNotNone(root, window.status.text())
+                    self.assertEqual(root.property("page"), page)
+                    self.assertFalse(root.property("nativePreview"))
+
     def test_setup_first_run_selection_review_and_back(self):
         from PySide6.QtCore import QSettings
         from pixora_setup import Setup

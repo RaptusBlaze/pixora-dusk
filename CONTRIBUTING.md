@@ -7,7 +7,7 @@ Pixora Dusk welcomes bug reports, pull and feature requests, and suggestions!
 
 | Area | Source | Entry point |
 | --- | --- | --- |
-| Guided setup | `scripts/pixora_setup.py` and `scripts/pixora_actions.py` | `./Pixora-Setup.sh` |
+| Guided setup | `scripts/pixora_setup.py`, `scripts/pixora_runtime.py` and `scripts/pixora_actions.py` | `./Pixora-Setup.sh` |
 | Icons | `pixora/`, `pixora-dark/`, `pixora-accent/` | [Icon guide](docs/install-icons.md) · `scripts/install.sh` |
 | Plasma desktop | [kde/](kde/README.md) | `scripts/install-global-theme.sh --kde-only` |
 | App themes and MIME rules | [extras/](extras/README.md) | Individual setup guides |
@@ -26,6 +26,8 @@ Map application files in `scripts/pixora_packages.py`. Keep the component
 keys stable for saved selections and the installed paths stable for the
 Theme Manager's installation records. Test new components with a temporary
 home and XDG directories. A preview must leave packages and settings untouched.
+Keep the runtime check in the manager so the menu and file manager share
+one environment. Imports, tests and preview exports must never download Qt.
 
 ## Bug Reports
 

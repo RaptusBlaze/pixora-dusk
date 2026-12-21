@@ -12,6 +12,9 @@
   Manager and command line now share the selection for future updates.
 - Added automatic backups and an undo command to the standalone icon installer.
   The Theme Manager can restore the most recent package replacements.
+- The Theme Manager now offers to install missing PySide6 dependencies in a
+  private virtual environment and reuses it on subsequent launches. Desktop
+  previews also work when the Python environment lacks KDE QML modules.
 
 ## 0.2.0 · 2026-12-20
 

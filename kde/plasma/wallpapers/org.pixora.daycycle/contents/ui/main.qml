@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.plasma.plasmoid
+import org.kde.plasma.clock as PlasmaClock
 
 WallpaperItem {
     id: wallpaper
@@ -22,6 +23,7 @@ WallpaperItem {
     }
     Daycycle {
         anchors.fill: parent
+        clock: PlasmaClock.Clock { trackSeconds: false }
         viewport: layout.viewport(Screen.name)
         leftHeight: layout.span
         leftTop: layout.cropTop

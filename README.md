@@ -54,12 +54,15 @@ or the [icons-only Arch package](aur/README.md#icons-only).
 
 ### Guided setup
 
-On Plasma 6, use the German or English setup assistant with Bash, Python 3.10+
-and PySide6 including Qt Quick Widgets.
+The German and English setup assistant is part of the Theme Manager.
+On Plasma 6 you need Bash and Python 3.10+. If PySide6 is missing, the
+manager offers to download it once into a private Python virtual environment.
 
 1. [Download the source archive](https://github.com/RaptusBlaze/pixora-dusk/archive/refs/heads/main.tar.gz)
    and extract it, or open your checkout. In the file manager, choose **Run**
-   on [Pixora-Setup.sh](Pixora-Setup.sh).
+   on [Pixora-Setup.sh](Pixora-Setup.sh). If prompted, approve the PySide6
+   download (about 85 MB). This uses Python's `venv` module and needs no
+   administrator access.
 2. Choose **Icons only**, **Desktop** or individual components.
    **Review selection** shows file destinations, disk space, backups and
    missing tools. Confirm with **Install**.
@@ -68,7 +71,8 @@ and PySide6 including Qt Quick Widgets.
 
 Updates reuse your selection. Reopen **Packages → Choose components** to
 change it. Unchecking a component keeps its installed files.
-[See the assistant and recovery options](kde/README.md#guided-setup).
+[See the assistant and recovery options](kde/README.md#guided-setup) ·
+[First launch and offline use](kde/README.md#first-launch).
 
 ### KDE Plasma desktop
 

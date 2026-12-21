@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import QtQuick
-import org.kde.plasma.clock as PlasmaClock
 
 Rectangle {
     id: scene
@@ -9,13 +8,23 @@ Rectangle {
     property int mode: 0
     property bool panorama: false
     property bool animate: true
-    property int hour: clock.dateTime.getHours()
+    property QtObject clock: null
+    property int hour: clock ? clock.dateTime.getHours() : previewClock.hour
     readonly property int phase: mode >= 1 && mode <= 4 ? mode
         : hour < 5 ? 4 : hour < 9 ? 1 : hour < 17 ? 2 : hour < 21 ? 3 : 4
     readonly property bool portrait: height > width
     readonly property bool singlePortrait: portrait && !panorama
     readonly property bool ready: field.status === Image.Ready
-    PlasmaClock.Clock { id: clock; trackSeconds: false }
+    // The manager can preview this scene with just Qt Quick.
+    Timer {
+        id: previewClock
+        property int hour: new Date().getHours()
+        running: !scene.clock && scene.visible && scene.mode === 0
+        repeat: true
+        triggeredOnStart: true
+        interval: 60000
+        onTriggered: previewClock.hour = new Date().getHours()
+    }
 
     property rect viewport: Qt.rect(0,0,0,0)
     readonly property bool wide: panorama && viewport.width > 0 && viewport.height > 0

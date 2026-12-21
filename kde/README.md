@@ -28,9 +28,37 @@ changes the manager.
 
 ![Pixora Theme Manager with live wallpaper controls](manager.png)
 
-Run `python3 -B scripts/theme-manager.py` with PySide6 and KDE Plasma 6.
-To add it to the application menu, run `scripts/install-manager.sh` from
-a permanent checkout. The launcher points to this checkout.
+### First launch
+
+On Plasma 6 with Python 3.10+, run `python3 -B scripts/theme-manager.py` or
+open [Pixora-Setup.sh](../Pixora-Setup.sh) to go straight to the built-in
+assistant. To add the manager to your application menu, run
+`scripts/install-manager.sh` from a permanent checkout.
+
+All three entry points use the same Python environment selection. The
+manager first checks the active Python for PySide6 with Qt Quick Widgets
+and Qt SVG. If available, startup works offline and creates no virtual
+environment. Otherwise the manager looks for its cached environment.
+
+If needed, the manager asks before downloading PySide6 Essentials and
+Shiboken from PyPI (about 85 MB). It uses Python's `venv` module and runs
+pip inside the new environment. The system Python and the checkout stay
+unchanged. You can cancel before downloading. If your distribution provides
+`venv` separately, install its `python3-venv` package or the distribution's
+PySide6 packages. To use Pixora offline from the start, install PySide6
+with Qt Quick Widgets and Qt SVG in advance.
+
+The private environment lives in `$XDG_CACHE_HOME/pixora/manager-<python-tag>`,
+usually under `~/.cache/pixora/`. Later launches reuse it offline. Clearing
+that cache or changing Python minor versions may trigger a new download
+prompt. You can delete the corresponding `manager-<python-tag>` directory
+after closing the manager. Your installed themes, choices and backups remain.
+
+Plasma tools and optional programs such as Kvantum are system components.
+With Qt from PyPI, the manager can run without the native KDE QML plugins.
+In that case it shows a rendered splash preview and simplified interactive
+Plasma style and Alt+Tab previews. Use your distribution's PySide6 packages
+for integration with the installed Qt plugins.
 
 ### Guided setup
 
@@ -78,8 +106,8 @@ the review dialog when selected. **Update packages** reads the local
 checkout and uses your saved components. Unchecking a component stops
 future updates for it and keeps its files in place.
 
-Each appearance page can be applied independently. The day cycle and
-Pixora splash use their actual QML. Select a color scheme, try a font
+Each appearance page can be applied independently. The day cycle uses
+the wallpaper's own QML. Select a color scheme, try a font
 size, click the example tabs or switch windows in the preview. The
 terminal samples use the project palettes. The thumbnail grid uses
 sample images so your open windows stay private.

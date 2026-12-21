@@ -35,9 +35,15 @@ def terminal(kitty, variant="classic"):
     return {key: color(config, group, "Color") for key, group in groups.items()}
 
 
+def kde_module(scene, module):
+    # Wheels ship their own Qt. Only use plugins on this engine's QML paths.
+    return any((Path(base) / "org/kde" / module / "qmldir").is_file()
+               for base in scene.engine().importPathList() if base.startswith("/"))
+
+
 def update(scene, page, options, english, family, size, variant="classic", extra=""):
     alternate = page in options and options[page].currentIndex() > 0
-    if page == 0 or (page == 1 and not alternate):
+    if page == 0 or (page == 1 and not alternate and kde_module(scene, "kirigami")):
         source = KDE / ("plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml" if not page else
                         "plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml")
     else:
@@ -54,15 +60,18 @@ def update(scene, page, options, english, family, size, variant="classic", extra
         item.setProperty("page", -1)
         item.setProperty("english", english)
         item.setProperty("alternate", alternate)
-        if page == 1:
+        if page == 1 and alternate:
             item.setProperty("breezePath", "file:///usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/splash/images")
         elif page in (2, 4):
             colors = options[2].currentData() if page == 2 else "BreezeDark" if alternate else "PixoraDusk"
             item.setProperty("paletteData", scheme(colors))
             if page == 4:
+                item.setProperty("nativePreview", kde_module(scene, "ksvg"))
                 frame = (SYSTEM / "plasma/desktoptheme/default/dialogs/background.svgz" if alternate else
                          KDE / "plasma/desktoptheme/pixora-dusk/dialogs/background.svg")
                 item.setProperty("framePath", str(frame))
+        elif page == 7:
+            item.setProperty("nativePreview", all(kde_module(scene, m) for m in ("kirigami", "plasma/components")))
         elif page in (5, 6, 8):
             item.setProperty("extra", extra)
             item.setProperty("paletteData", terminal(page != 5, variant))

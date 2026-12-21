@@ -8,6 +8,22 @@ TestCase {
     Pixora.Daycycle { id: scene; width: 2560; height: 1440; animate: false }
 
     Pixora.PanoramaLayout { id: layout }
+    Component {
+        id: automaticScene
+        Pixora.Daycycle {
+            animate: false
+            clock: QtObject { property date dateTime: new Date(2026, 0, 1, 8, 59) }
+        }
+    }
+
+    function test_wallpaper_clock_and_standalone_preview() {
+        const wallpaper = createTemporaryObject(automaticScene, this)
+        compare(wallpaper.phase, 1)
+        wallpaper.clock.dateTime = new Date(2026, 0, 1, 9, 0)
+        compare(wallpaper.phase, 2)
+        wallpaper.clock = null
+        compare(wallpaper.hour, new Date().getHours())
+    }
 
     function test_monitors() {
         layout.screens = [

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 import QtQuick
 import QtQuick.Controls as Controls
-import org.kde.ksvg as KSvg
-import "../../kde/kwin/tabbox/org.pixora.dusk/contents/ui" as Pixora
 
 Rectangle {
     id: demo
@@ -16,14 +14,24 @@ Rectangle {
     property int points: 11
     property string framePath
     property string breezePath
+    property bool nativePreview: false
     property int selected: 1
     property int kittyTab: 0
     property string extra
 
     Loader {
         anchors.fill: parent
-        sourceComponent: [null, breeze, colors, null, plasma, terminal, terminal, switcher,
+        sourceComponent: [null, demo.alternate ? breeze : dawn, colors, null, plasma, terminal, terminal, switcher,
                           demo.extra === "p10k" ? prompt : kittyTabs][demo.page] ?? null
+    }
+
+    Component {
+        id: dawn
+        Image {
+            source: "../../kde/splash.png"
+            fillMode: Image.PreserveAspectFit
+            smooth: false
+        }
     }
 
     Component {
@@ -87,11 +95,23 @@ Rectangle {
             source: "../../kde/wallpapers/PixoraDusk/contents/images/3840x2160.png"
             fillMode: Image.PreserveAspectCrop
             smooth: false
-            KSvg.FrameSvgItem {
+            Item {
                 anchors.centerIn: parent
                 width: parent.width - 100
                 height: 188
-                imagePath: demo.framePath
+                Loader {
+                    anchors.fill: parent
+                    source: demo.nativePreview ? "ManagerFrame.qml" : ""
+                    onLoaded: item.imagePath = demo.framePath
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    visible: !demo.nativePreview
+                    color: demo.paletteData.window
+                    opacity: 0.94
+                    border.color: demo.alternate ? demo.paletteData.focus : "#867991"
+                    radius: demo.alternate ? 8 : 5
+                }
                 Column {
                     x: 16; y: 16
                     width: parent.width - 32
@@ -384,21 +404,17 @@ Rectangle {
     Component {
         id: switcher
         Item {
-            Pixora.WindowGrid {
+            Loader {
                 anchors.centerIn: parent
-                visible: !demo.alternate
-                screenSize: Qt.size(1080, 1920)
-                selected: demo.selected
-                onNavigate: index => demo.selected = index
-                onActivate: index => demo.selected = index
-                windows: ListModel {
-                    ListElement { caption: "Dolphin"; icon: "system-file-manager" }
-                    ListElement { caption: "Kate"; icon: "kate" }
-                    ListElement { caption: "Konsole"; icon: "utilities-terminal" }
+                source: !demo.alternate && demo.nativePreview ? "ManagerGrid.qml" : ""
+                onLoaded: {
+                    item.selected = Qt.binding(() => demo.selected)
+                    item.navigate.connect(index => demo.selected = index)
+                    item.activate.connect(index => demo.selected = index)
                 }
             }
             Row {
-                visible: demo.alternate
+                visible: demo.alternate || !demo.nativePreview
                 anchors.centerIn: parent
                 spacing: 10
                 Repeater {
@@ -407,12 +423,17 @@ Rectangle {
                         required property int index
                         required property string modelData
                         width: 156; height: 134
-                        color: "#332e40"
+                        color: !demo.alternate && demo.selected === index ? "#365982" : "#332e40"
                         border.color: demo.selected === index ? "#8fd3ff" : "#51485b"
                         Image {
-                            x: 6; y: 6; width: 144; height: 90
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: demo.alternate ? 6 : 22
+                            width: demo.alternate ? 144 : 64
+                            height: demo.alternate ? 90 : 64
+                            smooth: demo.alternate
                             fillMode: Image.PreserveAspectFit
-                            source: "../../kde/" + ["controls", "desktop", "konsole"][index] + ".png"
+                            source: demo.alternate ? "../../kde/" + ["controls", "desktop", "konsole"][index] + ".png"
+                                                   : "../../pixora/scalable/apps/" + modelData.toLowerCase() + ".svg"
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter

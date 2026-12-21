@@ -6,6 +6,10 @@ import shutil
 import subprocess
 import sys
 
+if __name__ == "__main__" and not {"--preview", "--preview-setup"}.intersection(sys.argv):
+    from pixora_runtime import ensure_gui
+    ensure_gui()
+
 from PySide6.QtCore import QIODevice, QSaveFile, QLocale, QSettings, Qt, QTimer, QUrl, QSize
 from PySide6.QtGui import QFont, QIcon, QPixmap
 from PySide6.QtQuickWidgets import QQuickWidget

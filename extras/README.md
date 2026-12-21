@@ -4,7 +4,8 @@
 
 Use these integrations individually. The manual steps below run from the
 repository root and work independently of the Plasma theme. The optional
-[Theme Manager](../kde/README.md#theme-manager) requires Plasma 6 and PySide6.
+[Theme Manager](../kde/README.md#first-launch) runs on Plasma 6 with Python
+3.10+ and can set up PySide6 automatically.
 In [guided setup](../README.md#guided-setup), extras start unchecked.
 To install just the Kitty palettes and Neovim colors from the command line,
 run `./scripts/install-global-theme.sh --components kitty,nvim`.
