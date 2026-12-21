@@ -17,6 +17,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import pixora_packages as packages
+import pixora_updates as updates
+
 spec = importlib.util.spec_from_file_location("build_site", ROOT / "scripts/build-site.py")
 site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site)
@@ -106,6 +109,29 @@ class SiteTest(unittest.TestCase):
                        cwd=source, env=env, check=True, capture_output=True)
         self.assertFalse((home / ".local/share/icons").exists())
 
+    def test_manager_can_use_published_component_sources(self):
+        manifest, archive = updates.CHANNELS["development"]
+        info = updates.release("development", (self.output / manifest).read_text())
+        root = updates.unpack(info, (self.output / archive).read_bytes(), self.work / "download")
+        self.assertFalse((root / "scripts").exists())
+        self.assertFalse((root / "kde/plasma/wallpapers/org.pixora.login").exists())
+        for component, names in packages.COMPONENTS.items():
+            for name in names:
+                # The manager generates these from the cursor and base Kvantum assets.
+                if name == packages.CURSOR or name in packages.kvantum.STYLES[1:]:
+                    continue
+                path = packages.package_source(name).relative_to(ROOT)
+                self.assertTrue((root / path).exists(), (component, path))
+
+    def test_reject_incompatible_download_before_writing_manifest(self):
+        with tempfile.TemporaryDirectory() as work:
+            output = Path(work)
+            manifest, archive = updates.CHANNELS["development"]
+            (output / archive).write_bytes(b"partial download")
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                site.write_feed(output, "development", self.manifest)
+            self.assertFalse((output / manifest).exists())
+
     def test_page_references_and_gallery(self):
         ids = self.page.values("id")
         self.assertEqual(len(ids), len(set(ids)))
@@ -153,6 +179,12 @@ class ChangeNotesTest(unittest.TestCase):
         notes = "# History\n## Unreleased\n\n## 0.1.0\n- Added [icons](URL) and\n  `setup`\n## Older\n- Older"
         self.assertEqual(site.changes(notes), ["Added icons and setup"])
         self.assertEqual(len(site.changes("## Unreleased\n" + "- Added\n" * 22)), 12)
+
+    def test_stable_changes_match_the_tag(self):
+        notes = "## Unreleased\n- Draft\n## 0.3.0 · 2026-12-21\n- Added `setup`\n## 0.2.0\n- Older"
+        self.assertEqual(site.changes(notes, "0.3.0"), ["Added setup"])
+        self.assertEqual(site.changes(notes, "0.2.0"), ["Older"])
+        self.assertEqual(site.changes(notes, "0.1.0"), [])
 
 
 @unittest.skipUnless(shutil.which("git"), "Snapshot test needs Git")

@@ -14,6 +14,7 @@ import tempfile
 from urllib.parse import quote
 
 from icon_archive import build as build_icon_archive
+from pixora_publish import changes, write_feed
 from pixora_version import current, recent
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,16 +81,6 @@ def bundle(source, output, name, entries):
     return archive
 
 
-def changes(notes):
-    """Plain text for the update dialog. Fall back to the last release after tagging."""
-    for section in re.split(r"^## .+$", notes, flags=re.M)[1:]:
-        items = re.findall(r"^- (.+(?:\n +.+)*)", section, flags=re.M)
-        if items:
-            return [re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", " ".join(line.replace("`", "").split()))
-                    for line in items[:12]]
-    return []
-
-
 def downloads(source, output, version):
     (source / "BUILD.json").write_text(json.dumps(version, indent=2) + "\n", encoding="utf-8")
     archives = {
@@ -103,7 +94,7 @@ def downloads(source, output, version):
         sha256 = hashlib.sha256(archive.read_bytes()).hexdigest()
         archive.with_suffix(".gz.sha256").write_text(f"{sha256}  {archive.name}\n", encoding="ascii")
         manifest["archives"][key] = dict(file=archive.name, size=archive.stat().st_size, sha256=sha256)
-    (output / "downloads.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    write_feed(output, "development", manifest)
     return manifest
 
 

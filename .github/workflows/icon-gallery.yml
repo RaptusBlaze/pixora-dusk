@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Install Qt and Plasma test dependencies
-        run: pacman -Syu --noconfirm --needed git diffutils plasma-workspace qt6-declarative ttf-dejavu neovim
+        run: pacman -Syu --noconfirm --needed git diffutils plasma-workspace qt6-declarative ttf-dejavu neovim pyside6
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -47,6 +47,14 @@ jobs:
           QT_QPA_PLATFORM: offscreen
           QT_QUICK_BACKEND: software
         run: /usr/lib/qt6/bin/qmltestrunner -input tests/qml
+      - name: Exercise the setup and manager with PySide6
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+          PYTHONPATH: tests
+        run: |
+          python3 -B -c 'from PySide6 import QtNetwork, QtQuickWidgets, QtSvg, QtTest, QtWidgets'
+          python3 -B -m unittest test_setup_ui test_theme_manager_ui test_diagnostics test_icon_browser test_personalization
 
   arch-package:
     runs-on: ubuntu-latest

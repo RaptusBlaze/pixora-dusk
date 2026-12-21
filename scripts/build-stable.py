@@ -3,13 +3,13 @@
 import gzip
 import hashlib
 from io import BytesIO
-import json
 from pathlib import Path
 import re
 import subprocess
 import tarfile
 
-from pixora_updates import CHANNELS, ROOTS, release
+from pixora_publish import changes, write_feed
+from pixora_updates import CHANNELS, ROOTS
 from pixora_version import recent
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +30,7 @@ def build(output):
     tree = set(git("ls-tree", "--name-only", revision).decode().splitlines())
     assets = ROOTS | {"mime", "LICENSE.md", "LICENSES", "ATTRIBUTION.md"}
     raw = git("archive", revision, "--", *sorted(tree.intersection(assets)))
-    manifest, name = CHANNELS["stable"]
+    _, name = CHANNELS["stable"]
     output.mkdir(exist_ok=True, parents=True)
     archive = output / name
     with (tarfile.open(fileobj=BytesIO(raw)) as source, archive.open("wb") as stream,
@@ -47,15 +47,11 @@ def build(output):
             entry.name = "pixora-dusk/" + str(path)
             bundle.addfile(entry, handle)
     notes = git("show", revision + ":CHANGELOG.md").decode()
-    section = re.split(r"^## .+$", notes, flags=re.M)
-    changes = next((items for part in section[1:] if (items := re.findall(r"^- (.+(?:\n +.+)*)", part, re.M))), [])
     data = dict(schema=1, version=tag[1:], revision=revision, date=date,
-                changes=[" ".join(line.split()) for line in changes[:12]], recent=recent(revision),
+                changes=changes(notes, tag[1:]), recent=recent(revision),
                 archives={"full": dict(file=name, size=archive.stat().st_size,
                                        sha256=hashlib.sha256(archive.read_bytes()).hexdigest())})
-    content = json.dumps(data, indent=2)
-    release("stable", content)
-    (output / manifest).write_text(content + "\n")
+    write_feed(output, "stable", data)
     print(f"Built {tag} · {archive}")
 
 
