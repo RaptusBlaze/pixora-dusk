@@ -224,12 +224,18 @@ class SnapshotTest(unittest.TestCase):
             (checkout / "unrelated.txt").touch()
             (scripts / ".private").touch()
             (scripts / "script.py").write_text("committed")
+            changelog = checkout / "CHANGELOG.md"
+            changelog.write_text("## 0.2.0 · 2026-12-20\n")
             git("add", ".")
             git("commit", "-qm", "snapshot")
+            changelog.write_text("## 9.9.9 · 2026-12-21\n")
             (scripts / "script.py").write_text("changed")
             (scripts / "staged.py").touch()
             git("add", ".")
             (scripts / "local.py").touch()
+            build = site.current(checkout)
+            self.assertEqual(build["revision"], git("rev-parse", "HEAD"))
+            self.assertEqual(build["version"], "0.2.0")
             dest = Path(work) / "snapshot"
             site.snapshot(checkout, git("rev-parse", "HEAD"), dest)
             self.assertEqual(list(dest.iterdir()), [dest / "scripts"])

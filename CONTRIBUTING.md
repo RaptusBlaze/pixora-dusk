@@ -216,3 +216,24 @@ The Pages workflow publishes the site on pushes to `main`.
 Run `python3 scripts/generate-daycycle.py` with Pillow and librsvg to regenerate
 the artwork, README banner and social card. Upload the card in the repository's
 Social preview settings when the artwork changes.
+
+### Pre-push and release checks
+
+After the gallery and test commands above, check the committed downloads
+from a full checkout with tags. Both builders verify their update archives
+with the same reader as the Theme Manager.
+
+```sh
+git diff --check origin/main...HEAD
+python3 -B scripts/build-site.py
+python3 -B scripts/build-stable.py
+(cd _site && sha256sum --check *.sha256)
+```
+
+`downloads.json` identifies the development commit. `stable.json` follows
+the highest numbered release tag merged into that commit. Before a numbered
+release, move the release notes from `Unreleased` to a dated heading such as
+`## 0.2.0 · 2026-12-20`, update the README release links and package filename,
+and refresh [both Arch recipes and their metadata](aur/README.md#build-from-the-release-tag).
+Check that the two Arch artifacts carry the intended version. A package
+with a `.r…` suffix is a development snapshot.

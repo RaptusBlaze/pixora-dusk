@@ -23,7 +23,7 @@ PySide6 libraries in use.
 
 | Local measurement | Size |
 | --- | ---: |
-| Desktop archive, compressed | 2.2 MiB |
+| Desktop archive, compressed | 2.3 MiB |
 | Desktop files, unpacked | 9.0 MiB |
 | Test AppDir with selected runtime files, unpacked | 139.0 MiB |
 | Same AppDir compressed with tar and gzip | 49.6 MiB |

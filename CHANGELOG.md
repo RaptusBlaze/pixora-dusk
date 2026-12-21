@@ -2,13 +2,15 @@
 
 ## Unreleased
 
-- The optional Plasma Login installer now follows the local day cycle.
-  Add `--static` to keep the original Pixora Dawn sunrise.
-- The lock screen and optional logout prompt now follow the desktop's
-  local day cycle. The lock screen can also stay on a fixed scene.
-- Added a graphical entry point to the existing standalone icon installer.
-  Setup now detects prior installations, shows progress, offers a menu entry
-  and finishes with a choice of activation, System Settings or later.
+- Download the icons, full desktop or application extras separately. The
+  German and English site includes sizes, checksums and distribution guides.
+- Install the icons with `Pixora-Icons.sh` or the `pixora-dusk-icons` Arch
+  recipe. The standalone installer backs up previous themes and offers undo.
+- Start `Pixora-Setup.sh` in German or English. Choose icons, the KDE desktop
+  or a custom selection of 13 components. Review disk usage and conflicts,
+  add a menu entry and choose when to activate your changes.
+- The Theme Manager can install PySide6 in a private virtual environment
+  with your consent. Desktop previews also work without KDE QML modules.
 - Review updates from stable or development builds for individual components.
   Packages → More actions groups backups, diagnostics, repairs and uninstallation.
 - Compare color schemes and accents in Colors, schedule light and dark colors
@@ -16,22 +18,16 @@
   desktop design or transfer your settings.
 - Added an offline icon browser with SVG and PNG export, launcher matching
   and reversible per-application icon assignments.
-- Added German and English downloads with sizes, checksums, distribution
-  guides and interactive previews of Pixora Dusk, Pixora Mint and Pixora Ember.
-- Added a standalone icon download with a SHA-256 checksum and a separate
-  `pixora-dusk-icons` Arch recipe. Both include Pixora, Dark and Accent.
+- Added ten application icons and 22 launcher aliases, including VSCodium,
+  LocalSend, DBeaver, CLion and PyCharm.
+- The lock screen, optional logout prompt and Plasma Login now follow the
+  desktop's local day cycle. The lock screen also supports fixed scenes.
+  Add `--static` to the login installer to keep the Pixora Dawn sunrise.
+- Fixed Kvantum title bar colors and refined window controls and widget states.
 - Moved Kitty, Neovim, LazyVim and Zsh files from `kde/` to `extras/` and
   MIME rules from `mime/` to `extras/mime/`. Installed paths stay the same.
-- Added `Pixora-Setup.sh` and a German and English setup assistant. Start with
-  Icons only or KDE desktop. Customize lets you pick from 13 components.
-  Review storage estimates and conflicts before installing. Activate separately.
 - Added `--components` and `--kde-only` to the desktop installer. The Theme
   Manager and command line now share the selection for future updates.
-- Added automatic backups and an undo command to the standalone icon installer.
-  The Theme Manager can restore the most recent package replacements.
-- The Theme Manager now offers to install missing PySide6 dependencies in a
-  private virtual environment and reuses it on subsequent launches. Desktop
-  previews also work when the Python environment lacks KDE QML modules.
 
 ## 0.2.0 · 2026-12-20
 
