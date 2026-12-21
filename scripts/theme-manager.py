@@ -78,6 +78,7 @@ QCheckBox {spacing:8px}
 QPushButton#remove {color:#ffaba5;border-color:#985e68}
 QTreeWidget {border:1px solid #51485b;outline:none}
 QTreeWidget::item {padding:5px}
+QTreeWidget#components::item {padding:3px 4px}
 QTreeWidget::item:selected, QMenu::item:selected {background:#365982}
 QHeaderView::section {background:#393346;padding:6px;border:0;text-align:left}
 QMenu {background:#2d2936;border:1px solid #625565}
@@ -148,6 +149,7 @@ class Manager(QMainWindow):
             button.setCheckable(True)
             self.buttons.addButton(button, i)
             nav.addWidget(button)
+        self.package_nav = self.buttons.button(PACKAGES)
         nav.addStretch()
         self.presets = QPushButton()
         menu = QMenu(self.presets)
@@ -198,6 +200,7 @@ class Manager(QMainWindow):
         self.scene.setResizeMode(QQuickWidget.SizeRootObjectToView)
         self.view.addWidget(self.scene)
         self.inventory = QTreeWidget()
+        self.inventory.setObjectName("components")
         self.inventory.setRootIsDecorated(False)
         self.inventory.setColumnCount(4)
         self.inventory.itemActivated.connect(lambda *_: self.open_tool(maintenance.Details))
@@ -427,7 +430,6 @@ class Manager(QMainWindow):
         self.details.setText(("Details und Aktionen …", "Details and actions …")[self.english])
         self.backups.setText(("Sicherungsverlauf …", "Backup history …")[self.english])
         self.diagnostics.setText(("Diagnose und Reparatur …", "Diagnostics and repair …")[self.english])
-        maintenance.update_caption(self)
         for action, title in self.preset_actions:
             action.setText(self.translate(title))
         self.full.setText(self.translate("Auswahl aktivieren …" if self.components else "Pixora Dusk aktivieren …"))
@@ -439,6 +441,7 @@ class Manager(QMainWindow):
         self.language.setAccessibleName(self.translate("Sprache"))
         for index, (name, _, _) in enumerate(PAGES):
             self.buttons.button(index).setText("  " + self.translate(name))
+        maintenance.update_caption(self)
         for widget, text in self.captions:
             widget.setText(self.translate(text))
         for index, phase in enumerate(PHASES):
@@ -637,13 +640,13 @@ class Manager(QMainWindow):
         self.undo.setEnabled(False)
         self.saved_keys.clear()
         self.forms.setMaximumHeight(self.forms.currentWidget().sizeHint().height()
-                                    if index == EXTRAS else self.maximumHeight())
+                                    if index in (EXTRAS, PACKAGES) else self.maximumHeight())
         editor = index == EXTRAS and self.extra.currentData() in ("lazyvim", "kitty_nvim")
         if editor:
             variant = self.variant.currentData()
             image = "kde/neovim.png" if variant == "classic" else f"extras/lazyvim/neovim-{variant}.png"
             self.editor.setPixmap(QPixmap(str(theme.ROOT / image)).scaledToHeight(302, Qt.SmoothTransformation))
-        self.view.setFixedHeight(312 if editor or index == PACKAGES else 224 if index == ICONS else 264)
+        self.view.setFixedHeight(312 if editor else 224 if index == ICONS else 298 if index == PACKAGES else 264)
         self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls, ICONS: self.folders.preview,
                                     EXTRAS: self.editor if editor else self.scene}.get(index, self.scene))
         if index != WIDGET:

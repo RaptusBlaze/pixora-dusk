@@ -71,20 +71,35 @@ def inventory(manager, packages):
 
 def fill(manager):
     tree, en = manager.inventory, manager.english
+    info = manager.available
+    if info and info.channel != channel(manager):
+        info = None
     selected = tree.currentItem().data(0, Qt.UserRole) if tree.currentItem() else None
     tree.clear()
     tree.setHeaderLabels(("Komponente", "Status", "Installiert", "Quelle vor Ort") if not en else
                          ("Component", "Status", "Installed", "Local source"))
+    if info:
+        tree.headerItem().setText(3, ("Stabil", "Stable")[en] if info.channel == "stable" else
+                                  ("Entwicklung", "Development")[en])
     for index, width in enumerate((158, 163, 162)):
         tree.setColumnWidth(index, width)
     for key, (status, versions, group, needed) in manager.groups.items():
         label = ", ".join(versions) if len(versions) < 2 else ("Gemischt", "Mixed")[en]
-        entry = row(tree, TITLES[key][en], status[en], label or "—", display(manager.local_build))
+        if info and status[1] in ("Up to date", "Update available", "Online version"):
+            changes = [info.since(build) for build in manager.versions[key]]
+            if any(changes):
+                status = ("Update verfügbar", "Update available")
+            elif None in changes:
+                status = ("Stand vergleichen", "Compare versions")
+            else:
+                status = ("Aktuell", "Up to date")
+        entry = row(tree, TITLES[key][en], status[en], label or "—",
+                    display(info.build if info else manager.local_build))
         entry.setData(0, Qt.UserRole, key)
         entry.setToolTip(0, "\n".join(str(i.path) for i in group))
         entry.setToolTip(1, "\n".join(manager.translate(i) for i in needed) or status[en])
         entry.setToolTip(2, "\n".join(versions) or "—")
-        entry.setToolTip(3, str(ROOT))
+        entry.setToolTip(3, info.url if info else str(ROOT))
         if selected == key or (not selected and key == "icons"):
             tree.setCurrentItem(entry)
 
@@ -293,12 +308,23 @@ def automatic(manager):
 def update_caption(manager):
     en = manager.english
     info = manager.available
+    caption = "  " + manager.translate("Pakete")
     if info and info.channel == channel(manager):
         manager.online.setText("Online · " + display(info.build))
         manager.online.setToolTip("\n".join(info.changes))
+        try:
+            packages = theme.packages()
+            keys = data.installed(packages)
+            if any(info.since(packages.entries.get(n, {}).get("build")) for c in keys for n in COMPONENTS[c]):
+                caption += "  •"
+        except ERRORS:
+            pass
     else:
         manager.online.setText(("Online-Updates …", "Online updates …")[en])
         manager.online.setToolTip("")
+    manager.package_nav.setText(caption)
+    if manager.groups:
+        fill(manager)
 
 
 class Updates(QDialog):

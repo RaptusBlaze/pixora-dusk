@@ -11,7 +11,7 @@ from pixora_i18n import system_language
 
 
 PACKAGE = "PySide6-Essentials>=6.8,<7"
-PROBE = "from PySide6 import QtQuickWidgets, QtSvg, QtWidgets"
+PROBE = "from PySide6 import QtNetwork, QtQuickWidgets, QtSvg, QtWidgets"
 
 
 def message(de, en):
@@ -122,7 +122,7 @@ def ensure_gui():
         dialog(message("Pixora benötigt Python ab Version 3.10.", "Pixora needs Python 3.10 or later."))
         raise SystemExit(1)
     try:
-        from PySide6 import QtQuickWidgets, QtSvg, QtWidgets
+        from PySide6 import QtNetwork, QtQuickWidgets, QtSvg, QtWidgets
         return
     except (ImportError, OSError):
         pass

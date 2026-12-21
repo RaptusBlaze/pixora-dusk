@@ -83,7 +83,7 @@ class Banner(QWidget):
 def requirements(components):
     """Runtime tools are advisory. Installation prerequisites are checked in the plan."""
     keys = [key for c in components if c != "icons" for key in actions.ACTIVATION.get(c, ())]
-    missing = actions.dependencies(keys)
+    missing = list(actions.dependencies(keys))
     if "kvantum" in components and not actions.kvantum_available():
         missing.append("Kvantum (Qt 6)")
     for key, program in (("kitty", "kitty"), ("nvim", "nvim"), ("konsole", "konsole"), ("p10k", "zsh")):

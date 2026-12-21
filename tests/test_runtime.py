@@ -42,7 +42,7 @@ class RuntimeTest(unittest.TestCase):
         self.python.touch()
 
     def test_existing_bindings_win_without_cache_or_download(self):
-        qt = SimpleNamespace(QtQuickWidgets=True, QtSvg=True, QtWidgets=True)
+        qt = SimpleNamespace(QtNetwork=True, QtQuickWidgets=True, QtSvg=True, QtWidgets=True)
         with patch.dict(sys.modules, {"PySide6": qt}):
             runtime.ensure_gui()
         self.assertFalse(self.cache.exists())
@@ -60,6 +60,16 @@ class RuntimeTest(unittest.TestCase):
         self.assertFalse(self.env.exists())
         self.run_command.assert_not_called()
         self.restart.assert_not_called()
+
+    def test_graphical_setup_closes_progress_when_pip_fails(self):
+        zenity = self.mock(runtime.subprocess, "Popen")
+        self.run_command.return_value.returncode = 1
+        with patch.dict(os.environ, DISPLAY=":0"), patch.object(runtime.shutil, "which", return_value="zenity"):
+            with self.assertRaises(RuntimeError):
+                runtime.prepare(self.env)
+        self.assertIn("--progress", zenity.call_args.args[0])
+        zenity.return_value.stdin.close.assert_called_once()
+        zenity.return_value.wait.assert_called_once()
 
     def test_installs_only_in_venv_and_retains_setup_flag(self):
         runtime.ensure_gui()
