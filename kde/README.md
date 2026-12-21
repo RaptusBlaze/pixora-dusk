@@ -69,19 +69,25 @@ to open the assistant directly. It also opens automatically on a fresh
 first start of the manager. You can reopen it from **Packages → Choose
 components**. Select **Deutsch** or **English** at the top.
 
-**Desktop** selects the three icon themes, Plasma style and colors, window
-frames, cursors and wallpapers. Widgets, Kvantum and application integrations
-are opt-in. **Icons only** copies the three themes into your user icon
-directory. Existing links to this checkout are kept. A directory containing
-only local icon overrides blocks replacement. Deselect icons to leave it
-alone or use the [standalone installer](../docs/install-icons.md) to back it up.
+- **KDE desktop** is the default for a fresh installation. It includes the
+  three icon themes, Plasma style, colors, splash screen, window frames,
+  cursors and wallpapers.
+- **Icons only** copies Pixora, Pixora Dark and Pixora Accent into your user
+  icon directory.
+- **Customize** opens the component list. Pick individual items or add
+  widgets, Kvantum and application integrations.
+
+For an existing installation, the assistant opens the component list directly.
+Choose **Update**, **Repair** or **Reinstall**. Existing icon links to this
+checkout are kept. A directory containing only local icon overrides blocks
+replacement. Deselect icons to leave it alone or use the
+[standalone installer](../docs/install-icons.md) to back it up.
 
 Choose **Review selection** to check destinations and estimated space for
 new files and backups. Missing tools for later activation are listed separately.
 Go **Back** to change the selection. **Install** copies the files for your
 account. If the files already match, **Save selection** records your choices.
 The installer checks the preview again before changing any packages.
-With an existing installation, choose **Update**, **Repair** or **Reinstall**.
 The completion page offers activation review for supported components,
 System Settings when available, and **Later**. You can also open
 **Packages → Activate selection** at any time.
@@ -94,11 +100,14 @@ and a profile. Use the Kitty and Extras pages to enable them.
 ### Review and apply
 
 **Packages** shows one row per component with its status and versions.
-Double-click a row to inspect files and missing tools. Review the
-[update channels and backup history](../docs/maintenance.md) or run
-[Diagnostics and repair](../docs/diagnostics.md).
-Choose **Activate selection** to review the desktop changes
-for those components. The panel layout and login screen stay unchanged.
+Double-click a row to inspect files and missing tools. **Update locally**
+uses your saved selection and the files in this checkout. **Online updates**
+offers [stable and development builds](../docs/maintenance.md).
+Open **More actions** for backups, [Diagnostics and repair](../docs/diagnostics.md)
+and [uninstallation](#uninstall-local-packages).
+
+Choose **Activate selection** to review desktop changes for the selected
+components. The panel layout and login screen stay unchanged.
 Some settings take effect at the next login.
 
 Without a saved selection, **Activate Pixora Dusk** installs the default
@@ -109,9 +118,8 @@ themes from the checkout when needed and preserves local icon overrides.
 The wallpaper page controls which screens participate. The default
 activation uses the checked displays, or all connected screens on a
 fresh installation with no selection. Konsole and Kitty are optional in
-the review dialog when selected. **Update packages** reads the local
-checkout and uses your saved components. Unchecking a component stops
-future updates for it and keeps its files in place.
+the review dialog when selected. Unchecking a component in **Choose components**
+stops future updates for it and keeps its files in place.
 
 Each appearance page can be applied independently. The day cycle uses
 the wallpaper's own QML. Select a color scheme, try a font
@@ -119,33 +127,41 @@ size, click the example tabs or switch windows in the preview. The
 terminal samples use the project palettes. The thumbnail grid uses
 sample images so your open windows stay private.
 
-**Personalize** opens a [before and after preview](../docs/personalization.md)
-with profiles, a day/night schedule, accent colors and portable settings.
-You can enable the Dolphin folder action there. On **Icons**, choose
-**Browse icons** to [search the catalog and change individual application icons](../docs/icon-browser.md).
+In **Colors → Color scheme**, try Pixora Dusk, Pixora Mint or Pixora Ember.
+Drag the slider to compare the colors before and after the change. Your
+wallpaper and Alt+Tab switcher stay as they are. Under **KDE accent**,
+choose **Use scheme** to follow the scheme or pick a custom color.
+**Schedule** lets you
+[switch between light and dark colors](../docs/personalization.md).
+
+On **Icons**, choose **Browse icons** to
+[search the catalog and change individual application icons](../docs/icon-browser.md).
 
 **Extras** lets you set up [Neovim with LazyVim](#neovim), the [Kitty
 watcher, appearance profile and tab bar](../extras/README.md#kitty-extras) and the
 [Powerlevel10k prompt](#powerlevel10k) independently.
-Activating the desktop or loading a preset leaves your editor selection alone.
+Your editor settings stay in place when you activate the desktop or load
+a configuration.
 
 Review the proposed changes before confirming. Cancel leaves the
 desktop untouched. If a reviewed setting or package changes, reopen the
 preview. **Restore previous** restores the saved selection for that
-page or the checked monitors with a backup. A failure during desktop
+page or the checked monitors with a backup. On **Colors**, you can choose
+**Restore color scheme** and **Restore accent** independently. If both are
+available, open **Restore previous** to choose one. A failure during desktop
 activation can leave earlier settings applied. Review the state before retrying.
 
 ### Restore package backups
 
 Before replacing packages, the installer stages the new files and checks
-the backup copies. **Packages → Restore backup** shows the last group of
-replacements. Confirm to restore those files. Files added for the first
+the backup copies. **Packages → More actions → Restore backup** shows the last
+group of replacements. Confirm to restore those files. Files added for the first
 time, desktop settings and component choices remain in place. If an installed
 file or its backup has changed since the update, automatic recovery stops.
 The originals are under `$XDG_DATA_HOME/pixora-backup-*`, normally
-`~/.local/share/pixora-backup-*`. **Backup history** shows dates, sizes
-and earlier managed versions. It protects copies still needed for recovery
-and can move unused snapshots to the trash.
+`~/.local/share/pixora-backup-*`. **Backup history** in the same menu shows
+dates, sizes and earlier managed versions. It protects copies still needed
+for recovery and can move unused snapshots to the trash.
 The [standalone icon installer](../docs/install-icons.md#restore-previous-icons)
 prints its own undo command.
 
@@ -167,25 +183,39 @@ exceptions as Pixora Accent. **Restore previous** restores the original
 icon theme. Generated combinations remain available for reuse. Reopen
 applications if they still show cached icons.
 
+For a single folder, choose **Icons → Add Dolphin menu**. Reopen Dolphin
+and right-click a folder you own to [set its color](../docs/personalization.md).
+
 Original files retain their names. Dusk folders use the prefix
 `pixora-dusk-folder` in the places directories. The seven Dusk drive
 icons use `pixora-dusk-drive-*` in devices. The Dusk unmounted badge
 is a separate status icon.
 
-### Presets
+<a id="presets"></a>
 
-Choose **Presets → Export selection** to save the configured choices in
-a JSON file. The menu includes switches for the terminal profiles.
-**Load preset** populates the controls without changing Plasma.
-**Apply selection** reviews the chosen settings together with the
-Pixora desktop defaults. Check the monitor numbers when moving between
-machines. Presets contain screen numbers and choices, never commands,
-backup files or the contents of your terminal configuration.
+### Configuration
+
+Open **Configuration** at the bottom of the sidebar. Turn on **Include Konsole**
+or **Include Kitty** to add either terminal to your desktop selection.
+**Apply selection** lets you review your choices together with the Pixora
+desktop defaults.
+
+- **Export design only** saves these choices and monitor numbers in a JSON file.
+- **Export configuration** also saves your KDE accent, schedule, folder colors,
+  launcher icon assignments, component selection, language and update preferences.
+- **Load configuration** opens either file. A design fills in the controls
+  without changing Plasma. For a full configuration, review the changes
+  before confirming. The manager keeps the design and package choices ready
+  for you to apply. Other changes take effect on confirmation.
+
+Check the monitor numbers when
+[moving settings between machines](../docs/personalization.md).
+The files omit commands, backups and the contents of terminal configurations.
 
 ### Uninstall local packages
 
-Open **Packages → Uninstall local packages**. The preview lists settings
-to restore, package backups to put back, files to remove and items to
+Open **Packages → More actions → Uninstall local packages**. The preview
+lists settings to restore, package backups to put back, files to remove and items to
 keep. The manager checks its records in `$XDG_STATE_HOME/pixora/`
 (normally `~/.local/state/pixora/`). It stores settings in
 `settings.json`, component choices in `components.json` and file paths
@@ -198,8 +228,8 @@ Older installations have no receipt. Select the additional cleanup
 option to include exact matches to this checkout and matching links.
 Review the list carefully, especially the application launcher and icon
 themes. Unmatched files, separate system packages, custom icon overrides,
-presets and backup directories remain. The optional login, logout and
-standalone Kvantum integrations have their own setup instructions.
+exported configurations and backup directories remain. The optional login,
+logout and standalone Kvantum integrations have their own setup instructions.
 
 ## Day cycle
 
@@ -367,8 +397,8 @@ Active and inactive title bars match the toolbar background. Inactive
 windows use lavender-gray buttons, titles and a quieter border. Hovering
 over a window button restores its action color.
 
-In the Theme Manager, open **Application style** between **Colors** and
-**Plasma style**. Try the editable filename, format selector, slider,
+In the Theme Manager, open **Appearance → Application style**.
+Try the editable filename, format selector, slider,
 checkbox and reset button. These are working Qt controls. The sample
 does not save any files or change the desktop.
 
@@ -381,8 +411,8 @@ from the shared artwork under `$XDG_CONFIG_HOME/Kvantum/`.
 
 **Apply** on this page changes only the application style and its
 Kvantum theme. **Restore previous** restores both saved settings.
-Full desktop activation and exported presets use the same style choice.
-Older presets keep the current style. If Kvantum is unavailable,
+Full desktop activation and exported designs use the same style choice.
+Older designs keep the current style. If Kvantum is unavailable,
 full activation falls back to Breeze for an unset or unavailable
 Kvantum style. An explicit Kvantum request requires the plugin.
 

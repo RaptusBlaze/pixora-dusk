@@ -21,11 +21,12 @@ changes before confirming.
 
 Switch away from active components before removing them. The manager
 protects edited files during removal and may block an operation if an
-active theme or an unknown path would be affected. Use
-[Diagnostics and repair](diagnostics.md) to investigate.
+active theme or an unknown path would be affected. Open **More actions**
+for [Diagnostics and repair](diagnostics.md) or
+[Uninstall local packages](../kde/README.md#uninstall-local-packages).
 
 **Choose components** changes which groups are included in future updates.
-Unchecking a group leaves its files in place. **Update packages** uses
+Unchecking a group leaves its files in place. **Update locally** uses
 the local folder and your selection. Intact, differing assets installed
 from an online build remain on that build. The manager rechecks the plan
 just before it installs files. If the selection or files changed, open
@@ -67,8 +68,10 @@ the [full download](downloads.md) at the same path while the manager is closed.
 
 ## Backups and recovery
 
-**Restore backup** undoes the last batch of replaced files. This is the
-quick way to undo a repair and recover the original local contents.
+Open **Packages → More actions** to find both recovery options.
+**Restore backup** undoes the last batch of replaced files. Use it to
+undo a repair and recover the original local contents.
+
 **Backup history** shows the date, size and recorded versions of snapshots
 created by the current manager. Select one to inspect the folder or review
 restoring the previous managed files. Returning to an earlier version makes

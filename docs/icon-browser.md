@@ -42,9 +42,15 @@ The default XDG roots are `~/.local/share` and `~/.local/state`.
 
 A launcher marked **Edited elsewhere** has diverged from its record. Inspect
 the files before making more changes. Pixora refuses to replace a conflicting
-file or write through a redirected destination. Profile data contains desktop
-IDs and artwork IDs, so a recipient needs the corresponding launchers and
-drawings on their own system.
+file or write through a redirected destination.
+
+## Transfer icon assignments
+
+Choose **Configuration → Export configuration** to save your assignments.
+On the other machine, open **Configuration → Load configuration** and review
+the proposed changes. Each assignment pairs a desktop file ID with an artwork
+ID. If a launcher or drawing is missing, uncheck **Import application icons**
+to load the other settings. **Export design only** omits icon assignments.
 
 ## Request a missing design
 

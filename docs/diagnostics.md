@@ -1,8 +1,9 @@
 # Diagnostics and repair
 
-Open **Packages → Diagnostics and repair** in Pixora Theme Manager. The system
-check reads local files and environment variables. You can filter by section or
-search by component, application or path. Select a row to see the evidence.
+Open **Packages → More actions → Diagnostics and repair** in Pixora Theme
+Manager. The system check reads local files and environment variables. You can
+filter by section or search by component, application or path. Select a row
+to see the evidence.
 
 **Issues** include missing or altered managed packages, broken symbolic links,
 conflicts and missing tools required by installed components. **Notes** include
@@ -23,8 +24,8 @@ tools. A note can be left alone if the current behavior is what you want.
 
 The normal package protections apply. A conflicting local override, an
 unrecognized installation or a damaged receipt can prevent automatic repair.
-Keep any intentional changes. The **Backup history** in **Packages** shows
-available snapshots.
+Keep any intentional changes. Open **Packages → More actions → Backup history**
+to see [available snapshots](maintenance.md#backups-and-recovery).
 
 ## Check icons and launchers
 

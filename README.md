@@ -17,7 +17,7 @@ animated cursors and a mountain lake that changes with local time.
 | KDE Plasma desktop | Choose icons, Plasma style, frames, cursors, wallpapers and optional widgets | [Full download](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz) · [Guided setup](#guided-setup) · [Arch or CLI](#kde-plasma-desktop) |
 | Optional extras | Kitty, Neovim, LazyVim, Powerlevel10k and file type rules | [Download extras](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-extras.tar.gz) · [Pick an extra](extras/README.md) |
 
-[Compare downloads, preview profiles and choose your language](https://raptusblaze.github.io/pixora-dusk/#downloads) · [Checksums and installation](docs/downloads.md)
+[Compare downloads](https://raptusblaze.github.io/pixora-dusk/#downloads) · [Preview color schemes](https://raptusblaze.github.io/pixora-dusk/#colors) · [Checksums and installation](docs/downloads.md)
 
 <!-- dusk:start -->
 
@@ -69,7 +69,8 @@ manager offers to download it once into a private Python virtual environment.
    on [Pixora-Setup.sh](Pixora-Setup.sh). If prompted, approve the PySide6
    download (about 85 MB). This uses Python's `venv` module and needs no
    administrator access.
-2. Choose **Icons only**, **Desktop** or individual components.
+2. Keep **KDE desktop** (the default), choose **Icons only** or open
+   **Customize** to pick individual components and extras.
    **Review selection** shows file destinations, disk space, backups and
    missing tools. Confirm with **Install**.
 3. Review activation, open System Settings or finish with **Later**. The
@@ -82,12 +83,13 @@ change it. Unchecking a component keeps its installed files.
 
 ### Inside the Theme Manager
 
-- **Personalize** compares the three profiles, previews custom accents and
-  offers a light/dark schedule, Dolphin folder colors and [portable preferences](docs/personalization.md).
+- **Colors → Color scheme** lets you compare Pixora Dusk, Pixora Mint and
+  Pixora Ember. Try a custom accent or [schedule light and dark colors](docs/personalization.md).
 - **Icons → Browse icons** searches the local artwork. Pick a KDE application
   and [give its launcher another icon](docs/icon-browser.md) or restore its original.
-- **Packages** shows installed versions. Review [updates and backups](docs/maintenance.md)
-  or use [Diagnostics and repair](docs/diagnostics.md) to investigate missing files.
+- **Packages** shows installed versions and [update options](docs/maintenance.md).
+  Open **More actions** for backups and [Diagnostics and repair](docs/diagnostics.md).
+- **Configuration** lets you [save your design or transfer your settings](kde/README.md#configuration).
 
 ### KDE Plasma desktop
 
@@ -127,9 +129,8 @@ is present. Use `--kde-only` to skip both or
 desktop selection in one step. [See the component options](kde/README.md#installation).
 
 Activation changes your appearance and keeps your panel layout.
-The experimental
-[Theme Manager](kde/README.md#theme-manager) previews changes, exports
-presets and can [uninstall local packages](kde/README.md#uninstall-local-packages).
+The experimental [Theme Manager](kde/README.md#theme-manager) previews changes
+and can [uninstall local packages](kde/README.md#uninstall-local-packages).
 [Login](kde/README.md#login-screen), [logout](kde/README.md#logout-screen) and
 [Kvantum](kde/README.md#application-style) are optional.
 

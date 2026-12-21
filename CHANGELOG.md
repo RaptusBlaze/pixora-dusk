@@ -5,21 +5,22 @@
 - Added a graphical entry point to the existing standalone icon installer.
   Setup now detects prior installations, shows progress, offers a menu entry
   and finishes with a choice of activation, System Settings or later.
-- Added component details, reviewed updates from stable or development builds,
-  backup history, diagnostics and repairs to the Theme Manager.
-- Added profile comparisons, accent previews, scheduled light and dark colors,
-  a Dolphin folder action and portable preferences.
+- Review updates from stable or development builds for individual components.
+  Packages → More actions groups backups, diagnostics, repairs and uninstallation.
+- Compare color schemes and accents in Colors, schedule light and dark colors
+  or add the Dolphin folder menu from Icons. Use Configuration to save a
+  desktop design or transfer your settings.
 - Added an offline icon browser with SVG and PNG export, launcher matching
   and reversible per-application icon assignments.
 - Added German and English downloads with sizes, checksums, distribution
-  guides and interactive profile previews.
-
+  guides and interactive previews of Pixora Dusk, Pixora Mint and Pixora Ember.
 - Added a standalone icon download with a SHA-256 checksum and a separate
   `pixora-dusk-icons` Arch recipe. Both include Pixora, Dark and Accent.
 - Moved Kitty, Neovim, LazyVim and Zsh files from `kde/` to `extras/` and
   MIME rules from `mime/` to `extras/mime/`. Installed paths stay the same.
-- Added `Pixora-Setup.sh` and a German and English setup assistant with
-  13 components, storage estimates, conflict checks and a separate activation step.
+- Added `Pixora-Setup.sh` and a German and English setup assistant. Start with
+  Icons only or KDE desktop. Customize lets you pick from 13 components.
+  Review storage estimates and conflicts before installing. Activate separately.
 - Added `--components` and `--kde-only` to the desktop installer. The Theme
   Manager and command line now share the selection for future updates.
 - Added automatic backups and an undo command to the standalone icon installer.
