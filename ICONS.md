@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**393 new designs** · **261 aliases**
+**403 new designs** · **279 aliases**
 
 ### Applications
 
@@ -14,29 +14,35 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/anydesk.svg"><img src="pixora/scalable/apps/anydesk.svg" alt="anydesk" width="48" height="48"></a><br>AnyDesk</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/com.usebottles.bottles.svg"><img src="pixora/scalable/apps/com.usebottles.bottles.svg" alt="com.usebottles.bottles" width="48" height="48"></a><br>Bottles</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/clion.svg"><img src="pixora/scalable/apps/clion.svg" alt="clion" width="48" height="48"></a><br>CLion</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/comfyui.svg"><img src="pixora/scalable/apps/comfyui.svg" alt="comfyui" width="48" height="48"></a><br>ComfyUI</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/accessories-dictionary.svg"><img src="pixora/scalable/apps/accessories-dictionary.svg" alt="accessories-dictionary" width="48" height="48"></a><br>Dictionary</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/dbeaver.svg"><img src="pixora/scalable/apps/dbeaver.svg" alt="dbeaver" width="48" height="48"></a><br>DBeaver</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/accessories-dictionary.svg"><img src="pixora/scalable/apps/accessories-dictionary.svg" alt="accessories-dictionary" width="48" height="48"></a><br>Dictionary</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/digikam.svg"><img src="pixora/scalable/apps/digikam.svg" alt="digikam" width="48" height="48"></a><br>digiKam</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/elio.svg"><img src="pixora/scalable/apps/elio.svg" alt="elio" width="48" height="48"></a><br>Elio</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/io.github.Faugus.faugus-launcher.svg"><img src="pixora/scalable/apps/io.github.Faugus.faugus-launcher.svg" alt="io.github.Faugus.faugus-launcher" width="48" height="48"></a><br>Faugus Launcher</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/filezilla.svg"><img src="pixora/scalable/apps/filezilla.svg" alt="filezilla" width="48" height="48"></a><br>FileZilla</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/io.github.Faugus.faugus-launcher.svg"><img src="pixora/scalable/apps/io.github.Faugus.faugus-launcher.svg" alt="io.github.Faugus.faugus-launcher" width="48" height="48"></a><br>Faugus Launcher</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/fedora.svg"><img src="pixora/scalable/apps/fedora.svg" alt="fedora" width="48" height="48"></a><br>Fedora</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/filezilla.svg"><img src="pixora/scalable/apps/filezilla.svg" alt="filezilla" width="48" height="48"></a><br>FileZilla</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/gmic_qt.svg"><img src="pixora/scalable/apps/gmic_qt.svg" alt="gmic_qt" width="48" height="48"></a><br>G&#x27;MIC-Qt</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/GammaRay.svg"><img src="pixora/scalable/apps/GammaRay.svg" alt="GammaRay" width="48" height="48"></a><br>GammaRay</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/git.svg"><img src="pixora/scalable/apps/git.svg" alt="git" width="48" height="48"></a><br>Git</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/goverlay.svg"><img src="pixora/scalable/apps/goverlay.svg" alt="goverlay" width="48" height="48"></a><br>GOverlay</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/handbrake.svg"><img src="pixora/scalable/apps/handbrake.svg" alt="handbrake" width="48" height="48"></a><br>HandBrake</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/apps/handbrake.svg"><img src="pixora/scalable/apps/handbrake.svg" alt="handbrake" width="48" height="48"></a><br>HandBrake</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/hoardenschwein.svg"><img src="pixora/scalable/apps/hoardenschwein.svg" alt="hoardenschwein" width="48" height="48"></a><br>Hoardenschwein</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/homerun.svg"><img src="pixora/scalable/apps/homerun.svg" alt="homerun" width="48" height="48"></a><br>Homerun</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/internet-web-browser.svg"><img src="pixora/scalable/apps/internet-web-browser.svg" alt="internet-web-browser" width="48" height="48"></a><br>Internet web browser</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/jdownloader.svg"><img src="pixora/scalable/apps/jdownloader.svg" alt="jdownloader" width="48" height="48"></a><br>JDownloader</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/apps/jdownloader.svg"><img src="pixora/scalable/apps/jdownloader.svg" alt="jdownloader" width="48" height="48"></a><br>JDownloader</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/jetbrains-toolbox.svg"><img src="pixora/scalable/apps/jetbrains-toolbox.svg" alt="jetbrains-toolbox" width="48" height="48"></a><br>JetBrains Toolbox</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/kaccounts-nextcloud.svg"><img src="pixora/scalable/apps/kaccounts-nextcloud.svg" alt="kaccounts-nextcloud" width="48" height="48"></a><br>Kaccounts nextcloud</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/kate.svg"><img src="pixora/scalable/apps/kate.svg" alt="kate" width="48" height="48"></a><br>Kate</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/keepassxc.svg"><img src="pixora/scalable/apps/keepassxc.svg" alt="keepassxc" width="48" height="48"></a><br>KeePassXC</td>
@@ -56,12 +62,18 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/libreoffice-startcenter.svg"><img src="pixora/scalable/apps/libreoffice-startcenter.svg" alt="libreoffice-startcenter" width="48" height="48"></a><br>LibreOffice</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/lichii.svg"><img src="pixora/scalable/apps/lichii.svg" alt="lichii" width="48" height="48"></a><br>Lichii</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/org.localsend.localsend_app.svg"><img src="pixora/scalable/apps/org.localsend.localsend_app.svg" alt="org.localsend.localsend_app" width="48" height="48"></a><br>LocalSend</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/losslesscut.svg"><img src="pixora/scalable/apps/losslesscut.svg" alt="losslesscut" width="48" height="48"></a><br>LosslessCut</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/io.github.eugeniosegala.mako.svg"><img src="pixora/scalable/apps/io.github.eugeniosegala.mako.svg" alt="io.github.eugeniosegala.mako" width="48" height="48"></a><br>MAKO Renderer</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/io.github.eugeniosegala.mako.svg"><img src="pixora/scalable/apps/io.github.eugeniosegala.mako.svg" alt="io.github.eugeniosegala.mako" width="48" height="48"></a><br>MAKO Renderer</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/io.github.CoderDayton.nightcap.svg"><img src="pixora/scalable/apps/io.github.CoderDayton.nightcap.svg" alt="io.github.CoderDayton.nightcap" width="48" height="48"></a><br>Nightcap</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/ai.opencode.desktop.svg"><img src="pixora/scalable/apps/ai.opencode.desktop.svg" alt="ai.opencode.desktop" width="48" height="48"></a><br>OpenCode</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/opendeck.svg"><img src="pixora/scalable/apps/opendeck.svg" alt="opendeck" width="48" height="48"></a><br>OpenDeck</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/net.davidotek.pupgui2.svg"><img src="pixora/scalable/apps/net.davidotek.pupgui2.svg" alt="net.davidotek.pupgui2" width="48" height="48"></a><br>ProtonUp-Qt</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/pycharm.svg"><img src="pixora/scalable/apps/pycharm.svg" alt="pycharm" width="48" height="48"></a><br>PyCharm</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/rustdesk.svg"><img src="pixora/scalable/apps/rustdesk.svg" alt="rustdesk" width="48" height="48"></a><br>RustDesk</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/schauschwein.svg"><img src="pixora/scalable/apps/schauschwein.svg" alt="schauschwein" width="48" height="48"></a><br>Schauschwein</td>
 </tr>
@@ -80,12 +92,16 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code-nightly.svg"><img src="pixora/scalable/apps/t3code-nightly.svg" alt="t3code-nightly" width="48" height="48"></a><br>T3 Code Nightly</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/tenacity.svg"><img src="pixora/scalable/apps/tenacity.svg" alt="tenacity" width="48" height="48"></a><br>Tenacity</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/vkcube.svg"><img src="pixora/scalable/apps/vkcube.svg" alt="vkcube" width="48" height="48"></a><br>Vulkan Cube</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/vkcubepp.svg"><img src="pixora/scalable/apps/vkcubepp.svg" alt="vkcubepp" width="48" height="48"></a><br>Vulkan Cube PP</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/virt-manager.svg"><img src="pixora/scalable/apps/virt-manager.svg" alt="virt-manager" width="48" height="48"></a><br>Virtual Machine Manager</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/codium.svg"><img src="pixora/scalable/apps/codium.svg" alt="codium" width="48" height="48"></a><br>VSCodium</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/vkcube.svg"><img src="pixora/scalable/apps/vkcube.svg" alt="vkcube" width="48" height="48"></a><br>Vulkan Cube</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/vkcubepp.svg"><img src="pixora/scalable/apps/vkcubepp.svg" alt="vkcubepp" width="48" height="48"></a><br>Vulkan Cube PP</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/wireshark.svg"><img src="pixora/scalable/apps/wireshark.svg" alt="wireshark" width="48" height="48"></a><br>Wireshark</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/youtube-music.svg"><img src="pixora/scalable/apps/youtube-music.svg" alt="youtube-music" width="48" height="48"></a><br>YouTube Music · Pear</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-classic.svg"><img src="pixora/scalable/apps/zen-browser-classic.svg" alt="zen-browser-classic" width="48" height="48"></a><br>Zen Browser · Classic</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-graphite.svg"><img src="pixora/scalable/apps/zen-browser-graphite.svg" alt="zen-browser-graphite" width="48" height="48"></a><br>Zen Browser · Graphite</td>
 </tr>
@@ -639,7 +655,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | 100% | <a href="pixora/scalable/status/network-wireless-100.svg"><img src="pixora/scalable/status/network-wireless-100.svg" alt="network-wireless-100" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-locked.svg"><img src="pixora/scalable/status/network-wireless-100-locked.svg" alt="network-wireless-100-locked" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-limited.svg"><img src="pixora/scalable/status/network-wireless-100-limited.svg" alt="network-wireless-100-limited" width="48" height="48"></a> |
 
 <details>
-<summary>261 aliases by target</summary>
+<summary>279 aliases by target</summary>
 
 | Artwork | Additional icon names |
 | --- | --- |
@@ -755,23 +771,32 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`zoom-original`](pixora/scalable/actions/zoom-original.svg) | `zoom-original-symbolic` |
 | [`zoom-out`](pixora/scalable/actions/zoom-out.svg) | `zoom-out-symbolic` |
 | [`zoom`](pixora/scalable/actions/zoom.svg) | `zoom-symbolic` |
+| [`ai.opencode.desktop`](pixora/scalable/apps/ai.opencode.desktop.svg) | `opencode` |
 | [`anydesk`](pixora/scalable/apps/anydesk.svg) | `AnyDesk` |
+| [`clion`](pixora/scalable/apps/clion.svg) | `com.jetbrains.CLion`, `jetbrains-clion` |
+| [`codium`](pixora/scalable/apps/codium.svg) | `codium-insiders` |
 | [`com.usebottles.bottles`](pixora/scalable/apps/com.usebottles.bottles.svg) | `bottles`, `com.github.mirkobrombin.bottles` |
 | [`comfyui`](pixora/scalable/apps/comfyui.svg) | `ComfyUI` |
+| [`dbeaver`](pixora/scalable/apps/dbeaver.svg) | `dbeaver-ce`, `io.dbeaver.DBeaver` |
+| [`fedora`](pixora/scalable/apps/fedora.svg) | `start-here-fedora` |
 | [`filezilla`](pixora/scalable/apps/filezilla.svg) | `FileZilla` |
 | [`handbrake`](pixora/scalable/apps/handbrake.svg) | `fr.handbrake.ghb` |
 | [`hoardenschwein`](pixora/scalable/apps/hoardenschwein.svg) | `hoardenschwein-mini` |
 | [`homerun`](pixora/scalable/apps/homerun.svg) | `homerun-symbolic` |
 | [`internet-web-browser`](pixora/scalable/apps/internet-web-browser.svg) | `globe` |
+| [`io.github.CoderDayton.nightcap`](pixora/scalable/apps/io.github.CoderDayton.nightcap.svg) | `nightcap` |
 | [`jdownloader`](pixora/scalable/apps/jdownloader.svg) | `jd-Main` |
+| [`jetbrains-toolbox`](pixora/scalable/apps/jetbrains-toolbox.svg) | `com.jetbrains.Toolbox` |
 | [`keepassxc`](pixora/scalable/apps/keepassxc.svg) | `keepassxc-unlocked` |
 | [`korg-todo`](pixora/scalable/apps/korg-todo.svg) | `korg-todo-symbolic` |
 | [`korganizer`](pixora/scalable/apps/korganizer.svg) | `office-calendar` |
 | [`libreoffice-startcenter`](pixora/scalable/apps/libreoffice-startcenter.svg) | `libreoffice-main`, `libreoffice`, `org.libreoffice.LibreOffice`, `soffice` |
 | [`lichii`](pixora/scalable/apps/lichii.svg) | `io.github.zortos293.lichii` |
 | [`org.kde.plasma.pager`](pixora/scalable/apps/org.kde.plasma.pager.svg) | `activities` |
+| [`org.localsend.localsend_app`](pixora/scalable/apps/org.localsend.localsend_app.svg) | `localsend`, `localsend_app` |
 | [`plasma`](pixora/scalable/apps/plasma.svg) | `plasmashell` |
 | [`preferences-system-search`](pixora/scalable/apps/preferences-system-search.svg) | `search-symbolic`, `search`, `baloo` |
+| [`pycharm`](pixora/scalable/apps/pycharm.svg) | `com.jetbrains.PyCharm-Community`, `com.jetbrains.PyCharm-Professional`, `com.jetbrains.PyCharm`, `jetbrains-pycharm-ce`, `jetbrains-pycharm`, `pycharm-community` |
 | [`rustdesk`](pixora/scalable/apps/rustdesk.svg) | `com.rustdesk.RustDesk` |
 | [`schauschwein`](pixora/scalable/apps/schauschwein.svg) | `schau` |
 | [`sillytavern`](pixora/scalable/apps/sillytavern.svg) | `SillyTavern` |
@@ -783,6 +808,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`utilities-system-monitor`](pixora/scalable/apps/utilities-system-monitor.svg) | `ksysguardd` |
 | [`utilities-terminal`](pixora/scalable/apps/utilities-terminal.svg) | `dialog-scripts` |
 | [`utilities-tweak-tool`](pixora/scalable/apps/utilities-tweak-tool.svg) | `dialog-object-properties`, `preferences-other`, `systemsettings` |
+| [`virt-manager`](pixora/scalable/apps/virt-manager.svg) | `org.virt_manager.virt-manager` |
 | [`wireshark`](pixora/scalable/apps/wireshark.svg) | `org.wireshark.Wireshark` |
 | [`youtube-music`](pixora/scalable/apps/youtube-music.svg) | `com.github.th-ch.youtube-music`, `pear-desktop` |
 | [`zone.lykos.stabilitymatrix`](pixora/scalable/apps/zone.lykos.stabilitymatrix.svg) | `StabilityMatrix.Avalonia` |

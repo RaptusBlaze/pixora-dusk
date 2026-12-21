@@ -13,6 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 THEME = Path("pixora/scalable")
 
 LABELS = {
+    "ai.opencode.desktop": "OpenCode", "clion": "CLion", "codium": "VSCodium",
+    "dbeaver": "DBeaver", "io.github.CoderDayton.nightcap": "Nightcap",
+    "jetbrains-toolbox": "JetBrains Toolbox", "org.localsend.localsend_app": "LocalSend",
+    "pycharm": "PyCharm", "virt-manager": "Virtual Machine Manager",
     "com.usebottles.bottles": "Bottles",
     "libreoffice-startcenter": "LibreOffice",
     "gmic_qt": "G'MIC-Qt", "GammaRay": "GammaRay",
