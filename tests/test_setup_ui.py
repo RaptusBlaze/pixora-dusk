@@ -1,4 +1,4 @@
-"""First-run and maintenance selection in an isolated, offscreen setup dialog."""
+"""First-run and existing component choices in an isolated, offscreen setup dialog."""
 import os
 from pathlib import Path
 import sys
@@ -98,30 +98,82 @@ class SetupUiTest(unittest.TestCase):
             with self.subTest(suggested=suggested):
                 dialog = self.dialog(suggested)
                 self.assertTrue(dialog.components.isVisible())
-                self.assertFalse(dialog.mode.isVisible())
+                self.assertEqual(dialog.components.findChildren(self.ui.QComboBox), [])
                 self.assertEqual(set(dialog.selected()), set(suggested))
                 self.assertEqual(dialog.next.isEnabled(), bool(suggested))
 
-    def test_saved_installation_keeps_maintenance_visible_and_can_reset_import(self):
+    def test_saved_installation_can_reset_import_without_choosing_an_action(self):
         choice = self.ui.theme.packages().choice
         choice.parent.mkdir(parents=True)
         choice.write_text('["kitty"]')
         dialog = self.dialog(("nvim",))
-        self.assertTrue(dialog.components.isVisible() and dialog.mode.isVisible())
+        self.assertTrue(dialog.components.isVisible())
+        self.assertEqual(dialog.components.findChildren(self.ui.QComboBox), [])
         self.assertFalse(dialog.collapse.isVisible())
         self.assertEqual(dialog.selected(), ["nvim"])
-        dialog.mode.setCurrentIndex(1)
         dialog.reset.click()
         self.assertEqual(dialog.selected(), ["kitty"])
         dialog.next.click()
-        self.assertEqual(dialog.plan.mode, "repair")
+        self.assertEqual(dialog.plan.mode, "update")
 
-    def test_existing_files_without_saved_selection_offer_maintenance(self):
+    def test_existing_files_without_saved_selection_are_reviewed_before_replacement(self):
         destination = self.ui.theme.packages().destination(self.ui.COMPONENTS["nvim"][0])
         destination.parent.mkdir(parents=True)
         destination.touch()
         dialog = self.dialog()
-        self.assertTrue(dialog.components.isVisible() and dialog.mode.isVisible())
-        dialog.mode.setCurrentIndex(2)
-        self.app.processEvents()
-        self.assertGreater(dialog.mode.width(), dialog.mode.fontMetrics().horizontalAdvance(dialog.mode.currentText()))
+        self.assertTrue(dialog.components.isVisible())
+        dialog.pick(["nvim"])
+        dialog.next.click()
+        self.assertEqual(dialog.plan.mode, "update")
+        self.assertEqual(dialog.next.text(), "Änderungen übernehmen")
+        dialog.language.setCurrentIndex(1)
+        self.assertEqual(dialog.next.text(), "Apply changes")
+        self.assertEqual(destination.read_bytes(), b"")
+
+    def test_appimage_path_is_explained_only_when_adding_a_shortcut(self):
+        image = Path.home() / "My Applications/Pixora Dusk.AppImage"
+        with patch.object(self.ui.runtime, "IMAGE", image):
+            dialog = self.dialog(("nvim",))
+            self.assertIn(str(image), dialog.launcher_hint.text())
+            self.assertIn("nicht verschieben", dialog.launcher_hint.text())
+            dialog.launcher.click()
+            dialog.language.setCurrentIndex(1)
+            self.assertFalse(dialog.launcher_hint.isVisible())
+            dialog.launcher.click()
+            self.assertIn("opens this file", dialog.launcher_hint.text())
+            dialog.next.click()
+            dialog.show_finish()
+            self.assertIn(str(image), dialog.details.text())
+            dialog.language.setCurrentIndex(0)
+            self.assertIn("nicht verschieben", dialog.details.text())
+
+    def test_existing_foreign_menu_is_left_alone(self):
+        path = self.ui.theme.DATA / self.ui.LAUNCHER
+        path.parent.mkdir(parents=True)
+        path.write_text("custom")
+        with patch.object(self.ui.runtime, "IMAGE", Path.home() / "Pixora.AppImage"):
+            dialog = self.dialog(("nvim",))
+            self.assertFalse(dialog.launcher.isVisible())
+            self.assertIn("bleibt unverändert", dialog.launcher_hint.text())
+            dialog.next.click()
+            self.assertFalse(dialog.plan.launcher)
+            self.assertFalse(dialog.plan.errors)
+            dialog.next.click()
+            self.assertEqual(path.read_text(), "custom")
+            self.assertNotIn("Anwendungsmenü", dialog.details.text())
+
+    def test_existing_matching_menu_is_not_offered_again(self):
+        self.ui.theme.packages().install_launcher()
+        dialog = self.dialog(("nvim",))
+        self.assertFalse(dialog.launcher.isVisible())
+        self.assertTrue(dialog.launcher_hint.isVisible())
+        dialog.next.click()
+        self.assertFalse(dialog.plan.launcher)
+
+    def test_long_appimage_path_keeps_the_dialog_compact(self):
+        path = Path.home() / ("a" * 200) / "Pixora.AppImage"
+        with patch.object(self.ui.runtime, "IMAGE", path):
+            dialog = self.dialog(("nvim",))
+            self.assertLessEqual(dialog.width(), 820)
+            self.assertIn(path.name, dialog.launcher_hint.text())
+            self.assertEqual(dialog.launcher_hint.toolTip(), str(path))

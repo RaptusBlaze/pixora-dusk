@@ -13,9 +13,10 @@ gallery. Setup works offline. Optional online checks are off by default.
    using the [download guide](downloads.md).
 2. In Dolphin, open **Properties → Permissions**, allow execution and
    double-click the file. Run it as your regular user.
-3. Choose your components and review the destinations. Leave **Add Theme
-   Manager to the menu** checked to open this AppImage from the application
-   menu later. Choose **Later** to keep using your current desktop settings.
+3. Choose your components. **Add Theme Manager to the application menu**
+   creates a shortcut to the file shown below the checkbox. Moving or
+   deleting that file breaks the shortcut. Review the destinations before
+   confirming. Choose **Later** to keep your current desktop settings.
 
 You can also run the file from its directory in a terminal.
 
@@ -63,9 +64,11 @@ outside the image.
 
 To move the AppImage or switch from a checkout, first turn off the
 optional color schedule and Dolphin folder menu in the old manager.
-Open the new file, choose **Packages → Choose components**, keep the menu
-entry checked and review the update. Then re-enable the optional actions
-you use. Edited or unrelated files stay protected. If you only delete the
+Open the new file, choose **Packages → Choose components** and select
+**Update the Theme Manager menu entry** if offered. Review the changes
+and re-enable the optional actions you use. If the existing shortcut is
+unmanaged or edited, Pixora leaves it in place. Open the AppImage directly
+or update the shortcut in your menu editor. If you only delete the
 AppImage, your themes remain installed. Use [local package removal](../kde/README.md#uninstall-local-packages)
 first to undo managed changes.
 

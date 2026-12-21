@@ -206,12 +206,24 @@ class Setup(QDialog):
         self.components = self.build_components(existing)
         layout.addWidget(self.overview, 1)
         layout.addWidget(self.components, 1)
+        menu = QVBoxLayout()
+        menu.setSpacing(4)
+        layout.addLayout(menu)
         self.launcher = QCheckBox()
         menu_files = (LAUNCHER, LAUNCHER_ICON) if runtime.IMAGE else (LAUNCHER,)
-        self.launcher.setChecked(not packages or all(packages.inspect(n).action != "blocked" for n in menu_files))
+        items = [packages.inspect(n) for n in menu_files] if packages else []
+        self.menu_blocked = next((item.path for item in items if item.action == "blocked"), None)
+        self.menu_current = bool(items) and all(item.action == "same" for item in items)
+        self.menu_exists = bool(items) and items[0].path.is_file()
+        offer_menu = self.menu_blocked is None and not self.menu_current
+        self.launcher.setVisible(offer_menu)
+        self.launcher.setChecked(offer_menu)
         self.launcher.setToolTip(str(runtime.IMAGE or ROOT))
-        layout.addWidget(self.launcher)
-        self.mode.currentIndexChanged.connect(self.translate)
+        menu.addWidget(self.launcher)
+        self.launcher_hint = label()
+        self.launcher_hint.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        menu.addWidget(self.launcher_hint)
+        self.launcher.toggled.connect(self.launcher_hint.setVisible)
         self.review_page = QWidget()
         self.pages.addWidget(self.review_page)
         review = QVBoxLayout(self.review_page)
@@ -299,12 +311,6 @@ class Setup(QDialog):
         shortcuts.addWidget(self.icons_shortcut)
         shortcuts.addWidget(self.desktop_shortcut)
         shortcuts.addStretch()
-        self.mode = QComboBox()
-        self.mode.setSizeAdjustPolicy(QComboBox.AdjustToContents)
-        for mode in ("update", "repair", "reinstall"):
-            self.mode.addItem("", mode)
-        self.mode.setVisible(existing)
-        shortcuts.addWidget(self.mode)
         shortcuts.addWidget(self.reset)
         shortcuts.addWidget(self.collapse)
         details.addLayout(shortcuts)
@@ -376,8 +382,46 @@ class Setup(QDialog):
             self.hint.setText(("Eigene Auswahl · {} von {} Komponenten",
                                "Custom selection · {} of {} components")[self.english].format(len(selected), len(self.checks)))
 
+    def translate_launcher(self):
+        en = self.english
+        if self.menu_blocked:
+            hint = ("Der Menüeintrag kann wegen eines Dateikonflikts nicht eingerichtet werden.",
+                    "A file conflict prevents adding the menu entry.")[en]
+            if self.menu_exists:
+                hint = ("Der vorhandene Menüeintrag bleibt unverändert.",
+                        "The existing menu entry will stay unchanged.")[en]
+            if runtime.IMAGE:
+                hint += (" Starte diese Version direkt über das AppImage.",
+                         " Open the AppImage directly to use this version.")[en]
+            self.launcher_hint.setText(hint)
+            self.launcher_hint.setToolTip(str(self.menu_blocked))
+            return
+        if self.menu_exists:
+            caption = ("Menüeintrag für den Theme Manager aktualisieren", "Update the Theme Manager menu entry")
+        else:
+            caption = ("Theme Manager zum Anwendungsmenü hinzufügen", "Add Theme Manager to the application menu")
+        self.launcher.setText(caption[en])
+        if self.parent().preview:
+            hint = ("Der Menüeintrag ist eine Verknüpfung. Pixora erstellt keine zweite Kopie des Managers.",
+                    "The menu entry is a shortcut. Pixora does not create another copy of the manager.")[en]
+        elif runtime.IMAGE:
+            hint = ("Der Menüeintrag startet diese Datei direkt. Bitte nicht verschieben oder löschen.",
+                    "The menu opens this file directly. Keep it at this location.")[en]
+        else:
+            hint = ("Der Menüeintrag benötigt den Pixora-Ordner. Bitte nicht verschieben oder löschen.",
+                    "The menu entry needs the Pixora folder. Keep it in place.")[en]
+        if not self.parent().preview:
+            location = str(runtime.IMAGE or ROOT)
+            self.launcher_hint.ensurePolished()
+            hint += "\n" + self.launcher_hint.fontMetrics().elidedText(location, Qt.ElideMiddle, self.width() - 96)
+        self.launcher_hint.setIndent(0 if self.menu_current else 24)
+        self.launcher_hint.setText(hint)
+        self.launcher_hint.setToolTip(self.launcher.toolTip())
+        self.launcher.setAccessibleDescription(hint)
+
     def translate(self):
         en = self.english
+        self.translate_launcher()
         if self.pages.currentWidget() == self.finished_page:
             self.show_finish()
             return
@@ -389,16 +433,6 @@ class Setup(QDialog):
             self.title.setText(("1 / 3   Komponenten auswählen", "1 / 3   Choose components")[en])
         else:
             self.title.setText(("1 / 3   Was möchtest du installieren?", "1 / 3   What would you like to install?")[en])
-        if runtime.IMAGE:
-            self.launcher.setText(("Theme Manager ins Menü aufnehmen · AppImage hier behalten",
-                                   "Add Theme Manager to the menu · keep this AppImage here")[en])
-        else:
-            self.launcher.setText(("Theme Manager ins Anwendungsmenü aufnehmen · Quellordner behalten",
-                                   "Add Theme Manager to the application menu · keep this folder")[en])
-        self.mode.setAccessibleName(("Vorhandene Installation", "Existing installation")[en])
-        for i, caption in enumerate((("Aktualisieren", "Update"), ("Reparieren", "Repair"),
-                                     ("Neu installieren", "Reinstall"))):
-            self.mode.setItemText(i, caption[en])
         self.icons_shortcut.setText(("Nur Symbole", "Icons only")[en])
         self.desktop_shortcut.setText(("KDE-Desktop", "KDE desktop")[en])
         self.only_icons.describe(self.icons_shortcut.text(),
@@ -420,17 +454,11 @@ class Setup(QDialog):
         self.back.setVisible(review)
         self.cancel.setText(("Abbrechen", "Cancel")[en])
         self.next.setText(("Auswahl prüfen", "Review selection")[en])
-        self.info.setText(("Updates verwenden diese Auswahl. Abwählen entfernt keine Dateien.",
-                           "Updates use this selection. Unchecking a component keeps its files.")[en])
+        self.info.setText(("Pixora installiert oder aktualisiert die Auswahl. Abwählen löscht keine Dateien.",
+                           "Pixora installs or updates your selection. Unchecking a component keeps its files.")[en])
         if not review and not self.overview.isHidden():
             self.info.setText(("Im nächsten Schritt prüfst du die Auswahl. Aktivieren kannst du sie nach der Installation.",
                                "Review your selection in the next step. You can activate it after installation.")[en])
-        elif self.mode.currentData() == "repair":
-            self.info.setText(("Fehlende Dateien ergänzen und beschädigte verwaltete Pakete aus dieser Quelle wiederherstellen.",
-                               "Add missing files and restore damaged managed packages from this source.")[en])
-        elif self.mode.currentData() == "reinstall":
-            self.info.setText(("Auch unveränderte verwaltete Pakete sichern und neu kopieren. Abgewählte Dateien bleiben erhalten.",
-                               "Back up and recopy managed packages, including current ones. Unchecked files stay in place.")[en])
         if review:
             self.show_review()
 
@@ -475,8 +503,14 @@ class Setup(QDialog):
         if "lazyvim" in plan.components:
             text += (" LazyVim lädt Pixora beim nächsten Start.", " LazyVim will load Pixora at next start.")[en]
         self.tools.setText(text)
-        changes = any(i.action in ("add", "replace") for i in plan.files)
-        self.next.setText(("Installieren", "Install")[en] if changes else ("Auswahl speichern", "Save selection")[en])
+        if any(i.action == "replace" for i in plan.files):
+            self.next.setText(("Änderungen übernehmen", "Apply changes")[en])
+        elif any(i.action == "add" for i in plan.files):
+            self.next.setText(("Installieren", "Install")[en])
+        else:
+            self.next.setText(("Auswahl speichern", "Save selection")[en])
+            self.info.setText(("Keine Dateien zu ändern. Pixora speichert die Auswahl für künftige Updates.",
+                               "No files need changing. Pixora saves your selection for future updates.")[en])
         self.next.setEnabled(not plan.errors)
         if plan.errors:
             self.info.setText(("Konflikte zuerst beheben oder die Auswahl ändern. Lokale Überschreibungen bleiben erhalten.",
@@ -494,12 +528,14 @@ class Setup(QDialog):
         self.title.setText(("3 / 3   Einrichtung abgeschlossen", "3 / 3   Setup complete")[en])
         self.summary.setText("  ·  ".join(self.checks[c].text() for c in self.plan.components))
         lines = []
-        if self.plan.launcher:
+        if self.plan.launcher or self.menu_current:
             lines.append(("Im Anwendungsmenü findest du den Pixora Theme Manager.",
                           "Find Pixora Theme Manager in the application menu.")[en])
-        if runtime.IMAGE:
-            lines.append(("Dieses AppImage ist dein Theme Manager. Behalte die Datei an diesem Ort.",
-                          "This AppImage is your Theme Manager. Keep the file in this location.")[en])
+            if runtime.IMAGE:
+                lines.append(self.launcher_hint.text())
+        elif runtime.IMAGE:
+            lines.append(("Öffne das AppImage erneut, um den Theme Manager zu starten.",
+                          "Open the AppImage again to start the Theme Manager.")[en])
         if self.backup:
             lines.append(("Sicherung", "Backup")[en] + " · " + str(self.backup))
         self.details.setText("\n\n".join(lines))
@@ -532,8 +568,7 @@ class Setup(QDialog):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             if self.pages.currentIndex() == 0:
-                self.plan = actions.build("setup", keys=self.selected(), mode=self.mode.currentData(),
-                                          launcher=self.launcher.isChecked())
+                self.plan = actions.build("setup", keys=self.selected(), launcher=self.launcher.isChecked())
                 self.pages.setCurrentIndex(1)
                 self.translate()
                 self.back.setFocus()

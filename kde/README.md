@@ -84,15 +84,18 @@ from the extracted source tree. You can reopen the assistant from
   widgets, Kvantum and application integrations.
 
 For an existing installation, the assistant opens the component list directly.
-Choose **Update**, **Repair** or **Reinstall**. Existing icon links to this
-checkout are kept. A directory containing only local icon overrides blocks
+Pixora plans an installation or update for the selected components.
+Unchecking a component keeps its files. To **Repair** or **Reinstall**
+a component, select it under **Packages → Details and actions**.
+Existing icon links to this checkout are kept. A directory containing only local icon overrides blocks
 replacement. Deselect icons to leave it alone or use the
 [standalone installer](../docs/install-icons.md) to back it up.
 
 Choose **Review selection** to check destinations and estimated space for
 new files and backups. Missing tools for later activation are listed separately.
-Go **Back** to change the selection. **Install** copies the files for your
-account. If the files already match, **Save selection** records your choices.
+Go **Back** to change the selection. **Install** adds new files.
+**Apply changes** also backs up and replaces files. If the files already
+match, **Save selection** records your choices.
 The installer checks the preview again before changing any packages.
 The completion page offers activation review for supported components,
 System Settings when available, and **Later**. You can also open

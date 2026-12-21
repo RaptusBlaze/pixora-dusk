@@ -37,6 +37,8 @@ def exercise():
         dialog.show()
         QApplication.processEvents()
         assert dialog.desktop.isChecked() and dialog.launcher.isChecked()
+        assert dialog.launcher_hint.toolTip() == str(Path.cwd() / "Pixora Dusk.AppImage")
+        assert "Pixora Dusk.AppImage" in dialog.launcher_hint.text()
         dialog.next.click()
         assert dialog.pages.currentWidget() == dialog.review_page, dialog.info.text()
         dialog.next.click()
