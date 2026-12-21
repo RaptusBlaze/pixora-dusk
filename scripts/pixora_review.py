@@ -1,4 +1,5 @@
 """Read-only review dialog, with explicit confirmation and optional legacy cleanup."""
+import json
 import subprocess
 
 from PySide6.QtCore import Qt
@@ -52,6 +53,14 @@ def describe(key, value, en):
                             ("Animiert", "Animated")[en] if value["animate"] else ("Statisch", "Static")[en]))
     if value == theme.MISSING:
         return ("Standard", "Default")[en]
+    if key == "palette":
+        return {"PixoraDusk": "Pixora Dusk", "PixoraMint": "Pixora Mint", "PixoraEmber": "Pixora Ember",
+                "BreezeLight": "Breeze Light", "BreezeDark": "Breeze Dark"}.get(value, value)
+    if key == "accent_color":
+        try:
+            return theme.accent_hex(value).upper()
+        except ValueError:
+            return value
     if key in theme.KITTY_EXTRAS:
         return " · ".join(value.splitlines()[1:-1])
     if key == "kitty":
@@ -72,6 +81,14 @@ def row(tree, *columns):
     for i, text in enumerate(columns):
         entry.setToolTip(i, text)
     return entry
+
+
+def schedule_summary(content, en):
+    if not content:
+        return "—"
+    values = json.loads(content)
+    palette = describe("palette", values["palette"], en)
+    return f'{values["day"]} Breeze Light · {values["night"]} {palette}'
 
 
 class Review(QDialog):
@@ -155,7 +172,17 @@ class Review(QDialog):
         for key, (old, new) in plan.versions.items():
             row(self.tree, key, old, ("Version merken · ", "Record version · ")[en] + new)
         for item in plan.integrations:
-            row(self.tree, name("remove", en), str(item.path), "—")
+            if plan.action == "remove":
+                row(self.tree, name("remove", en), str(item.path), "—")
+            elif item.path.suffix == ".json":
+                row(self.tree, ("Zeitplan", "Schedule")[en], schedule_summary(item.before, en),
+                    schedule_summary(item.after, en))
+            else:
+                status = ("Aus", "An") if not en else ("Off", "On")
+                title = (("Zeitplan bei Anmeldung", "Schedule at sign-in") if item.path.parent.name == "autostart"
+                         else ("Ordnerfarben in Dolphin", "Dolphin folder colors"))[en]
+                entry = row(self.tree, title, status[bool(item.before)], status[bool(item.after)])
+                entry.setToolTip(0, str(item.path))
         for item in plan.files:
             if item.action == "same":
                 continue

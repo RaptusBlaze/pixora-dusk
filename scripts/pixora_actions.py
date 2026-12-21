@@ -55,17 +55,21 @@ def validate(preset):
     return preset
 
 
+def upgrade_preset(preset):
+    if isinstance(preset, dict):
+        preset = dict(preset)
+        preset.setdefault("variant", "classic")
+        if (type(preset.get("version")) is int and preset["version"] == 1
+                and preset.keys() == BASE.keys() - {"widget", "accent"}):
+            preset.update(version=2, widget="keep", accent="auto")
+    return validate(preset)
+
+
 def load_preset(path):
     if path.stat().st_size > 16384:
         raise ValueError("Ungültige Voreinstellung.")
     try:
-        preset = json.loads(path.read_text())
-        if isinstance(preset, dict):
-            preset.setdefault("variant", "classic")
-        if (isinstance(preset, dict) and type(preset.get("version")) is int and preset["version"] == 1
-                and preset.keys() == BASE.keys() - {"widget", "accent"}):
-            preset.update(version=2, widget="keep", accent="auto")
-        return validate(preset)
+        return upgrade_preset(json.loads(path.read_text()))
     except (RecursionError, json.JSONDecodeError) as exc:
         raise ValueError("Ungültige Voreinstellung.") from exc
 

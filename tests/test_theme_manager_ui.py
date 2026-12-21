@@ -184,7 +184,7 @@ class ManagerUiTest(unittest.TestCase):
             with patch.object(Review, "exec", return_value=QDialog.Accepted):
                 window.apply.click()
                 self.assertFalse((self.theme.DATA / "plasma").exists())
-                window.recover.click()
+                window.recover.trigger()
             self.assertFalse(window.recover.isEnabled())
             self.assertEqual(target.read_text(), "custom")
 
@@ -317,10 +317,10 @@ class ManagerUiTest(unittest.TestCase):
             self.assertEqual(window.status.text(), "")
             for index, title in enumerate(("Wallpaper", "Plasma startup", "Color scheme", "Application style", "Plasma style",
                                            "Terminal profile", "Kitty color scheme", "Task switcher",
-                                           "Neovim · LazyVim", "Folders and drives", "Installation")):
+                                           "Neovim · LazyVim", "Icons", "Installation")):
                 window.select(index)
                 self.assertEqual(window.title.text(), title)
-            self.assertEqual(window.apply.text(), "Update packages")
+            self.assertEqual(window.apply.text(), "Update locally")
             self.assertTrue(window.undo.isHidden())
             window.select(7)
             self.assertEqual(window.status.text(), "Active · Thumbnail grid")
@@ -420,7 +420,7 @@ class ManagerUiTest(unittest.TestCase):
                     self.assertEqual(dialog.plan.changes["kvantum"][1], "PixoraMint")
                     self.assertNotIn("screen-2", dialog.plan.changes)
                     dialog.reject()
-                window.remove.click()
+                window.remove.trigger()
                 self.assertFalse(self.theme.packages().receipt.exists())
                 self.assertFalse((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
 

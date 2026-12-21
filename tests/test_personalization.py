@@ -1,4 +1,4 @@
-"""Profile, timer, service menu and preferences tests in an isolated user directory."""
+"""Color, timer, service menu and preferences tests in an isolated user directory."""
 from datetime import datetime
 import json
 import os
@@ -94,38 +94,46 @@ class PersonalTest(TemporaryHome):
         data.apply_integrations(data.cleanup_plan())
         self.assertEqual(command.read_text(), "external")
 
-    def test_profiles_keep_unrelated_choices_and_apply_only_reviewed_changes(self):
-        base = dict(actions.BASE, size=31, variant="classic")
-        for profile in data.PROFILES:
-            self.assertEqual(data.preset(base, profile)["size"], 31)
-        minimal = data.preset(base, "Minimal")
-        self.assertEqual(minimal["mode"], 3)
-        self.assertFalse(minimal["animate"])
-        self.assertEqual(minimal["switcher"], "thumbnail_grid")
+    def test_scheme_and_accent_leave_other_controls_untouched(self):
         scheme = theme.DATA / "color-schemes/PixoraMint.colors"
         scheme.parent.mkdir(parents=True)
         scheme.touch()
-        plan = data.build(minimal, True, "#123456", data.preferences())
-        self.assertFalse(plan.profile.errors)
+        choices = dict(palette="PixoraMint", accent="#123456")
+        plan = data.build(**choices)
+        self.assertFalse(plan.errors)
+        self.assertEqual(set(plan.changes), {"palette", "accent_color"})
         self.assertFalse(theme.STATE.exists())
         with patch.object(theme, "write", self.values.__setitem__):
-            data.execute(plan, True, "#123456")
+            data.execute(plan, **choices)
             self.assertEqual(self.values["palette"], "PixoraMint")
             self.assertEqual(self.values["accent_color"], "18,52,86")
-            self.assertEqual(self.values["switcher"], "thumbnail_grid")
+            self.assertEqual(self.values["switcher"], theme.MISSING)
             self.assertEqual(self.values["icons"], theme.MISSING)
-            theme.restore(["accent_color", "palette", "switcher"])
+            theme.restore(["accent_color", "palette"])
         self.assertFalse(theme.history())
+
+    def test_dolphin_and_accent_never_restart_schedule_or_change_scheme(self):
+        data.apply_integrations(data.integration_plan(data.SCHEDULE, True))
+        self.values["palette"] = "Custom"
+        with patch.object(theme, "write", self.values.__setitem__):
+            for choices in (dict(dolphin=True), dict(accent="#123456"), dict(dolphin=False)):
+                plan = data.build(**choices)
+                self.assertFalse(plan.errors)
+                self.assertNotIn("palette", plan.changes)
+                data.execute(plan, **choices)
+                self.assertTrue(data.preferences()["automatic"])
+                self.assertEqual(self.values["palette"], "Custom")
+        data.start_watcher.assert_not_called()
 
     def test_stale_accent_and_missing_schedule_block_changes(self):
         prefs = data.preferences()
-        plan = data.build(actions.BASE, False, "#111111", prefs)
+        plan = data.build(accent="#111111")
         self.values["accent_color"] = "23,24,25"
         with self.assertRaises(RuntimeError):
-            data.execute(plan, False, "#111111")
-        auto = data.build(actions.BASE, False, None, dict(prefs, automatic=True))
-        self.assertIn("PixoraDusk.colors", auto.profile.errors)
-        self.assertIn("BreezeLight.colors", auto.profile.errors)
+            data.execute(plan, accent="#111111")
+        auto = data.build(**dict(prefs, automatic=True))
+        self.assertIn("PixoraDusk.colors", auto.errors)
+        self.assertIn("BreezeLight.colors", auto.errors)
         self.assertFalse(theme.STATE.exists())
 
     def test_kconfig_color_conversion_and_compensation(self):
@@ -208,26 +216,35 @@ class PersonalUiTest(TemporaryHome):
         window = runpy.run_path(str(SCRIPTS / "theme-manager.py"))
         self.manager = window["Manager"](preview=True, settings=self.config)
         self.addCleanup(self.manager.close)
-        self.dialog = ui.Personalize(self.manager)
-        self.addCleanup(self.dialog.close)
+        self.config_files = ui.Configuration(self.manager)
 
     def test_preview_and_portable_settings_are_read_only(self):
-        dialog = self.dialog
-        dialog.profile.setCurrentIndex(3)
-        dialog.set_color("#8fd3ff")
-        dialog.slider.setValue(23)
-        self.assertEqual(dialog.compare.position, 23)
-        self.assertEqual(dialog.compare.after[1]["highlight"], "#8fd3ff")
-        self.assertNotEqual(dialog.compare.before[1]["highlight"], "#8fd3ff")
-        self.assertEqual(dialog.selection()["palette"], "PixoraEmber")
-        dialog.automatic.setChecked(True)
-        self.assertTrue(dialog.day.isEnabled())
-        self.assertFalse(dialog.confirm.isEnabled())
+        self.values["palette"] = "PixoraDusk"
+        self.manager.select(2)
+        base = self.manager.preset()
+        colors = self.manager.colors
+        self.assertTrue(colors.comparison.isHidden())
+        colors.scheme.setCurrentIndex(1)
+        colors.swatches["#8fd3ff"].click()
+        colors.slider.setValue(23)
+        self.assertFalse(colors.comparison.isHidden())
+        scene = self.manager.scene.rootObject()
+        self.assertEqual(scene.property("comparePosition"), 0.23)
+        self.assertEqual(scene.property("paletteData")["highlight"], "#8fd3ff")
+        self.assertNotEqual(scene.property("beforePalette")["highlight"], "#8fd3ff")
+        self.assertEqual(self.manager.preset(), dict(base, palette="PixoraEmber"))
+        self.manager.apply.click()
+        schedule = self.ui.Schedule(self.manager)
+        self.addCleanup(schedule.close)
+        schedule.automatic.setChecked(True)
+        self.assertTrue(schedule.day.isEnabled())
+        self.assertFalse(schedule.confirm.isEnabled())
         with patch.object(self.ui.browser, "assignments", return_value={"example.desktop": "apps/kate"}):
-            values = dialog.portable()
+            values = self.config_files.portable()
         self.assertEqual(values["icons"], {"example.desktop": "apps/kate"})
         self.assertEqual(values["updates"], {"channel": "stable", "automatic": False})
-        self.assertTrue(values["automatic"])
+        self.assertFalse(values["automatic"])
+        self.assertEqual(values["accent"], "#8fd3ff")
         self.assertFalse(theme.STATE.exists())
         self.assertFalse(theme.DATA.exists())
         self.assertFalse(data.cleanup_plan())
@@ -235,7 +252,7 @@ class PersonalUiTest(TemporaryHome):
 
     def test_portable_validation(self):
         with patch.object(self.ui.browser, "assignments", return_value={}):
-            values = self.dialog.portable()
+            values = self.config_files.portable()
         for invalid in (dict(automatic=1), dict(updates={"channel": "custom", "automatic": True}),
                         dict(version="custom"), dict(components=["unknown"]), dict(folders=[1, 2, 3]),
                         dict(favorites={"a/b": ["#4d9be6", "#ffffff"]}), dict(accent="#foo"),
@@ -244,26 +261,121 @@ class PersonalUiTest(TemporaryHome):
                 data.validate_portable(dict(values, **invalid))
         self.assertEqual(data.validate_portable(dict(values, components=[]))["components"], [])
 
+    def test_one_configuration_menu_loads_legacy_and_full_files(self):
+        manager = self.manager
+        manager.preview = False
+        menu = manager.presets.menu()
+        load = next(action for action in menu.actions() if action.text() == "Konfiguration laden …")
+        export = next(action for action in menu.actions() if action.text() == "Konfiguration exportieren …")
+        path = self.home / "design.json"
+        preset = dict(actions.BASE, version=1, mode=3, animate=False, palette="PixoraMint", switcher="thumbnail_grid")
+        for key in ("widget", "accent", "variant"):
+            del preset[key]
+        path.write_text(json.dumps(preset))
+        with patch.object(self.ui.QFileDialog, "getOpenFileName", return_value=(str(path), "")), \
+             patch.object(self.ui.QFileDialog, "getSaveFileName", return_value=(str(path), "")), \
+             patch.object(self.ui.browser, "assignments", return_value={}), \
+             patch.object(self.ui.Review, "exec", return_value=0) as review:
+            load.trigger()
+            review.assert_not_called()
+            self.assertEqual(manager.preset()["mode"], 3)
+            self.assertFalse(manager.animate.isChecked())
+            self.assertEqual(manager.preset()["palette"], "PixoraMint")
+            self.assertEqual(manager.preset()["switcher"], "thumbnail_grid")
+            export.trigger()
+            self.assertEqual(data.load_configuration(path)["preset"], manager.preset())
+            load.trigger()
+            review.assert_called_once()
+        self.assertFalse(theme.DATA.exists() or theme.STATE.exists())
+
+    def test_schedule_and_dolphin_buttons_review_separately(self):
+        manager = self.manager
+        manager.preview = False
+        manager.select(2)
+        self.assertFalse(manager.schedule.isHidden())
+        self.assertTrue(manager.dolphin.isHidden())
+        for scheme in ("BreezeLight", "PixoraDusk"):
+            path = theme.DATA / f"color-schemes/{scheme}.colors"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        dialog = self.ui.Schedule(manager)
+        self.addCleanup(dialog.close)
+        self.assertFalse(dialog.confirm.isEnabled())
+        dialog.automatic.click()
+        dialog.night.setTime(dialog.day.time())
+        self.assertFalse(dialog.confirm.isEnabled())
+        dialog.night.setTime(self.ui.QTime(22, 30))
+        self.assertTrue(dialog.confirm.isEnabled())
+        with patch.object(theme, "write", self.values.__setitem__), \
+             patch.object(self.ui.Review, "exec", side_effect=[0, 1, 0, 1, 1]):
+            dialog.confirm.click()
+            self.assertFalse(theme.STATE.exists())
+            dialog.confirm.click()
+            self.assertTrue(data.preferences()["automatic"])
+            self.assertEqual(data.preferences()["schedule"]["night"], "22:30")
+            manager.select(9)
+            self.assertFalse(manager.dolphin.isHidden())
+            self.assertTrue(manager.schedule.isHidden())
+            manager.dolphin.click()
+            self.assertFalse(data.preferences()["dolphin"])
+            manager.dolphin.click()
+            self.assertTrue(data.preferences()["dolphin"])
+            manager.dolphin.click()
+            self.assertFalse(data.preferences()["dolphin"])
+        self.assertEqual(self.values["icons"], theme.MISSING)
+        self.assertTrue(data.preferences()["automatic"])
+        data.start_watcher.assert_called_once()
+
+    def test_colors_do_not_change_wallpaper_or_switcher_and_restore_individually(self):
+        manager = self.manager
+        manager.preview = False
+        self.values.update(palette="PixoraDusk", switcher="thumbnail_grid")
+        path = theme.DATA / "color-schemes/PixoraMint.colors"
+        path.parent.mkdir(parents=True)
+        path.touch()
+        manager.select(2)
+        self.assertFalse(manager.apply.isEnabled())
+        manager.colors.scheme.setCurrentIndex(2)
+        manager.colors.scheme.activated.emit(2)
+        manager.colors.swatches["#fbb954"].click()
+        self.assertTrue(manager.apply.isEnabled())
+        with patch.object(theme, "write", self.values.__setitem__), \
+             patch.object(theme, "wallpaper") as wallpaper, \
+             patch.object(self.ui.Review, "exec", side_effect=[0, 1, 1, 1]):
+            manager.apply.click()
+            self.assertFalse(theme.STATE.exists())
+            manager.apply.click()
+            self.assertEqual(self.values["palette"], "PixoraMint")
+            self.assertEqual(self.values["accent_color"], "251,185,84")
+            self.assertEqual(self.values["switcher"], "thumbnail_grid")
+            self.assertFalse(manager.apply.isEnabled())
+            manager.undo.menu().actions()[1].trigger()
+            self.assertEqual(self.values["palette"], "PixoraMint")
+            self.assertEqual(self.values["accent_color"], theme.MISSING)
+            self.assertIsNone(manager.undo.menu())
+            manager.undo.click()
+            self.assertEqual(self.values["palette"], "PixoraDusk")
+            wallpaper.assert_not_called()
+        self.assertEqual(theme.history(), {})
+
     def test_import_needs_review_and_network_consent_without_package_install(self):
         ui = self.ui
         with patch.object(ui.browser, "assignments", return_value={}):
-            incoming = dict(self.dialog.portable(), language="en", components=["icons"],
+            incoming = dict(self.config_files.portable(), language="en", components=["icons"],
                             favorites={"Work": ["#4d9be6", "#ffffff"]},
                             updates={"channel": "development", "automatic": True})
         path = self.home / "preset.json"
         path.write_text(json.dumps(incoming))
-        with patch.object(ui.QFileDialog, "getOpenFileName", return_value=(str(path), "")):
-            self.dialog.import_file()
-        self.assertFalse(self.config.allKeys())
         self.manager.preview = False
-        with patch.object(ui.Review, "exec", return_value=0):
-            self.dialog.review()
+        with patch.object(ui.QFileDialog, "getOpenFileName", return_value=(str(path), "")), \
+             patch.object(ui.Review, "exec", return_value=0):
+            self.config_files.import_file()
         self.assertFalse(self.config.allKeys())
         with patch.object(ui.Review, "exec", return_value=1), \
              patch.object(ui.QMessageBox, "question", side_effect=[ui.QMessageBox.No, ui.QMessageBox.Yes]):
-            self.dialog.review()
+            self.config_files.review()
             self.assertFalse(self.config.allKeys())
-            self.dialog.review()
+            self.config_files.review()
         self.assertEqual(self.manager.suggested_components, ("icons",))
         self.assertTrue(self.config.value("updates/automatic", type=bool))
         self.assertEqual(self.config.value("updates/channel"), "development")

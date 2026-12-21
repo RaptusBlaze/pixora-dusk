@@ -16,20 +16,10 @@ import pixora_theme as theme
 from pixora_packages import component_selection
 from pixora_personal_folder import destination, service_menu, store
 
-PROFILES = {
-    "Classic": dict(palette="PixoraDusk", mode=0, animate=True, switcher="org.pixora.dusk"),
-    "Minimal": dict(palette="PixoraMint", mode=3, animate=False, switcher="thumbnail_grid"),
-    "Colorful": dict(palette="PixoraEmber", mode=1, animate=True, switcher="org.pixora.dusk"),
-}
 SCHEDULE = {"day": "07:00", "night": "19:00", "palette": "PixoraDusk"}
 LIMIT = 1024 * 1024
 INVALID = "Pixora.json"
 INVALID_SCHEDULE = "schedule.json"
-
-
-def preset(base, profile):
-    """Keep the user's display selection and unrelated application choices."""
-    return dict(base, **PROFILES[profile]) if profile else dict(base)
 
 
 def validate_schedule(values):
@@ -91,11 +81,18 @@ def validate_portable(data):
     return data
 
 
-def load_portable(path):
+def load_configuration(path):
+    """Recognize both saved selections and complete Pixora settings in one picker."""
     if not path.is_file() or path.stat().st_size > LIMIT:
         raise ValueError(INVALID)
     try:
-        return validate_portable(json.loads(path.read_text(encoding="utf-8")))
+        raw = path.read_bytes()
+        values = json.loads(raw.decode("utf-8"))
+        if isinstance(values, dict) and values.get("version") == "pixora-1":
+            return validate_portable(values)
+        if len(raw) > 16384:
+            raise ValueError(INVALID)
+        return actions.upgrade_preset(values)
     except (RecursionError, json.JSONDecodeError):
         raise ValueError(INVALID) from None
 
@@ -164,11 +161,15 @@ def cleanup_plan():
                  if managed(path, data))
 
 
-def integration_plan(schedule, automatic, dolphin):
-    validate_schedule(schedule)
+def integration_plan(schedule=None, automatic=None, dolphin=None):
+    """Omitted settings belong to another page and must be left alone."""
+    if automatic is not None:
+        validate_schedule(schedule)
     plan = []
     for key, (path, data) in service_entries().items():
         enable = automatic if key == "automatic" else dolphin
+        if enable is None:
+            continue
         exists = managed(path, data)
         if enable == exists:
             continue
@@ -176,9 +177,13 @@ def integration_plan(schedule, automatic, dolphin):
         if not exists and os.path.lexists(path):
             raise RuntimeError(str(path))
         plan.append(Integration(path, data if exists else None, data if enable else None))
+    if automatic is None:
+        return tuple(plan)
     path = theme.STATE / "schedule.json"
     check_path(path)
     old = path.read_bytes() if path.exists() else None
+    if old is not None:
+        validate_schedule(json.loads(old))
     new = json.dumps(schedule, sort_keys=True).encode()
     if old != new and (automatic or old or schedule != SCHEDULE):
         plan.append(Integration(path, old, new))
@@ -209,59 +214,45 @@ def apply_integrations(plan):
         raise
 
 
-@dataclass
-class PersonalPlan:
-    profile: actions.Plan
-    settings: dict
-    files: tuple
-    preferences: dict
-
-
-def build(selection, use_profile, accent, prefs):
-    """Keep normal profile changes under the same checks as individual pages."""
-    automatic = prefs["automatic"]
-    keys = []
-    if use_profile:
-        if not automatic:
-            keys.append("palette")
-        keys.append("switcher")
-        if selection["screens"]:
-            keys.append("wallpaper")
-    profile = actions.build("apply", selection, keys)
-    files = integration_plan(**prefs)
+def build(*, palette=None, accent=None, schedule=None, automatic=None, dolphin=None):
+    """Review only the requested color or integration settings."""
+    if palette is not None:
+        plan = actions.build("apply", dict(actions.BASE, palette=palette), keys=["palette"])
+    else:
+        plan = actions.Plan("apply", {}, ())
+    if automatic is not None or dolphin is not None:
+        plan.integrations = integration_plan(schedule, automatic, dolphin)
     requested = {}
     if automatic:
         roots = [theme.DATA, *map(Path, (os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"))]
-        for name in ("BreezeLight", prefs["schedule"]["palette"]):
+        for name in ("BreezeLight", schedule["palette"]):
             if not any((root / "color-schemes" / (name + ".colors")).is_file() for root in roots):
-                profile.errors.append(name + ".colors")
-        requested["palette"] = palette_at(prefs["schedule"])
+                plan.errors.append(name + ".colors")
+        requested["palette"] = palette_at(schedule)
     if accent is not None:
         if accent and not re.fullmatch(r"#[a-fA-F0-9]{6}", accent):
             raise ValueError("AccentColor")
         requested["accent_color"] = ",".join(map(str, bytes.fromhex(accent[1:]))) if accent else theme.MISSING
-    settings = {}
     if requested:
-        profile.errors.extend(actions.dependencies(["palette"]))
+        plan.errors.extend(actions.dependencies(requested))
         history = theme.history()
         for key, new in requested.items():
             old = theme.read(key)
             if new != old:
                 if key in history and history[key]["after"] != old:
-                    profile.errors.append("Extern geändert. Bitte zuerst den gespeicherten Stand prüfen.")
-                settings[key] = (old, new)
-    return PersonalPlan(profile, settings, files, prefs)
+                    plan.errors.append("Extern geändert. Bitte zuerst den gespeicherten Stand prüfen.")
+                plan.changes[key] = (old, new)
+    return plan
 
 
-def execute(plan, use_profile, accent):
-    if plan.profile.errors or plan != build(plan.profile.preset, use_profile, accent, plan.preferences):
+def execute(plan, **choices):
+    if plan.errors or plan != build(**choices):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
-    if plan.profile.keys:
-        actions.execute(plan.profile)
-    for key, (_, value) in plan.settings.items():
+    for key, (_, value) in plan.changes.items():
         theme.change(key, value)
-    apply_integrations(plan.files)
-    if plan.preferences["automatic"]:
+    if plan.integrations:
+        apply_integrations(plan.integrations)
+    if choices.get("automatic"):
         start_watcher()
 
 
