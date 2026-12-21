@@ -188,6 +188,77 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(window.recover.isEnabled())
             self.assertEqual(target.read_text(), "custom")
 
+    def test_package_details_and_opt_in_updates(self):
+        import hashlib
+        import io
+        import json
+        import tarfile
+        from PySide6.QtCore import QSettings
+        from PySide6.QtWidgets import QCheckBox, QDialog
+        import pixora_maintenance as maintenance
+        from pixora_packages import COMPONENTS, EDITOR_FILES, NVIM
+        from pixora_review import Review
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, KITTY_CONFIG_DIRECTORY=tmp + "/kitty"), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING), \
+             patch.object(maintenance, "fetch") as fetch:
+            window = self.manager(settings=QSettings(tmp + "/local.ini", QSettings.IniFormat))
+            self.addCleanup(window.close)
+            self.assertFalse(fetch.called)
+            window.select(self.packages_page)
+            self.assertEqual(window.inventory.topLevelItemCount(), len(COMPONENTS))
+            window.inventory.setCurrentItem(window.inventory.topLevelItem(list(COMPONENTS).index("nvim")))
+            details = maintenance.Details(window)
+            self.assertEqual(details.key, "nvim")
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                details.run("update")
+            target = self.theme.DATA / NVIM
+            previous = target.read_bytes()
+            dialog = maintenance.Updates(window)
+            self.assertEqual(dialog.target.currentData(), ("nvim",))
+            self.assertFalse(dialog.download.isEnabled())
+            dialog.findChild(QCheckBox).click()
+            dialog.channels.setCurrentIndex(1)
+            self.assertTrue(window.settings.value("updates/automatic", type=bool))
+            self.assertEqual(window.settings.value("updates/channel"), "development")
+            maintenance.automatic(window)
+            self.assertTrue(fetch.call_args.args[1].endswith("/downloads.json"))
+            body = io.BytesIO()
+            with tarfile.open(fileobj=body, mode="w:gz") as archive:
+                for path in ["pixora/index.theme", *("extras/" + n for n in EDITOR_FILES)]:
+                    entry = tarfile.TarInfo("pixora-dusk/" + path)
+                    entry.size = 3
+                    archive.addfile(entry, io.BytesIO(b"new"))
+            content = body.getvalue()
+            data = dict(schema=1, revision="a"*40, date="2026-12-01", version="0.3.0", changes=["improved"],
+                        archives={"full": dict(file="pixora-dusk.tar.gz", size=len(content),
+                                               sha256=hashlib.sha256(content).hexdigest())})
+            fetch.return_value = None
+            dialog.check_online()
+            fetch.call_args.args[3](json.dumps(data).encode(), "")
+            self.assertIn("improved", dialog.notes.toPlainText())
+            self.assertTrue(dialog.download.isEnabled())
+            dialog.obtain()
+            with patch.object(Review, "exec", return_value=QDialog.Rejected):
+                fetch.call_args.args[3](content, "")
+            self.assertEqual(target.read_bytes(), previous)
+            dialog.obtain()
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                fetch.call_args.args[3](content, "")
+            self.assertEqual(target.read_bytes(), b"new")
+            self.assertEqual(window.groups["nvim"][1], ["0.3.0 · aaaaaaaa"])
+            self.assertEqual(len(window.groups["nvim"][2]), 2)
+            self.assertFalse((self.theme.DATA / "icons").exists())
+            backups = maintenance.Backups(window)
+            self.assertTrue(backups.restore.isEnabled())
+            self.assertFalse(backups.trash.isEnabled())
+            with patch.object(Review, "exec", return_value=QDialog.Accepted):
+                backups.revert()
+            self.assertEqual(target.read_bytes(), previous)
+            self.assertEqual(backups.tree.topLevelItemCount(), 2)
+
     def test_application_menu_entry_still_opens_setup_on_first_run(self):
         from PySide6.QtCore import QSettings
         with tempfile.TemporaryDirectory() as tmp, \

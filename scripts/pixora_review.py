@@ -10,6 +10,10 @@ import pixora_actions as actions
 import pixora_theme as theme
 
 LABELS = {
+    "accent_color": ("Akzentfarbe", "Accent color"),
+    "rollback": ("Frühere Version wiederherstellen", "Restore previous version"),
+    "repair": ("Reparieren", "Repair"), "update": ("Installieren / aktualisieren", "Install / update"),
+    "reinstall": ("Neu installieren", "Reinstall"), "uninstall": ("Komponente entfernen", "Remove component"),
     "kvantum": ("Kvantum-Design", "Kvantum theme"),
     "global": ("Globales Design", "Global theme"), "widget": ("Anwendungsstil", "Application style"),
     "icons": ("Symbole", "Icons"), "cursor": ("Mauszeiger", "Cursor"),
@@ -147,17 +151,21 @@ class Review(QDialog):
             if key == "terminal" and plan.action in ("all", "apply"):
                 target = f'Pixora · {plan.preset["font"]} {plan.preset["size"]} pt'
             row(self.tree, label, describe(key, old, en), target)
-        changed = bool(plan.changes)
+        changed = bool(plan.changes or plan.integrations or plan.versions)
+        for key, (old, new) in plan.versions.items():
+            row(self.tree, key, old, ("Version merken · ", "Record version · ")[en] + new)
+        for item in plan.integrations:
+            row(self.tree, name("remove", en), str(item.path), "—")
         for item in plan.files:
             if item.action == "same":
                 continue
-            changed |= item.action in ("remove", "restore", "recover", "add", "replace")
+            changed |= item.action in ("remove", "restore", "recover", "add", "replace", "rollback")
             target = str(item.backup or item.path)
             if item.action in ("used", "foreign", "legacy", "edited", "blocked"):
                 target = ("Bleibt erhalten", "Kept")[en]
             if item.action == "blocked" and item.backup:
                 target = ("Sicherung fehlt oder ist verändert", "Backup missing or changed")[en]
-            if item.action == "recover":
+            if item.action in ("recover", "rollback"):
                 entry = row(self.tree, name("restore", en), str(item.backup), str(item.path))
                 continue
             entry = row(self.tree, name(item.action, en), item.name, target)
@@ -173,6 +181,9 @@ class Review(QDialog):
         elif plan.action == "recover":
             summary = ("Nur zuletzt ersetzte Dateien werden zurückgesetzt. Neue Dateien und Einstellungen bleiben erhalten.",
                        "Only the last batch of replaced files will be restored. New files and settings are kept.")[en]
+        elif plan.action == "uninstall":
+            summary = ("Aktive, gemeinsam genutzte und bearbeitete Dateien bleiben erhalten.",
+                       "Active, shared and edited files will be kept.")[en]
         elif not changed:
             summary = ("Alles aktuell.", "Already up to date.")[en]
         elif plan.action == "all":

@@ -285,6 +285,11 @@ class Packages:
             action = "replace"
         return Item(name, path, action, old, new)
 
+    def online_copy(self, item):
+        return (self.source == ROOT and item.action == "replace" and self.managed(item.name, item.path)
+                and self.entries[item.name]["digest"] == item.old
+                and bool((self.entries[item.name].get("build") or {}).get("channel")))
+
     def install_plan(self, icons=False, *, extras=True, components=None, mode="update", launcher=False):
         if components is not None:
             if mode not in ("update", "repair", "reinstall"):
@@ -297,9 +302,7 @@ class Packages:
             for name in names:
                 item = self.inspect(name, copy_icon=name in ICON_FILES)
                 owned = self.managed(name, item.path)
-                if (owned and mode == "update" and self.source == ROOT and item.action == "replace"
-                        and self.entries[name]["digest"] == item.old
-                        and (self.entries[name].get("build") or {}).get("channel")):
+                if mode == "update" and self.online_copy(item):
                     # Activation and local refresh must not undo an explicit online update.
                     continue
                 if mode == "repair" and item.action == "replace" and name != LAUNCHER:
@@ -460,7 +463,8 @@ class Packages:
         try:
             for item in items:
                 if (item.action == "same" and item.new and self.managed(item.name, item.path)
-                        and self.entries[item.name].get("digest") == item.old):
+                        and self.entries[item.name].get("digest") == item.old
+                        and (self.source != ROOT or not (self.entries[item.name].get("build") or {}).get("channel"))):
                     self.entries[item.name]["build"] = self.build
             items = [item for item in items if item.action != "same"]
             for index, item in enumerate(items):

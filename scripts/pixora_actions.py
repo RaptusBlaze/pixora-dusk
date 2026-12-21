@@ -30,7 +30,8 @@ ACTIVATION = {
     "frames": ("library", "decoration", "border", "automatic"),
     "wallpapers": ("wallpaper",), "konsole": ("terminal",), "kitty": ("kitty",),
 }
-TOOLS = {"palette": "plasma-apply-colorscheme", "style": "plasma-apply-desktoptheme",
+TOOLS = {"palette": "plasma-apply-colorscheme", "accent_color": "plasma-apply-colorscheme",
+         "style": "plasma-apply-desktoptheme",
          "cursor": "plasma-apply-cursortheme", "wallpaper": "qdbus6", "switcher": "qdbus6",
          "library": "qdbus6", "decoration": "qdbus6", "border": "qdbus6", "automatic": "qdbus6"}
 BASE = {"version": 2, "widget": "keep", "accent": "auto", **{k: values[0] for k, values in OPTIONS.items()},
@@ -102,6 +103,7 @@ class Plan:
     mode: str = "update"
     launcher: bool = False
     integrations: tuple = ()
+    versions: dict = field(default_factory=dict)
 
 
 def file_size(path):
@@ -122,14 +124,17 @@ def check_space(plan, packages=None):
         volumes[volume] = location, total + size
 
     for item in plan.files:
-        if item.action not in ("add", "replace"):
+        if item.action not in ("add", "replace", "rollback"):
             continue
-        if item.name == LAUNCHER:
+        if item.action == "rollback":
+            size = file_size(item.backup)
+        elif item.name == LAUNCHER:
             size = len(DESKTOP_ENTRY.encode())
         elif item.name == CURSOR:
             size = len(os.fsencode(theme.DATA / "icons/PixoraDusk"))
         elif item.name in pixora_kvantum.STYLES:
-            size = sum(map(len, pixora_kvantum.files(item.path.name).values()))
+            size = sum(map(len, pixora_kvantum.files(item.path.name, packages.source / "kde"
+                                                     if packages else pixora_kvantum.KDE).values()))
         else:
             size = file_size(packages.asset(item.name) if packages else package_source(item.name))
         need(item.path.parent, size)
@@ -398,6 +403,8 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="upd
             else:
                 plan.errors.append(key)
         if action == "remove":
+            from pixora_personal_data import cleanup_plan
+            plan.integrations = cleanup_plan()
             keep = protected_files(values, screens.values())
             if P10K in packages.entries and "p10k" not in plan.changes:
                 # The profile may still be loaded via a hand-edited shell config.
@@ -532,9 +539,12 @@ def execute(plan, progress=None):
             # A restored wallpaper or KConfig default can resolve to a different
             # effective package. Never remove anything that became active.
             checked = build("remove", legacy=plan.legacy)
-            if checked.files != plan.files:
+            if checked.files != plan.files or checked.integrations != plan.integrations:
                 raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
             packages.remove(plan.files, progress)
+            if plan.integrations:
+                from pixora_personal_data import apply_integrations
+                apply_integrations(plan.integrations)
         return
     if plan.action in ("install", "all") or "widget" in plan.keys:
         packages.install([item for item in plan.files if item.action != "profile"], update=True, progress=progress)

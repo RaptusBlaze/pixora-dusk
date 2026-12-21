@@ -1,0 +1,186 @@
+"""Scoped package transactions and history at fixed Pixora destinations."""
+from dataclasses import dataclass
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+
+import pixora_actions as actions
+import pixora_theme as theme
+from pixora_packages import (COMPONENTS, LAUNCHER, LAZYVIM, NVIM, LUALINE, P10K, ROOT, Item,
+                             component_selection, digest)
+from pixora_version import display
+
+KNOWN = {LAUNCHER, *(n for group in COMPONENTS.values() for n in group)}
+STALE = "Die Auswahl hat sich geändert. Vorschau erneut öffnen."
+
+
+@dataclass
+class Maintenance(actions.Plan):
+    receipt: dict | None = None
+    source: Path = ROOT
+    build: dict | None = None
+    snapshot: Path | None = None
+
+
+def installed(packages):
+    saved = packages.selection()
+    if saved is not None:
+        return saved
+    # Some older installations have receipts but no saved component list.
+    return tuple(c for c, assets in COMPONENTS.items()
+                 if any(n in packages.entries and packages.managed(n, packages.destination(n))
+                        for n in assets if n != "wallpapers/PixoraDusk"))
+
+
+def protection(keys, remaining, packages):
+    keep = {n for c in remaining for n in COMPONENTS[c]}
+    if "plasma" in keys:
+        from pixora_personal_data import preferences
+        prefs = preferences()
+        if prefs["automatic"]:
+            keep.add(f'color-schemes/{prefs["schedule"]["palette"]}.colors')
+    if os.path.lexists(packages.destination(LAZYVIM)):
+        keep.update((NVIM, LUALINE))
+    if "p10k" in keys and os.path.lexists(theme.zshrc_path()):
+        text = theme.read("p10k")
+        if text == theme.MISSING or ".p10k-dusk.zsh" in theme.zshrc_path().read_text():
+            keep.add(P10K)
+    if set(keys) - {"mime", "lazyvim", "nvim", "p10k"}:
+        values = {k: theme.read(k) if "kitty" not in keys else theme.MISSING for k in theme.KEYS}
+        values["kitty"] = theme.read("kitty") if "kitty" in keys else None
+        screens = theme.desktops() if set(keys) & {"plasma", "wallpapers"} else []
+        keep.update(actions.protected_files(values, screens))
+    return keep
+
+
+def scope(keys, mode, source=ROOT, build=None):
+    packages = theme.packages()
+    packages.source, packages.build = source, build or packages.build
+    plan = Maintenance(mode, {}, tuple(keys), saved_components=packages.selection(), receipt=packages.entries,
+                       source=source, build=packages.build)
+    chosen = installed(packages)
+    if mode == "uninstall":
+        if len(keys) != 1 or keys[0] not in COMPONENTS:
+            raise ValueError(str(keys))
+        remaining = tuple(c for c in chosen if c != keys[0])
+        keep = protection(keys, remaining, packages)
+        assets = COMPONENTS[keys[0]]
+        plan.files = [item for item in packages.removal_plan(protected=keep) if item.name in assets]
+        # Never leave half of an active theme or a dependency in use.
+        shared = {n for c in remaining for n in COMPONENTS[c]}
+        plan.errors.extend(str(item.path) for item in plan.files if item.action == "blocked"
+                           or (item.action == "used" and item.name not in shared))
+        if keys[0] == "nvim" and "lazyvim" in remaining:
+            plan.errors.append("LazyVim")
+        plan.components = remaining
+        if packages.mime_changes(plan.files) and not shutil.which("update-mime-database"):
+            plan.errors.append("update-mime-database")
+    else:
+        groups = component_selection(keys)
+        plan.components = component_selection((*chosen, *groups))
+        plan.files = packages.install_plan(components=groups, mode=mode)
+        if source != ROOT:
+            for item in plan.files:
+                entry = packages.entries.get(item.name, {})
+                if (item.action == "same" and item.new and packages.managed(item.name, item.path)
+                        and entry.get("digest") == item.old and entry.get("build") != packages.build):
+                    plan.versions[item.name] = (display(entry.get("build")), display(packages.build))
+        plan.errors.extend(packages.problems(plan.files))
+        actions.check_space(plan, packages)
+    return plan
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    path: Path
+    created: datetime
+    size: int
+    records: dict
+    protected: bool
+    valid: bool
+
+    def versions(self):
+        return ", ".join(sorted({display(r.get("build")) for r in self.records.values()}))
+
+
+def snapshot(packages, directory):
+    if (directory.parent != packages.data or not re.fullmatch("pixora-backup-[a-zA-Z0-9_-]+", directory.name)
+            or directory.is_symlink() or not directory.is_dir()):
+        raise ValueError(str(directory))
+    manifest = directory / "manifest.json"
+    if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 256 * 1024:
+        raise ValueError(str(directory))
+    data = json.loads(manifest.read_bytes())
+    records = data["files"]
+    if not isinstance(records, dict) or not records or not records.keys() <= KNOWN:
+        raise ValueError(str(manifest))
+    protected = any(directory.name in (entry.get("backup"), entry.get("recent", {}).get("backup"))
+                    for entry in packages.entries.values())
+    valid = True
+    for name, record in records.items():
+        dest = packages.destination(name)
+        if (not isinstance(record, dict) or record.get("backup") != directory.name
+                or record.get("path") != str(dest) or record.get("real") != str(dest.parent.resolve())
+                or record.get("managed") not in (True, False)):
+            raise ValueError(name)
+        if not packages.verified_backup(name, record):
+            valid = False
+        if record.get("build"):
+            display(record["build"])
+    return Snapshot(directory, datetime.fromisoformat(data["created"]).astimezone(),
+                    actions.file_size(directory), records, protected, valid)
+
+
+def history():
+    packages = theme.packages()
+    snapshots = []
+    for path in packages.data.glob("pixora-backup-*"):
+        try:
+            snapshots.append(snapshot(packages, path))
+        except (ValueError, KeyError, TypeError, AttributeError, OSError, RuntimeError, RecursionError):
+            # Legacy, relocated, or unreadable directories cannot authorize a restore or deletion.
+            continue
+    return sorted(snapshots, key=lambda snap: snap.created, reverse=True)
+
+
+def rollback(directory):
+    packages = theme.packages()
+    snap = snapshot(packages, directory)
+    if not snap.valid:
+        raise ValueError(str(directory))
+    plan = Maintenance("rollback", {}, (), snapshot=directory, receipt=packages.entries,
+                       saved_components=packages.selection())
+    for name, record in snap.records.items():
+        dest = packages.destination(name)
+        old = digest(dest)
+        ok = (record["managed"] and packages.safe_parent(name, dest) and packages.managed(name, dest)
+              and old and not dest.is_symlink() and old == packages.entries[name].get("digest"))
+        if not record["managed"]:
+            # Original user files are handled only by recovery or uninstall.
+            plan.files.append(Item(name, dest, "foreign", old))
+        elif ok and old == record["previous"]:
+            plan.files.append(Item(name, dest, "same", old))
+        else:
+            plan.files.append(Item(name, dest, "rollback" if ok else "blocked", old,
+                                   record["previous"], directory / name, record.get("build")))
+            if not ok:
+                plan.errors.append(str(dest))
+    if packages.mime_changes(plan.files) and not shutil.which("update-mime-database"):
+        plan.errors.append("update-mime-database")
+    actions.check_space(plan, packages)
+    return plan
+
+
+def apply(plan, progress=None):
+    fresh = rollback(plan.snapshot) if plan.snapshot else scope(plan.keys, plan.action, plan.source, plan.build)
+    packages = theme.packages()
+    if (plan.errors or plan != fresh or packages.entries != plan.receipt
+            or packages.selection() != plan.saved_components):
+        raise RuntimeError(STALE)
+    packages.source, packages.build = plan.source, plan.build or packages.build
+    files = [i for i in plan.files if i.action in ("add", "replace", "same", "restore", "remove", "rollback")]
+    packages._commit(files, plan.components, progress)
+    return packages.backup

@@ -34,10 +34,10 @@ NOTES = [
      "existing color scheme selection. “Restore previous” removes only that file."),
     ("Ordner und Laufwerke lassen sich unabhängig wählen. Mit Originalfarben behalten beide ihre eigenen Farben.",
      "Choose folder and drive designs separately. Select Original colors to keep each design’s own colors."),
-    ("Installiert lokale Pixora-Pakete und sichert abweichende Versionen vor dem Update. "
-     "Die systemweite Anmeldung bleibt unverändert.",
-     "Installs local Pixora packages and backs up modified versions before updating. "
-     "The system login screen stays unchanged."),
+    ("Doppelklick für Einzelaktionen. „Pakete aktualisieren“ verwendet den lokalen Quellordner. "
+     "Online-Updates werden separat geprüft.",
+     "Double-click for individual actions. “Update packages” uses the local folder. "
+     "Online updates have a separate review."),
 ]
 
 EXTRA_NOTES = {

@@ -26,10 +26,13 @@ import pixora_actions as actions
 import pixora_preview
 from pixora_controls import Controls
 from pixora_packages import APP_ICON, KITTY_EXTRA_FILES, LAUNCHER, LAZYVIM, NVIM, P10K
-from pixora_review import Review, name, row
+from pixora_review import Review
 from pixora_i18n import ENGLISH, EXTRA_NOTES, NOTES, system_language
-from pixora_setup import Setup, requirements
+from pixora_setup import Setup
 from pixora_progress import progress
+import pixora_maintenance as maintenance
+from pixora_browser import Browser
+from pixora_personal import Personalize
 
 PAGES = [
     ("Tageszeiten", "Hintergrund", "preferences-desktop-wallpaper"),
@@ -111,6 +114,8 @@ class Manager(QMainWindow):
         self.include = {}
         self.package_items = []
         self.components = None
+        self.groups = {}
+        self.available = None
         self.setWindowTitle("Pixora Theme Manager")
         self.setWindowIcon(QIcon(str(APP_ICON)))
         self.resize(930, 666)
@@ -161,6 +166,7 @@ class Manager(QMainWindow):
             self.include[key] = action
             self.preset_actions.append((action, title))
         self.presets.setMenu(menu)
+        self.personalize = maintenance.button(nav, "", lambda: self.open_tool(Personalize))
         nav.addWidget(self.presets)
         nav.addSpacing(8)
         self.language = combo([(f"System ({self.system_code.upper()})", "system"),
@@ -171,8 +177,6 @@ class Manager(QMainWindow):
         language_label.setBuddy(self.language)
         nav.addWidget(language_label)
         nav.addWidget(self.language)
-        nav.addSpacing(8)
-        nav.addWidget(label("   KDE Plasma 6"))
         layout.addWidget(sidebar)
         body = QVBoxLayout()
         body.setContentsMargins(24, 20, 28, 22)
@@ -184,6 +188,9 @@ class Manager(QMainWindow):
         self.example = self.caption("Interaktive Vorschau")
         self.example.setObjectName("note")
         heading.addWidget(self.example)
+        self.browse = maintenance.button(heading, "", lambda: self.open_tool(Browser))
+        self.details = maintenance.button(heading, "", lambda: self.open_tool(maintenance.Details))
+        self.online = maintenance.button(heading, "", lambda: self.open_tool(maintenance.Updates))
         body.addLayout(heading)
         self.view = QStackedWidget()
         self.view.setFixedHeight(264)
@@ -192,8 +199,8 @@ class Manager(QMainWindow):
         self.view.addWidget(self.scene)
         self.inventory = QTreeWidget()
         self.inventory.setRootIsDecorated(False)
-        self.inventory.setColumnCount(2)
-        self.inventory.setColumnWidth(0, 208)
+        self.inventory.setColumnCount(4)
+        self.inventory.itemActivated.connect(lambda *_: self.open_tool(maintenance.Details))
         self.view.addWidget(self.inventory)
         self.active_style = ("keep", None)
         self.controls = Controls()
@@ -296,11 +303,6 @@ class Manager(QMainWindow):
                 for check in (self.folders.original, self.folders.linked):
                     check.clicked.connect(lambda: self.drafts.add(ICONS))
             elif KEYS[i] is None:
-                source = QLabel()
-                source.setTextFormat(Qt.PlainText)
-                source.setText(source.fontMetrics().elidedText(str(theme.ROOT), Qt.ElideMiddle, 420))
-                source.setToolTip(str(theme.ROOT))
-                form.addRow(self.caption("Quelle"), source)
                 self.setup_button = QPushButton()
                 self.setup_button.clicked.connect(self.setup)
                 self.recover = QPushButton()
@@ -308,15 +310,23 @@ class Manager(QMainWindow):
                 tools = QHBoxLayout()
                 tools.setSpacing(10)
                 tools.addWidget(self.setup_button)
-                tools.addWidget(self.recover)
+                self.diagnostics = maintenance.button(tools, "", self.diagnose)
                 form.addRow(tools)
+                history = QHBoxLayout()
+                history.setSpacing(10)
+                history.addWidget(self.recover)
+                self.backups = maintenance.button(history, "", lambda: self.open_tool(maintenance.Backups))
+                form.addRow(history)
                 self.full = QPushButton()
                 self.full.clicked.connect(self.activate)
-                form.addRow(self.full)
                 self.remove = QPushButton()
                 self.remove.setObjectName("remove")
                 self.remove.clicked.connect(lambda: self.review("remove"))
-                form.addRow(self.remove)
+                actions_row = QHBoxLayout()
+                actions_row.setSpacing(10)
+                actions_row.addWidget(self.full)
+                actions_row.addWidget(self.remove)
+                form.addRow(actions_row)
             else:
                 choices = {
                     1: [("Pixora Dawn", "org.pixora.dusk"), ("Breeze", "org.kde.breeze.desktop")],
@@ -362,6 +372,23 @@ class Manager(QMainWindow):
         if not preview:
             self.read_choices()
         self.select(0)
+        if not preview:
+            maintenance.automatic(self)
+
+    def diagnose(self):
+        from pixora_diagnostics import Diagnostics
+        self.open_tool(Diagnostics)
+
+    def open_tool(self, dialog):
+        if self.preview:
+            return
+        try:
+            dialog(self).exec()
+            maintenance.update_caption(self)
+            if self.forms.currentIndex() == PACKAGES:
+                self.select(PACKAGES)
+        except maintenance.ERRORS as exc:
+            QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 
     def read_choices(self):
         try:
@@ -395,13 +422,19 @@ class Manager(QMainWindow):
         self.english = (self.system_code if code == "system" else code) == "en"
         self.folders.retranslate()
         self.presets.setText(self.translate("Voreinstellungen"))
+        self.personalize.setText(("Personalisieren …", "Personalize …")[self.english])
+        self.browse.setText(("Symbole durchsuchen …", "Browse icons …")[self.english])
+        self.details.setText(("Details und Aktionen …", "Details and actions …")[self.english])
+        self.backups.setText(("Sicherungsverlauf …", "Backup history …")[self.english])
+        self.diagnostics.setText(("Diagnose und Reparatur …", "Diagnostics and repair …")[self.english])
+        maintenance.update_caption(self)
         for action, title in self.preset_actions:
             action.setText(self.translate(title))
         self.full.setText(self.translate("Auswahl aktivieren …" if self.components else "Pixora Dusk aktivieren …"))
         self.setup_button.setText(self.translate("Komponenten wählen …"))
         self.recover.setText(self.translate("Sicherung wiederherstellen …"))
         self.remove.setText(self.translate("Lokale Installation entfernen …"))
-        if self.package_items:
+        if self.groups:
             self.inventory_text()
         self.language.setAccessibleName(self.translate("Sprache"))
         for index, (name, _, _) in enumerate(PAGES):
@@ -425,6 +458,9 @@ class Manager(QMainWindow):
     def page_text(self, index):
         self.title.setText(self.translate(PAGES[index][1]))
         self.example.setVisible(1 < index < EXTRAS)
+        self.browse.setVisible(index == ICONS)
+        self.online.setVisible(index == PACKAGES)
+        self.details.setVisible(index == PACKAGES)
         self.note.setText(NOTES[index][int(self.english)])
         if index == EXTRAS:
             key = self.extra.currentData()
@@ -607,7 +643,7 @@ class Manager(QMainWindow):
             variant = self.variant.currentData()
             image = "kde/neovim.png" if variant == "classic" else f"extras/lazyvim/neovim-{variant}.png"
             self.editor.setPixmap(QPixmap(str(theme.ROOT / image)).scaledToHeight(302, Qt.SmoothTransformation))
-        self.view.setFixedHeight(312 if editor else 224 if index == ICONS else 264)
+        self.view.setFixedHeight(312 if editor or index == PACKAGES else 224 if index == ICONS else 264)
         self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls, ICONS: self.folders.preview,
                                     EXTRAS: self.editor if editor else self.scene}.get(index, self.scene))
         if index != WIDGET:
@@ -620,7 +656,7 @@ class Manager(QMainWindow):
             elif index == PACKAGES:
                 packages = theme.packages()
                 self.components = packages.selection()
-                self.package_items = packages.install_plan(components=self.components)
+                maintenance.inventory(self, packages)
                 self.recover.setEnabled(any("recent" in entry for entry in packages.entries.values()))
                 self.inventory_text()
             elif index == WIDGET:
@@ -674,31 +710,11 @@ class Manager(QMainWindow):
             self.show_status(str(exc))
 
     def inventory_text(self):
-        self.inventory.clear()
-        en = self.english
-        self.inventory.setHeaderLabels(("Status", ("Paket / Programm", "Package / tool")[en]))
-        if self.components:
-            self.full.setText(self.translate("Auswahl aktivieren …"))
-            self.full.setEnabled(any(c in actions.ACTIVATION or c == "kvantum" for c in self.components))
-            for tool in requirements(self.components):
-                row(self.inventory, ("Fehlt", "Missing")[en], tool)
-        else:
-            self.full.setText(self.translate("Pixora Dusk aktivieren …"))
-            self.full.setEnabled(True)
-            missing = actions.dependencies([*actions.DESKTOP, *actions.OPTIONS, "wallpaper"])
-            for tool in missing:
-                row(self.inventory, ("Fehlt", "Missing")[en], tool)
-            if not missing:
-                row(self.inventory, ("Verfügbar", "Available")[en], ("KDE-Werkzeuge", "KDE tools")[en])
-            kvantum = ("Verfügbar", "Available") if actions.kvantum_available() else ("Optional · fehlt", "Optional · missing")
-            row(self.inventory, kvantum[en], "Kvantum (Qt 6)")
-            for app in ("konsole", "kitty", "nvim"):
-                if not shutil.which(app):
-                    row(self.inventory, ("Optional · fehlt", "Optional · missing")[en], app)
-        for item in sorted(self.package_items, key=lambda it: it.action == "same"):
-            status = {"replace": ("Abweichend", "Different"), "add": ("Nicht installiert", "Not installed")}
-            text = status[item.action][en] if item.action in status else name(item.action, en)
-            row(self.inventory, text, item.name).setToolTip(1, str(item.path))
+        maintenance.fill(self)
+        self.full.setText(self.translate("Auswahl aktivieren …" if self.components is not None
+                                         else "Pixora Dusk aktivieren …"))
+        self.full.setEnabled(self.components is None or any(
+            c in actions.ACTIVATION or c == "kvantum" for c in self.components))
 
     def preset(self):
         return dict(actions.BASE, **{KEYS[i]: box.currentData() for i, box in self.options.items()},
