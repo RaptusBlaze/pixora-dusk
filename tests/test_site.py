@@ -1,0 +1,172 @@
+"""Exercise the published downloads and local links without a network or desktop session."""
+import hashlib
+from html.parser import HTMLParser
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+spec = importlib.util.spec_from_file_location("build_site", ROOT / "scripts/build-site.py")
+site = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(site)
+
+
+class Page(HTMLParser):
+    def __init__(self, content):
+        super().__init__()
+        self.tags = []
+        self.feed(content)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append(dict(attrs))
+
+    def values(self, name):
+        return [tag[name] for tag in self.tags if name in tag]
+
+
+@unittest.skipUnless((ROOT / ".git").exists(), "Pages downloads require a Git checkout")
+class SiteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.work = Path(temp.name)
+        cls.output = cls.work / "pages"
+        site.build(cls.output)
+        cls.manifest = json.loads((cls.output / "downloads.json").read_text())
+        cls.html = (cls.output / "index.html").read_text()
+        cls.page = Page(cls.html)
+
+    def test_build_metadata_and_checksums(self):
+        self.assertEqual(self.manifest["schema"], 1)
+        self.assertEqual(set(self.manifest["archives"]), {"full", "icons", "extras"})
+        self.assertRegex(self.manifest["revision"], r"^[0-9a-f]{40,64}$")
+        for field in ("version", "date", "revision"):
+            self.assertIn(self.manifest[field], self.html)
+        self.assertNotIn("{{", self.html)
+        for entry in self.manifest["archives"].values():
+            name = entry["file"]
+            content = (self.output / name).read_bytes()
+            digest = hashlib.sha256(content).hexdigest()
+            self.assertEqual(entry["size"], len(content))
+            self.assertEqual(entry["sha256"], digest)
+            self.assertIn(str(len(content)), self.page.values("value"))
+            self.assertIn(name, self.page.values("href"))
+            self.assertIn(name + ".sha256", self.page.values("href"))
+            self.assertEqual((self.output / (name + ".sha256")).read_text(), f"{digest}  {name}\n")
+
+    def test_scope_and_links(self):
+        roots = {}
+        for key, entry in self.manifest["archives"].items():
+            roots[key] = set()
+            prefix = entry["file"].removesuffix(".tar.gz")
+            with tarfile.open(self.output / entry["file"]) as bundle:
+                for member in bundle:
+                    path = Path(member.name).relative_to(prefix)
+                    self.assertFalse(any(part.startswith(".") or part == "__pycache__" for part in path.parts))
+                    roots[key].add(path.parts[0])
+                    if member.issym():
+                        self.assertFalse(Path(member.linkname).is_absolute())
+                        dest = os.path.normpath(os.path.join(os.path.dirname(member.name), member.linkname))
+                        self.assertTrue(dest.startswith(prefix + "/"))
+                        self.assertIsNotNone(bundle.getmember(dest))
+        self.assertTrue({"pixora", "pixora-dark", "pixora-accent", "Pixora-Icons.sh"} <= roots["icons"])
+        self.assertFalse({"extras", "kde", "Pixora-Setup.sh"} & roots["icons"])
+        self.assertEqual(roots["extras"], set(site.EXTRAS) | {"README.md", "BUILD.json"})
+        self.assertEqual(roots["full"], set(site.FULL) | {"BUILD.json"})
+
+    def test_exported_manager_identifies_build_and_plans_icons(self):
+        with tarfile.open(self.output / "pixora-dusk.tar.gz") as bundle:
+            bundle.extractall(self.work, filter="data")
+        source = self.work / "pixora-dusk"
+        self.assertFalse((source / ".git").exists())
+        for path in ("Pixora-Setup.sh", "Pixora-Icons.sh", "scripts/install-global-theme.sh"):
+            self.assertTrue(os.access(source / path, os.X_OK))
+        self.assertTrue((source / "pixora-dark/scalable").is_symlink())
+        home = self.work / "mock home"
+        home.mkdir()
+        env = dict(PATH=os.environ["PATH"], HOME=str(home), PYTHONDONTWRITEBYTECODE="1")
+        build = subprocess.check_output(
+            [sys.executable, "-B", "-c", "import json,pixora_version;print(json.dumps(pixora_version.current()))"],
+            cwd=source / "scripts", env=env)
+        self.assertEqual(json.loads(build), {k: self.manifest[k] for k in ("version", "revision", "date")})
+        subprocess.run(["./scripts/install-global-theme.sh", "--components", "icons", "--dry-run"],
+                       cwd=source, env=env, check=True, capture_output=True)
+        self.assertFalse((home / ".local/share/icons").exists())
+
+    def test_page_references_and_gallery(self):
+        ids = self.page.values("id")
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertCountEqual(self.page.values("data-language"), ("en", "de"))
+        self.assertCountEqual(self.page.values("data-profile"), ("classic", "minimal", "colorful"))
+        self.assertIn("Nur Symbole", self.page.values("data-de"))
+        for ref in self.page.values("src") + self.page.values("href"):
+            if ref.startswith("#"):
+                self.assertIn(ref[1:], ids)
+            elif not ref.startswith("https://"):
+                self.assertTrue((self.output / ref).is_file(), ref)
+        for name in self.page.values("data-view") + self.page.values("data-phase"):
+            self.assertTrue((self.output / f"{name}.png").is_file())
+        gallery = (self.output / "catalog.js").read_text()
+        icons = json.loads(gallery.removeprefix("const icons = ").removesuffix(";\n"))
+        self.assertTrue(any(icon["aliases"] for icon in icons))
+        for icon in icons:
+            self.assertTrue((self.output / icon["src"]).is_file())
+
+    @unittest.skipUnless(shutil.which("node"), "JavaScript syntax check needs Node")
+    def test_scripts_parse(self):
+        for name in ("catalog.js", "site.js"):
+            subprocess.run(["node", "--check", self.output / name], check=True)
+
+
+class ChangeNotesTest(unittest.TestCase):
+    def test_plain_text_and_release_fallback(self):
+        notes = "# History\n## Unreleased\n\n## 0.1.0\n- Added [icons](URL) and\n  `setup`\n## Older\n- Older"
+        self.assertEqual(site.changes(notes), ["Added icons and setup"])
+        self.assertEqual(len(site.changes("## Unreleased\n" + "- Added\n" * 22)), 12)
+
+
+@unittest.skipUnless(shutil.which("git"), "Snapshot test needs Git")
+class SnapshotTest(unittest.TestCase):
+    def test_only_approved_committed_files_and_internal_links(self):
+        with tempfile.TemporaryDirectory() as work, patch.object(site, "FULL", ("scripts",)):
+            checkout = Path(work) / "repo"
+            scripts = checkout / "scripts"
+            scripts.mkdir(parents=True)
+
+            def git(*args):
+                return subprocess.check_output(
+                    ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgSign=false",
+                     "-c", "user.name=Test", "-c", "user.email=test@example.org", *args],
+                    cwd=checkout, env=dict(PATH=os.environ["PATH"], HOME=work), text=True).strip()
+
+            git("init", "--quiet")
+            (checkout / "unrelated.txt").touch()
+            (scripts / ".private").touch()
+            (scripts / "script.py").write_text("committed")
+            git("add", ".")
+            git("commit", "-qm", "snapshot")
+            (scripts / "script.py").write_text("changed")
+            (scripts / "staged.py").touch()
+            git("add", ".")
+            (scripts / "local.py").touch()
+            dest = Path(work) / "snapshot"
+            site.snapshot(checkout, git("rev-parse", "HEAD"), dest)
+            self.assertEqual(list(dest.iterdir()), [dest / "scripts"])
+            self.assertEqual(list((dest / "scripts").iterdir()), [dest / "scripts/script.py"])
+            self.assertEqual((dest / "scripts/script.py").read_text(), "committed")
+            (scripts / "bad").symlink_to("../../private")
+            git("add", "scripts/bad")
+            git("commit", "-qm", "outside link")
+            with self.assertRaises((tarfile.FilterError, ValueError)):
+                site.snapshot(checkout, git("rev-parse", "HEAD"), Path(work) / "unsafe")

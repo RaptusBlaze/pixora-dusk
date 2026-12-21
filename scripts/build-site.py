@@ -1,47 +1,166 @@
 #!/usr/bin/env python3
-"""Stage the public GitHub Pages files without copying the checkout or symlinks."""
+"""Stage a bilingual Pages site, downloads and the manager's update manifest."""
+import gzip
+import hashlib
+from html import escape
+from io import BytesIO
 import json
 from pathlib import Path
+import re
 from shutil import copyfile
+import subprocess
+import tarfile
+import tempfile
 from urllib.parse import quote
 
 from icon_archive import build as build_icon_archive
+from pixora_version import current
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
-THEME = ROOT / "pixora/scalable"
-KDE = ROOT / "kde"
+FULL = ("pixora", "pixora-dark", "pixora-accent", "kde", "extras", "scripts", "docs",
+        "aur", "Pixora-Setup.sh", "Pixora-Icons.sh", "favicon.svg", "README.md",
+        "ICONS.md", "CHANGELOG.md", "ATTRIBUTION.md", "LICENSE.md", "LICENSES")
+EXTRAS = ("extras", "ATTRIBUTION.md", "LICENSE.md", "LICENSES")
 
 
-def build():
-    OUT.mkdir(exist_ok=True)
-    build_icon_archive(OUT)
-    for name in ("index.html", "style.css", "site.js"):
-        copyfile(ROOT / "site" / name, OUT / name)
-    copyfile(ROOT / ".github/social-preview.png", OUT / "social-preview.png")
-    copyfile(ROOT / "favicon.svg", OUT / "favicon.svg")
-    for name in ("desktop", "setup", "manager", "dashboard", "switcher", "lock", "windows"):
-        copyfile(KDE / f"{name}.png", OUT / f"{name}.png")
-    scenes = KDE / "plasma/wallpapers/org.pixora.daycycle/contents/images"
-    for phase in ("dawn", "day", "dusk", "night"):
-        copyfile(scenes / f"wide-{phase}.png", OUT / f"{phase}.png")
+def snapshot(root, revision, dest):
+    """Only distribute committed project files, never local or staged additions."""
+    if not re.fullmatch(r"[a-f0-9]{40,64}", revision):
+        raise ValueError("Build downloads from a Git checkout")
 
+    def safe_member(member, destination):
+        checked = tarfile.data_filter(member, destination)
+        # Newer Python versions normalize "./" symlink targets during extraction.
+        # Keep the checked spelling so icons match the standalone archive exactly.
+        if member.issym() and member.linkname != checked.linkname and ".." not in Path(member.linkname).parts:
+            checked = checked.replace(linkname=member.linkname)
+        return checked
+
+    contents = subprocess.check_output(["git", "archive", "--format=tar", revision, "--", *FULL], cwd=root)
+    with tarfile.open(fileobj=BytesIO(contents)) as source:
+        members = [entry for entry in source if not any(p.startswith(".") for p in Path(entry.name).parts)]
+        source.extractall(dest, members=members, filter=safe_member)
+    for entry in members:
+        if entry.issym():
+            target = (dest / entry.name).resolve(strict=True)
+            if Path(entry.linkname).is_absolute() or not target.is_relative_to(dest):
+                raise ValueError(f"Unsafe bundle link: {entry.name}")
+
+
+def bundle(source, output, name, entries):
+    """Keep actual launcher modes and relative links with deterministic tar headers."""
+    archive = output / f"{name}.tar.gz"
+
+    def normalize(entry):
+        if entry.issym():
+            link = source / Path(entry.name).relative_to(name)
+            if link.resolve(strict=True).relative_to(source).parts[0] not in entries:
+                raise ValueError(f"Link target excluded from {name}: {link}")
+        else:
+            entry.mode = 0o755 if entry.isdir() or entry.mode & 0o111 else 0o644
+        entry.uid = entry.gid = entry.mtime = 0
+        entry.uname = entry.gname = ""
+        return entry
+
+    with archive.open("wb") as stream, gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w", format=tarfile.GNU_FORMAT) as tar:
+            if entries == EXTRAS:
+                guide = source / "EXTRAS.md"
+                guide.write_text(
+                    "# Pixora Dusk extras\n\n"
+                    "Follow the manual steps in [extras/README.md](extras/README.md) from this folder. "
+                    "Setup and the Theme Manager are available in the full download.\n\n"
+                    "Die manuellen Schritte in [extras/README.md](extras/README.md) gelten für diesen "
+                    "Ordner. Setup und Theme Manager sind im Komplettpaket enthalten.\n",
+                    encoding="utf-8")
+                tar.add(guide, f"{name}/README.md", filter=normalize)
+            for path in (*entries, "BUILD.json"):
+                tar.add(source / path, f"{name}/{path}", filter=normalize)
+    return archive
+
+
+def changes(notes):
+    """Plain text for the update dialog. Fall back to the last release after tagging."""
+    for section in re.split(r"^## .+$", notes, flags=re.M)[1:]:
+        items = re.findall(r"^- (.+(?:\n +.+)*)", section, flags=re.M)
+        if items:
+            return [re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", " ".join(line.replace("`", "").split()))
+                    for line in items[:12]]
+    return []
+
+
+def downloads(source, output, version):
+    (source / "BUILD.json").write_text(json.dumps(version, indent=2) + "\n", encoding="utf-8")
+    archives = {
+        "full": bundle(source, output, "pixora-dusk", FULL),
+        "icons": build_icon_archive(output, source),
+        "extras": bundle(source, output, "pixora-dusk-extras", EXTRAS),
+    }
+    manifest = dict(schema=1, **version, changes=changes((source / "CHANGELOG.md").read_text()), archives={})
+    for key, archive in archives.items():
+        sha256 = hashlib.sha256(archive.read_bytes()).hexdigest()
+        archive.with_suffix(".gz.sha256").write_text(f"{sha256}  {archive.name}\n", encoding="ascii")
+        manifest["archives"][key] = dict(file=archive.name, size=archive.stat().st_size, sha256=sha256)
+    (output / "downloads.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def render(template, manifest):
+    # Pre-render metadata so a direct link, checksum and size are usable without JS.
+    fields = {key: manifest[key] for key in ("date", "revision", "version")}
+    fields["short"] = fields["revision"][:8]
+    for key, entry in manifest["archives"].items():
+        size = entry["size"]
+        fields[f"{key}_size"] = f"{size / 1024**2:.1f} MiB" if size >= 1024**2 else f"{size / 1024:.0f} KiB"
+        fields[f"{key}_bytes"] = str(size)
+        fields[f"{key}_file"] = entry["file"]
+    return re.sub(r"{{(\w+)}}", lambda match: escape(fields[match[1]]), template)
+
+
+def gallery(source, output):
     # Publish one image per drawing. All its aliases remain searchable.
+    theme = source / "pixora/scalable"
     groups = {}
-    for path in sorted(THEME.rglob("*.svg")):
-        target = path.resolve(strict=True).relative_to(THEME)
+    for path in sorted(theme.rglob("*.svg")):
+        target = path.resolve(strict=True).relative_to(theme)
         aliases = groups.setdefault(target, [])
         if path.is_symlink():
             aliases.append(path.stem)
-    (OUT / "icons").mkdir(exist_ok=True)
+    (output / "icons").mkdir(exist_ok=True)
     rows = []
     for i, (path, aliases) in enumerate(sorted(groups.items())):
         dest = f"icons/{i}.svg"
-        copyfile(THEME / path, OUT / dest)
+        copyfile(theme / path, output / dest)
         rows.append(dict(name=path.stem, category=path.parent.name, aliases=aliases,
                          src=dest, source=quote(path.as_posix())))
-    (OUT / "catalog.js").write_text("const icons = " + json.dumps(rows) + ";\n", encoding="utf-8")
+    (output / "catalog.js").write_text("const icons = " + json.dumps(rows) + ";\n", encoding="utf-8")
     print(f"Built {len(rows)} previews with {sum(map(len, groups.values()))} aliases")
+
+
+def build(output=OUT):
+    output.mkdir(exist_ok=True)
+    version = current()
+    with tempfile.TemporaryDirectory() as work:
+        source = Path(work)
+        snapshot(ROOT, version["revision"], source)
+        manifest = downloads(source, output, version)
+        gallery(source, output)
+        copyfile(source / "favicon.svg", output / "favicon.svg")
+        for name in ("desktop", "setup", "manager", "dashboard", "switcher", "lock", "windows",
+                     "konsole", "controls"):
+            copyfile(source / "kde" / f"{name}.png", output / f"{name}.png")
+        for name in ("dolphin", "konsole", "plasma", "preferences-desktop-icons"):
+            copyfile(source / "pixora/scalable/apps" / f"{name}.svg", output / f"{name}.svg")
+        scenes = source / "kde/plasma/wallpapers/org.pixora.daycycle/contents/images"
+        for phase in ("dawn", "day", "dusk", "night"):
+            copyfile(scenes / f"wide-{phase}.png", output / f"{phase}.png")
+    for name in ("style.css", "site.js"):
+        copyfile(ROOT / "site" / name, output / name)
+    copyfile(ROOT / ".github/social-preview.png", output / "social-preview.png")
+    template = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    (output / "index.html").write_text(render(template, manifest), encoding="utf-8")
+    return manifest
 
 
 if __name__ == "__main__":
