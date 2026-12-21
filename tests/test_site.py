@@ -109,6 +109,25 @@ class SiteTest(unittest.TestCase):
                        cwd=source, env=env, check=True, capture_output=True)
         self.assertFalse((home / ".local/share/icons").exists())
 
+    def test_guides_link_to_bundled_files_or_the_matching_commit(self):
+        revision = self.manifest["revision"]
+        for key in ("full", "extras"):
+            archive = self.manifest["archives"][key]["file"]
+            prefix = archive.removesuffix(".tar.gz") + "/"
+            with tarfile.open(self.output / archive) as bundle:
+                paths = set(bundle.getnames())
+                for document in ("README.md", "extras/README.md", "ATTRIBUTION.md"):
+                    guide = prefix + document
+                    content = bundle.extractfile(guide).read().decode()
+                    for link in re.findall(r"\]\(([^)]+)\)", content):
+                        if link.startswith(("#", "https://")):
+                            continue
+                        path = os.path.normpath(os.path.join(os.path.dirname(guide), link.split("#")[0]))
+                        self.assertIn(path, paths, (guide, link))
+                    if document == "extras/README.md":
+                        self.assertIn(f"/{revision}/README.md#guided-setup" if key == "extras"
+                                      else "../README.md#guided-setup", content)
+
     def test_manager_can_use_published_component_sources(self):
         manifest, archive = updates.CHANNELS["development"]
         info = updates.release("development", (self.output / manifest).read_text())

@@ -25,9 +25,10 @@ contain separately licensed files. Their metadata lists both licenses.
   It includes the upstream copyright notices and MIT license.
 * [GNU GPL version 2 or later](LICENSES/GPL-2.0-or-later.txt) covers the
   [Pixora Focus effect](kde/kwin/effects/pixorafocus/), the
-  [logout shell](kde/plasma/shells/org.pixora.dusk/), and these QML files
-  in mixed packages: [Splash.qml](kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml),
-  [PixelClock.qml](kde/plasma/wallpapers/org.pixora.twilight/contents/ui/PixelClock.qml)
+  [logout shell](kde/plasma/shells/org.pixora.dusk/), and QML files in mixed
+  packages including [Splash.qml](kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml),
+  [PixelClock.qml](kde/plasma/wallpapers/org.pixora.twilight/contents/ui/PixelClock.qml),
+  the [login wallpaper QML](kde/plasma/wallpapers/org.pixora.login/contents/ui/)
   and [Daycycle.qml](kde/plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml).
 * The [desktop package recipe](aur/pixora-dusk/PKGBUILD),
   [standalone icon recipe](aur/pixora-dusk-icons/PKGBUILD) and

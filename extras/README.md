@@ -2,15 +2,16 @@
 
 [Project](../README.md) · [Kitty](#kitty) · [Powerlevel10k](#powerlevel10k) · [Neovim](#neovim) · [File types](#file-type-icons)
 
-Use these integrations individually. The manual steps below run from the
-repository root and work independently of the Plasma theme. The optional
-[Theme Manager](../kde/README.md#first-launch) runs on Plasma 6 with Python
-3.10+ and can set up PySide6 automatically.
-In [guided setup](../README.md#guided-setup), extras start unchecked.
-To install just the Kitty palettes and Neovim colors from the command line,
-run `./scripts/install-global-theme.sh --components kitty,nvim`.
-This saves those two components for later updates and leaves the active
-terminal and editor settings alone.
+With the **extras download**, run the manual steps below from the extracted
+`pixora-dusk-extras` directory. The commands also work from the repository
+root. Each integration works independently of the Plasma theme.
+
+The **full desktop download** includes the [Theme Manager](../kde/README.md#first-launch)
+and [guided setup](../README.md#guided-setup). Extras start unchecked.
+From the full download or a checkout, run
+`./scripts/install-global-theme.sh --components kitty,nvim` to install just
+the Kitty palettes and Neovim colors. This saves both components for updates
+and leaves the active terminal and editor settings alone.
 
 ## Kitty
 
@@ -86,6 +87,11 @@ Restart Kitty or reload its configuration after changing the tab bar.
 
 ## Powerlevel10k
 
+For manual installation, copy [p10k-dusk.zsh](zsh/p10k-dusk.zsh) to
+`~/.p10k-dusk.zsh`. In `.zshrc`, replace the line that sources your
+current Powerlevel10k profile with `source ~/.p10k-dusk.zsh`. Keep the
+old line as a comment so you can switch back. Open a new Zsh shell.
+
 Select **Extras → Powerlevel10k · Dusk → Apply** and open a new Zsh shell.
 This extra assumes you already load Powerlevel10k and use a Nerd Font.
 The [Dusk profile](zsh/p10k-dusk.zsh) uses the terminal palette for the
@@ -103,7 +109,7 @@ unmanaged Dusk files. It does not update your dotfile repository.
 
 ## Neovim
 
-![Lua in Neovim with Tree-sitter, a gold cursor and a sky-blue status line](../kde/neovim.png)
+![Lua in Neovim with Tree-sitter and the Plum status line](lazyvim/neovim-plum.png)
 
 The [Pixora Dusk color scheme](nvim/site/colors/pixora-dusk.lua) uses ivory
 text on plum, mint types, green strings and violet keywords. It covers
@@ -119,6 +125,11 @@ nvim --clean -n -R --cmd 'set runtimepath^=extras/nvim/site' \
 ```
 
 ### LazyVim
+
+To install manually, follow [Standalone Neovim](#standalone-neovim) first.
+Copy [zz-pixora-dusk.lua](lazyvim/zz-pixora-dusk.lua) into
+`${XDG_CONFIG_HOME:-$HOME/.config}/nvim/lua/plugins/`, keeping any existing
+file of the same name backed up. Restart Neovim to load the plugin.
 
 Choose **Extras → Neovim · LazyVim → Apply** in the Theme Manager, review
 the paths and restart Neovim. This works with the standard LazyVim
@@ -138,11 +149,12 @@ set `vim.g.pixora_dusk_variant` to `"plum"`, `"graphite"`, `"espresso"` or
 
 With no saved selection, the command-line installer copies the scheme without enabling it.
 Use `--kde-only` to skip it.
-To install just the editor theme, run
+To install the editor theme and its matching Lualine colors manually, run
 
 ```sh
-dir=${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/colors
-install -Dm644 extras/nvim/site/colors/pixora-dusk.lua "$dir/pixora-dusk.lua"
+dir=${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site
+install -Dm644 extras/nvim/site/colors/pixora-dusk.lua "$dir/colors/pixora-dusk.lua"
+install -Dm644 extras/nvim/site/lua/lualine/themes/pixora-dusk.lua "$dir/lua/lualine/themes/pixora-dusk.lua"
 ```
 
 Use `:colorscheme pixora-dusk` for one session. To keep it, add these lines

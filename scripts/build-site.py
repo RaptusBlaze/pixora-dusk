@@ -81,10 +81,33 @@ def bundle(source, output, name, entries):
     return archive
 
 
+def source_links(source, revision, document, excluded):
+    """Keep offline links local and pin references outside this download to its source."""
+    guide = source / document
+
+    def link(match):
+        ref = match[1]
+        if not ref.startswith(excluded):
+            return match[0]
+        path, marker, fragment = ref.partition("#")
+        target = (guide.parent / path).resolve().relative_to(source)
+        kind = "tree" if (source / target).is_dir() else "blob"
+        url = f"https://github.com/RaptusBlaze/pixora-dusk/{kind}/{revision}/{quote(target.as_posix())}"
+        return f"]({url}{marker}{fragment})"
+
+    guide.write_text(re.sub(r"\]\(([^)]+)\)", link, guide.read_text(encoding="utf-8")), encoding="utf-8")
+
+
 def downloads(source, output, version):
+    # Work on the disposable snapshot only. The full guide keeps its KDE links.
+    revision = version["revision"]
     (source / "BUILD.json").write_text(json.dumps(version, indent=2) + "\n", encoding="utf-8")
+    source_links(source, revision, "README.md", ("CONTRIBUTING.md",))
+    full = bundle(source, output, "pixora-dusk", FULL)
+    source_links(source, revision, "extras/README.md", ("../kde/", "../README.md#"))
+    source_links(source, revision, "ATTRIBUTION.md", ("kde/", "aur/"))
     archives = {
-        "full": bundle(source, output, "pixora-dusk", FULL),
+        "full": full,
         "icons": build_icon_archive(output, source),
         "extras": bundle(source, output, "pixora-dusk-extras", EXTRAS),
     }
