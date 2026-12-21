@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Install static Pixora artwork for KDE Plasma Login, or stage a private preview."""
+"""Install Pixora's day cycle for KDE Plasma Login, or stage a private preview."""
 
 import argparse
 import configparser
+import hashlib
+import json
 import os
 from pathlib import Path
 import pwd
@@ -13,12 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME = Path("/var/lib/plasmalogin")
 CONFIG = Path("/etc/plasmalogin.conf")
 WALLPAPER = Path("wallpapers/PixoraDawn")
+PLUGIN = Path("plasma/wallpapers/org.pixora.login")
 STYLE = Path("plasma/desktoptheme/pixora-dusk")
 ICONS = Path("icons/pixora-login")
 PIXEL_FONT = "DepartureMono Nerd Font,9,-1,5,400,0,0,0,0,0"
 
 
-def assets():
+def assets(*, static=False):
     # Read before dropping privileges. The greeter needs no access to the checkout.
     files = {}
     for package in (WALLPAPER, STYLE):
@@ -44,6 +47,19 @@ MaxSize=512
                   "password-show-on": "actions/view-visible", "password-show-off": "actions/view-hidden"})
     for name, source in names.items():
         files[ICONS / f"scalable/{name}.svg"] = (ROOT / f"pixora/scalable/{source}.svg").read_bytes()
+    if not static:
+        # Only the presentation files needed by WallpaperItem. Materialize
+        # the shared artwork and scene so no paths point into a user's checkout.
+        plugin_files = ["metadata.json", "contents/ui/main.qml", "contents/ui/LoginBackground.qml",
+                        "contents/ui/Daycycle.qml"]
+        plugin_files.extend(f"contents/images/{shape}-{phase}.png"
+                            for shape in ("portrait", "panorama", "wide")
+                            for phase in ("dawn", "day", "dusk", "night"))
+        for name in plugin_files:
+            path = (ROOT / "kde" / PLUGIN / name).resolve(strict=True)
+            if not path.is_relative_to(ROOT / "kde/plasma/wallpapers"):
+                raise SystemExit(f"Unexpected wallpaper source: {path}")
+            files[PLUGIN / name] = path.read_bytes()
     return files
 
 
@@ -57,6 +73,44 @@ def write(path, data):
         os.replace(out.name, path)
     finally:
         Path(out.name).unlink(missing_ok=True)
+
+
+def publish_wallpaper(directory, files):
+    """Replace a complete, unedited wallpaper as the greeter account."""
+    def manifest(contents):
+        return json.dumps({str(k): hashlib.sha256(v).hexdigest() for k, v in contents.items()},
+                          sort_keys=True).encode()
+
+    receipt = Path(".pixora-files.json")
+    if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+        raise SystemExit(f"Conflicting login wallpaper: {directory}")
+    if directory.exists():
+        existing = {}
+        for path in directory.rglob("*"):
+            if path.is_symlink() or not (path.is_dir() or path.is_file()):
+                raise SystemExit(f"Conflicting login asset: {path}")
+            if path.is_file():
+                existing[path.relative_to(directory)] = path.read_bytes()
+        saved = existing.pop(receipt, None)
+        if saved != manifest(existing):
+            raise SystemExit(f"Unmanaged or edited login wallpaper: {directory}")
+        if files == existing:
+            return
+
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory.parent) as tmp:
+        stage, old = Path(tmp) / "new", Path(tmp) / "old"
+        for name, content in files.items():
+            write(stage / name, content)
+        write(stage / receipt, manifest(files))
+        if directory.exists():
+            directory.rename(old)
+        try:
+            stage.rename(directory)
+        except OSError:
+            if old.exists():
+                old.rename(directory)
+            raise
 
 
 def merge(original, settings):
@@ -97,7 +151,7 @@ def plan(path, settings, restore, *, alternate=None):
     before = backup.read_bytes() if saved else current
     updated = merge(before, settings)
     if saved and current != updated:
-        # Allow switching between the two known Pixora variants only.
+        # Accept the previous Pixora font or wallpaper choice, never unrelated edits.
         if alternate is None or current != merge(before, alternate):
             raise SystemExit(f"Configuration has changed. Compare {path} with {backup} before proceeding.")
 
@@ -127,23 +181,34 @@ def configure(home, files, restore, *, pixel_font=False):
                           restore, alternate=palette if pixel_font else pixel)
     theme_change = plan(home / ".config/plasmarc", {"Theme": {"name": STYLE.name}}, restore)
     if not restore:
-        for name, content in files.items():
+        directories = {parent for name in files for parent in (data / name).parents
+                       if parent.is_relative_to(home)}
+        for directory in directories:
+            if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+                raise SystemExit(f"Conflicting login directory: {directory}")
+        plugin = {k.relative_to(PLUGIN): v for k, v in files.items() if k.is_relative_to(PLUGIN)}
+        static = {k: v for k, v in files.items() if not k.is_relative_to(PLUGIN)}
+        for name, content in static.items():
             path = data / name
             if path.is_symlink() or (path.exists() and path.read_bytes() != content):
                 raise SystemExit(f"Conflicting login asset: {path}")
-        for name, content in files.items():
+        if plugin:
+            publish_wallpaper(data / PLUGIN, plugin)
+        for name, content in static.items():
             if not (data / name).exists():
                 write(data / name, content)
     globals_change()
     theme_change()
 
 
-def wallpaper_change(config, home, restore):
+def wallpaper_change(config, home, restore, *, static=False):
     wallpaper = home / ".local/share" / WALLPAPER
-    return plan(config, {
+    dawn = {
         "Greeter": {"WallpaperPluginId": "org.kde.image", "ShowClock": "true"},
         "Greeter][Wallpaper][org.kde.image][General": {"Image": wallpaper.as_uri() + "/", "FillMode": "2"},
-    }, restore)
+    }
+    cycle = {**dawn, "Greeter": {"WallpaperPluginId": PLUGIN.name, "ShowClock": "true"}}
+    return plan(config, dawn if static else cycle, restore, alternate=cycle if static else dawn)
 
 
 def main():
@@ -151,18 +216,19 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--stage", type=Path, help="create a preview tree without touching system files")
     mode.add_argument("--install", action="store_true")
-    mode.add_argument("--restore", action="store_true", help="restore settings, keeping the static assets")
+    mode.add_argument("--restore", action="store_true", help="restore settings, keeping installed assets")
+    parser.add_argument("--static", action="store_true", help="use the original fixed Pixora Dawn image")
     parser.add_argument("--pixel-font", action="store_true",
                         help="use the system-installed DepartureMono Nerd Font throughout Plasma Login")
     args = parser.parse_args()
-    if args.restore and args.pixel_font:
-        parser.error("--pixel-font requires --install or --stage")
-    files = assets()
+    if args.restore and (args.pixel_font or args.static):
+        parser.error("--pixel-font and --static require --install or --stage")
+    files = assets(static=args.static or args.restore)
     home, config = HOME, CONFIG
     if args.stage:
         home = args.stage.resolve() / "home"
         config = args.stage.resolve() / "etc/plasmalogin.conf"
-        system_change = wallpaper_change(config, home, False)
+        system_change = wallpaper_change(config, home, False, static=args.static)
         configure(home, files, False, pixel_font=args.pixel_font)
     else:
         if os.geteuid() != 0:
@@ -172,7 +238,7 @@ def main():
                 or not CONFIG.is_file() or CONFIG.is_symlink() or CONFIG.stat().st_uid != 0
                 or not Path("/usr/lib/plasma-login-greeter").is_file()):
             parser.error("Expected a standard Plasma Login installation with /etc/plasmalogin.conf.")
-        system_change = wallpaper_change(config, home, args.restore)
+        system_change = wallpaper_change(config, home, args.restore, static=args.static)
         # Never write into the login user's home as root.
         pid = os.fork()
         if pid == 0:
@@ -184,7 +250,8 @@ def main():
         if os.waitpid(pid, 0)[1]:
             raise SystemExit("Greeter setup failed. System configuration left untouched.")
     system_change()
-    print("Pixora Login settings restored." if args.restore else f"Pixora Dawn configured in {config}.")
+    label = "Pixora Dawn" if args.static else "Pixora Login"
+    print("Pixora Login settings restored." if args.restore else f"{label} configured in {config}.")
 
 
 if __name__ == "__main__":

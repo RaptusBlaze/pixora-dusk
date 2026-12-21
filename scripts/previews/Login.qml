@@ -6,24 +6,23 @@ import org.kde.breeze.components as Breeze
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as Plasma
 import org.kde.plasma.extras as Extras
-import org.kde.plasma.wallpapers.image as Wallpaper
 
 Window {
     width: 1440
     height: 810
     visible: true
-    property bool ready: backdrop.status === Image.Ready
-    Wallpaper.MediaProxy {
-        id: wallpaper
-        source: StandardPaths.writableLocation(StandardPaths.GenericDataLocation) + "/wallpapers/PixoraDawn/"
-        targetSize: Qt.size(2560, 1440)
+    readonly property bool ready: backdrop.status === Loader.Ready && backdrop.item.ready
+                                   && backdrop.item.hour === sampleClock.dateTime.getHours()
+    QtObject {
+        id: sampleClock
+        readonly property date dateTime: new Date(2026, 5, 21, 6, 48)
     }
-    Image {
+    Loader {
         id: backdrop
         anchors.fill: parent
-        source: wallpaper.modelImage
-        fillMode: Image.PreserveAspectCrop
-        smooth: false
+        source: StandardPaths.writableLocation(StandardPaths.GenericDataLocation)
+                + "/plasma/wallpapers/org.pixora.login/contents/ui/LoginBackground.qml"
+        onLoaded: item.clock = sampleClock
     }
     Item {
         anchors.fill: parent
@@ -34,8 +33,8 @@ Window {
             anchors.top: parent.top
             anchors.topMargin: 32
             Component.onCompleted: {
-                children[0].text = "06:48"
-                children[1].text = Qt.formatDate(new Date(2026, 5, 21), Qt.locale(), Locale.LongFormat)
+                children[0].text = Qt.formatTime(sampleClock.dateTime, "hh:mm")
+                children[1].text = Qt.formatDate(sampleClock.dateTime, Qt.locale(), Locale.LongFormat)
             }
         }
         Breeze.SessionManagementScreen {

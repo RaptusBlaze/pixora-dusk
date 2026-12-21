@@ -314,13 +314,12 @@ desktop. The login and logout screens do not use this clock.
 
 ## Login screen
 
-![Pixora Dawn with Plasma Login controls and a sample account](login.png)
+![Pixora Login at dawn with Plasma Login controls and a sample account](login.png)
 
-**Pixora Dawn** shows sunrise over the lake at sign-in.
-KDE's image plugin selects the [landscape](wallpapers/PixoraDawn/contents/images/3840x2160.png)
-or [portrait](wallpapers/PixoraDawn/contents/images/1080x1920.png) composition for each display.
-The [landscape SVG](artwork/dawn.svg) and [portrait SVG](artwork/dawn-portrait.svg)
-use the panorama generation and export scripts.
+**Pixora Login** follows the same local time as the desktop, lock screen and
+logout prompt. The lake changes at 05:00 (dawn), 09:00 (day), 17:00 (dusk)
+and 21:00 (night), including while the screen is waiting for sign-in.
+Portrait displays use a separate composition.
 
 This optional installation targets **KDE Plasma Login 6.8**, with the
 `plasmalogin` account under `/var/lib/plasmalogin` and an existing
@@ -340,16 +339,22 @@ The same command upgrades an existing Pixora installation and keeps its
 original backup. Omit `--pixel-font` to use the original greeter font
 while keeping Pixora's colors, icons and wallpaper.
 
-The installer places static images, a small Pixora icon set and the Plasma
-style in the greeter account. It sets the palette, clock and wallpaper.
+For a fixed sunrise, add `--static` to the install command. This uses KDE's
+image plugin with the original Pixora Dawn [landscape](wallpapers/PixoraDawn/contents/images/3840x2160.png)
+and [portrait](wallpapers/PixoraDawn/contents/images/1080x1920.png) images.
+Run the command again without `--static` to switch back to local time.
+
+The installer copies the [wallpaper plugin](plasma/wallpapers/org.pixora.login/)
+and its images into the greeter account so the day cycle works before anyone
+signs in. It also sets the palette, clock, icons and Plasma style.
 Plasma owns the form, authentication, sessions and power actions. This
 command leaves the display manager running. It does not configure SDDM.
 
 To restore the previous appearance, use the same checkout and run
 `sudo /usr/bin/python3 -I scripts/install-login.py --restore`. The installer
 keeps a `.pixora-before` copy beside each changed configuration file and
-refuses to overwrite later edits. Restoration leaves the static files in
-the greeter account for reuse.
+refuses to overwrite later edits. Restoration leaves the installed artwork
+and plugin in the greeter account for reuse.
 
 The preview renders KDE's controls with a fixed clock, a sample account
 and a read-only password field. The real layout, background blur, available

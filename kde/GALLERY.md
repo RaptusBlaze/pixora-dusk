@@ -36,7 +36,7 @@ Open an image at full size or follow a section link for setup details. The previ
 
 ## [Login screen](README.md#login-screen)
 
-[![Pixora Dawn with Plasma Login controls and a sample account](login.png)](login.png)
+[![Pixora Login at dawn with Plasma Login controls and a sample account](login.png)](login.png)
 
 ## [Logout screen](README.md#logout-screen)
 
