@@ -39,18 +39,29 @@ KVANTUM = kvantum.STYLES[0]
 CURSOR = ".icons/PixoraDusk"
 LAUNCHER = "applications/org.pixora.ThemeManager.desktop"
 APP_ICON = ROOT / "favicon.svg"
+
+
+def desktop_path(path, *, command=False):
+    """Encode a desktop entry string, including the extra quoting layer in Exec."""
+    value = str(path)
+    if command:
+        value = re.sub(r'(["`$\\])', r'\\\1', value).replace("%", "%%")
+    return value.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
+
+
 DESKTOP_ENTRY = f"""[Desktop Entry]
 Type=Application
 Name=Pixora Theme Manager
 Comment=Manage Pixora desktop settings
 Comment[de]=Pixora-Design und Hintergrund einrichten
-Exec=python3 -B "{ROOT}/scripts/theme-manager.py"
-Icon={APP_ICON}
+Exec=python3 -B "{desktop_path(ROOT, command=True)}/scripts/theme-manager.py"
+Icon={desktop_path(APP_ICON)}
 Categories=Settings;DesktopSettings;
 Terminal=false
 """
 OLD_DESKTOP_ENTRY = DESKTOP_ENTRY.replace(
-    f"Icon={APP_ICON}", f"Icon={ROOT}/kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg")
+    f"Icon={desktop_path(APP_ICON)}",
+    f"Icon={desktop_path(ROOT)}/kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg")
 ICONS = ("pixora", "pixora-dark", "pixora-accent")
 ICON_FILES = tuple(f"icons/{name}" for name in ICONS)
 MIME_FILES = ("mime/packages/application-x-safetensors.xml", "mime/packages/pixora-filetypes.xml")
@@ -203,8 +214,14 @@ class Packages:
             return self.data / name
         raise ValueError(name)
 
+    def shared_cursor_path(self):
+        # Some desktops link ~/.icons directly to the XDG icon directory.
+        return self.destination(CURSOR).parent.resolve() == self.links[CURSOR].parent.resolve()
+
     def safe_parent(self, name, path):
         base = Path.home() if name in (CURSOR, P10K) else self.kitty if name in KITTY_FILES else self.data
+        if name == CURSOR and self.shared_cursor_path():
+            base = self.data
         if name in kvantum.STYLES or name == LAZYVIM:
             base = self.config
         parent = path.parent.resolve()
@@ -232,34 +249,29 @@ class Packages:
         return entry.get("path") == str(path) and entry.get("real") == str(path.parent.resolve())
 
     def install_launcher(self):
-        path = self.destination(LAUNCHER)
-        if not self.safe_parent(LAUNCHER, path) or path.is_symlink():
-            raise RuntimeError(f"Conflict · {path}")
-        if path.exists():
-            contents = path.read_bytes()
-            if contents == DESKTOP_ENTRY.encode():
-                return
-            if contents != OLD_DESKTOP_ENTRY.encode():
-                raise RuntimeError(f"Conflict · {path}")
-            # Migrate only the exact old launcher, retaining its ownership status.
+        item = self.inspect(LAUNCHER)
+        path = item.path
+        if item.action == "same":
+            return
+        if item.action == "replace" and not self.managed(LAUNCHER, path):
+            # Migrate the exact legacy launcher without claiming an unmanaged file.
             with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
                 updated = Path(tmp) / path.name
                 updated.write_text(DESKTOP_ENTRY)
                 shutil.copymode(path, updated)
                 updated.replace(path)
-            if self.managed(LAUNCHER, path):
-                self.record_created(LAUNCHER)
             return
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("x") as out:
-            out.write(DESKTOP_ENTRY)
-        self.record_created(LAUNCHER)
+        self.install([item], update=True)
 
     def inspect(self, name, *, copy_icon=False):
         path = self.destination(name)
         if not self.safe_parent(name, path):
             return Item(name, path, "blocked", None)
         old = digest(path)
+        if name == CURSOR and self.shared_cursor_path():
+            # The real package already covers this path. A second swap would
+            # overwrite it with a link to itself.
+            return Item(name, path, "same", old)
         if name == LAUNCHER:
             new = file_digest(DESKTOP_ENTRY.encode())
             if old == new:
@@ -572,6 +584,8 @@ class Packages:
             if plugin.action != "remove":
                 protected = {*protected, NVIM, LUALINE}
         for name in names:
+            if name == CURSOR and self.shared_cursor_path():
+                continue
             path = self.destination(name)
             old = digest(path)
             if not old:

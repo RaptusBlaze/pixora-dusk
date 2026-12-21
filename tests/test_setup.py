@@ -109,6 +109,42 @@ class SetupTest(unittest.TestCase):
         self.assertTrue((dark / "scalable/apps/kate.svg").is_file())
         self.assertFalse((self.data / "icons/pixora-accent").exists())
 
+    def test_cursor_compatibility_directory_already_links_to_xdg_icons(self):
+        icons = self.data / "icons"
+        icons.mkdir(parents=True)
+        link = self.home / ".icons"
+        link.symlink_to(icons)
+        self.setup_components("cursors")
+        installed = self.home / packages.CURSOR
+        self.assertTrue((installed / "index.theme").is_file())
+        self.assertFalse(installed.is_symlink())
+        self.assertNotIn(packages.CURSOR, theme.packages().entries)
+        self.assertFalse(actions.build("install").errors)
+        actions.execute(actions.build("setup", keys=["cursors"], mode="reinstall"))
+        owner = theme.packages()
+        owner.remove(owner.removal_plan(legacy=True))
+        self.assertFalse(installed.exists())
+        self.assertEqual(link.readlink(), icons)
+
+    def test_install_manager_relocates_only_an_intact_managed_entry(self):
+        launcher = self.data / packages.LAUNCHER
+        subprocess.run([ROOT / "scripts/install-manager.sh"], check=True)
+        checkout = self.home / 'Pixora 100% "Dawn" $HOME'
+        shutil.copytree(ROOT / "scripts", checkout / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("CHANGELOG.md", "favicon.svg"):
+            shutil.copyfile(ROOT / name, checkout / name)
+        subprocess.run([checkout / "scripts/install-manager.sh"], check=True)
+        self.assertIn(f"Icon={checkout}/favicon.svg\n", launcher.read_text())
+        self.assertIn(r'Pixora 100%% \\"Dawn\\" \\$HOME/scripts/theme-manager.py"', launcher.read_text())
+        self.assertEqual(theme.packages().entries[packages.LAUNCHER]["digest"], packages.digest(launcher))
+        if shutil.which("desktop-file-validate"):
+            subprocess.run(["desktop-file-validate", launcher], check=True)
+        edited = launcher.read_text() + "NoDisplay=true\n"
+        launcher.write_text(edited)
+        result = subprocess.run([ROOT / "scripts/install-manager.sh"], capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(launcher.read_text(), edited)
+
     def test_unused_p10k_copy_can_be_removed_without_a_shell_config(self):
         self.setup_components("p10k")
         with patch.object(theme, "desktops", return_value=[]), \
