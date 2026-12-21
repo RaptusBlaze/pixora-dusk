@@ -1,5 +1,13 @@
 # Pixora Dusk changelog
 
+## Unreleased
+
+- Added a standalone icon download with a SHA-256 checksum and a separate
+  `pixora-dusk-icons` Arch recipe. Both include Pixora, Dark and Accent.
+- Moved Kitty, Neovim, LazyVim and Zsh files from `kde/` to `extras/` and
+  MIME rules from `mime/` to `extras/mime/`. Installed paths stay the same.
+- Added `--kde-only` to the desktop installer to skip Kitty and Neovim files.
+
 ## 0.2.0 · 2026-12-20
 
 - Added Schauschwein and Hoardenschwein icons, Plasma System Monitor page

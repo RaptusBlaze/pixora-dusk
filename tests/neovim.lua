@@ -1,11 +1,11 @@
 -- Run from the checkout root with nvim --headless -u NONE -i NONE -l tests/neovim.lua
-vim.opt.runtimepath:prepend("kde/nvim/site")
+vim.opt.runtimepath:prepend("extras/nvim/site")
 vim.g.pixora_dusk_variant = "classic"
 vim.o.background = "light"
 vim.o.termguicolors = true
 
 local kitty = {}
-for line in io.lines("kde/kitty/themes/Pixora Dusk.conf") do
+for line in io.lines("extras/kitty/themes/Pixora Dusk.conf") do
   local key, color = line:match("^(%w[%w_]*)%s+(#%x+)$")
   if key then
     kitty[key] = color
@@ -41,7 +41,7 @@ for _, name in ipairs({ "Plum", "Graphite", "Espresso" }) do
   vim.g.pixora_dusk_variant = name:lower()
   vim.cmd.colorscheme("pixora-dusk")
   local palette = {}
-  for line in io.lines("kde/kitty/themes/Pixora Dusk " .. name .. ".conf") do
+  for line in io.lines("extras/kitty/themes/Pixora Dusk " .. name .. ".conf") do
     local key, color = line:match("^(%w[%w_]*)%s+(#%x+)$")
     if key then
       palette[key] = color
@@ -53,7 +53,7 @@ for _, name in ipairs({ "Plum", "Graphite", "Espresso" }) do
   for i = 0, 15 do
     assert(vim.g["terminal_color_" .. i] == palette["color" .. i], name .. " ANSI " .. i)
   end
-  local bar = dofile("kde/nvim/site/lua/lualine/themes/pixora-dusk.lua")
+  local bar = dofile("extras/nvim/site/lua/lualine/themes/pixora-dusk.lua")
   for _, sections in pairs(bar) do
     assert(sections.c.bg == palette.tab_bar_background and sections.c.fg == palette.foreground)
     assert(sections.z.fg == palette.active_tab_foreground)

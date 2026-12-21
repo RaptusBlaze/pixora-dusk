@@ -3,7 +3,7 @@ from configparser import ConfigParser
 from pathlib import Path
 from PySide6.QtCore import QUrl
 
-from pixora_theme import ROOT, KITTY_PALETTES
+from pixora_packages import ROOT, KITTY_PALETTES, package_source
 
 KDE = ROOT / "kde"
 SYSTEM = Path("/usr/share")
@@ -26,7 +26,7 @@ def scheme(name):
 
 def terminal(kitty, variant="classic"):
     if kitty:
-        return dict(line.split() for line in (KDE / KITTY_PALETTES[variant]).read_text().splitlines()
+        return dict(line.split() for line in package_source(KITTY_PALETTES[variant]).read_text().splitlines()
                     if line.strip() and not line.lstrip().startswith("#"))
     config = ConfigParser()
     config.read(KDE / "konsole/PixoraDusk.colorscheme")

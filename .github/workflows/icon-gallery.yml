@@ -22,6 +22,13 @@ jobs:
       - run: python3 scripts/update-readme.py --check
       - run: python3 -B -m unittest discover -s tests
       - run: python3 scripts/build-site.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pixora-dusk-icons
+          path: |
+            _site/pixora-dusk-icons.tar.gz
+            _site/pixora-dusk-icons.tar.gz.sha256
+          if-no-files-found: error
   plasma:
     runs-on: ubuntu-latest
     container: archlinux:base
@@ -44,6 +51,9 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     timeout-minutes: 12
+    strategy:
+      matrix:
+        package: [pixora-dusk, pixora-dusk-icons]
     steps:
       - run: pacman -Syu --noconfirm --needed git
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +62,8 @@ jobs:
           persist-credentials: false
       - name: Build this commit in a clean Arch environment
         shell: bash
+        env:
+          PACKAGE: ${{ matrix.package }}
         run: |
           set -euo pipefail
           useradd -m builder
@@ -59,7 +71,7 @@ jobs:
           repo=$PWD
           repo_git() { git -c safe.directory="$repo" -C "$repo" "$@"; }
           repo_git archive --prefix=pixora-dusk/ HEAD | bsdtar -xf - -C /tmp/recipe/src
-          cp /tmp/recipe/src/pixora-dusk/aur/pixora-dusk/{PKGBUILD,.SRCINFO} /tmp/recipe/
+          cp /tmp/recipe/src/pixora-dusk/aur/"$PACKAGE"/{PKGBUILD,.SRCINFO} /tmp/recipe/
           chown -R builder /tmp/recipe
           cd /tmp/recipe
           runuser -u builder -- makepkg --printsrcinfo > /tmp/metadata
@@ -81,11 +93,11 @@ jobs:
           # The package contains only data, with no build-time use of Plasma.
           runuser -u builder -- makepkg --noextract --nodeps --noconfirm
           pacman -Qip ./*.pkg.tar.zst
-          sha256sum pixora-dusk-*.pkg.tar.zst > SHA256SUMS
+          sha256sum "$PACKAGE"-*.pkg.tar.zst > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pixora-dusk-arch
+          name: ${{ matrix.package }}-arch
           path: |
             /tmp/recipe/*.pkg.tar.zst
             /tmp/recipe/SHA256SUMS

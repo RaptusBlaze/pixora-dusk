@@ -5,6 +5,8 @@ from pathlib import Path
 from shutil import copyfile
 from urllib.parse import quote
 
+from icon_archive import build as build_icon_archive
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
 THEME = ROOT / "pixora/scalable"
@@ -13,6 +15,7 @@ KDE = ROOT / "kde"
 
 def build():
     OUT.mkdir(exist_ok=True)
+    build_icon_archive(OUT)
     for name in ("index.html", "style.css", "site.js"):
         copyfile(ROOT / "site" / name, OUT / name)
     copyfile(ROOT / ".github/social-preview.png", OUT / "social-preview.png")

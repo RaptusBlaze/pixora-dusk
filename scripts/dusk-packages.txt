@@ -4,8 +4,6 @@ color-schemes/PixoraEmber.colors
 color-schemes/PixoraMint.colors
 konsole/PixoraDusk.colorscheme
 konsole/PixoraDusk.profile
-nvim/site/colors/pixora-dusk.lua
-nvim/site/lua/lualine/themes/pixora-dusk.lua
 icons/PixoraDusk
 kwin/effects/pixorafocus
 kwin/tabbox/org.pixora.dusk

@@ -587,8 +587,8 @@ class Manager(QMainWindow):
         editor = index == EXTRAS and self.extra.currentData() in ("lazyvim", "kitty_nvim")
         if editor:
             variant = self.variant.currentData()
-            image = "neovim.png" if variant == "classic" else f"lazyvim/neovim-{variant}.png"
-            self.editor.setPixmap(QPixmap(str(theme.ROOT / "kde" / image)).scaledToHeight(302, Qt.SmoothTransformation))
+            image = "kde/neovim.png" if variant == "classic" else f"extras/lazyvim/neovim-{variant}.png"
+            self.editor.setPixmap(QPixmap(str(theme.ROOT / image)).scaledToHeight(302, Qt.SmoothTransformation))
         self.view.setFixedHeight(312 if editor else 224 if index == ICONS else 264)
         self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls, ICONS: self.folders.preview,
                                     EXTRAS: self.editor if editor else self.scene}.get(index, self.scene))

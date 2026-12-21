@@ -27,7 +27,7 @@ class KittyTabsTest(unittest.TestCase):
             "kitty.tab_bar": SimpleNamespace(TabAccessor=self.infos.get, as_rgb=int),
         }
         with patch.dict(sys.modules, modules):
-            self.module = runpy.run_path(str(Path(__file__).resolve().parents[1] / "kde/kitty/tab_bar.py"))
+            self.module = runpy.run_path(str(Path(__file__).resolve().parents[1] / "extras/kitty/tab_bar.py"))
 
     def tab(self, exe, *children):
         self.info.active_oldest_exe = exe

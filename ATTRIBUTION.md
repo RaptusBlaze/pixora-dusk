@@ -20,7 +20,7 @@ published under [CC0 1.0](LICENSES/CC0-1.0.txt).
 File-level SPDX identifiers take precedence over the default. Mixed packages
 contain separately licensed files. Their metadata lists both licenses.
 
-* The [Dusk Zsh profile](kde/zsh/p10k-dusk.zsh) is based on the
+* The [Dusk Zsh profile](extras/zsh/p10k-dusk.zsh) is based on the
   [Powerlevel10k lean configuration](https://github.com/romkatv/powerlevel10k/blob/master/config/p10k-lean.zsh).
   It includes the upstream copyright notices and MIT license.
 * [GNU GPL version 2 or later](LICENSES/GPL-2.0-or-later.txt) covers the
@@ -29,7 +29,8 @@ contain separately licensed files. Their metadata lists both licenses.
   in mixed packages: [Splash.qml](kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/Splash.qml),
   [PixelClock.qml](kde/plasma/wallpapers/org.pixora.twilight/contents/ui/PixelClock.qml)
   and [Daycycle.qml](kde/plasma/wallpapers/org.pixora.daycycle/contents/ui/Daycycle.qml).
-* The [desktop package recipe](aur/pixora-dusk/PKGBUILD) and the
+* The [desktop package recipe](aur/pixora-dusk/PKGBUILD),
+  [standalone icon recipe](aur/pixora-dusk-icons/PKGBUILD) and
   [upstream AUR recipe](aur/pixora-icons-git/PKGBUILD) carry a
   [GNU GPL version 3 or later](LICENSES/GPL-3.0-or-later.txt) notice.
   The upstream recipe packages the icons separately.

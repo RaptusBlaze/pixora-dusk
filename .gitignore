@@ -1,7 +1,8 @@
 __pycache__/
 *.py[cod]
 /_site/
-/aur/pixora-dusk/src/
-/aur/pixora-dusk/pkg/
-/aur/pixora-dusk/pixora-dusk/
-/aur/pixora-dusk/*.pkg.tar.*
+/dist/
+/aur/pixora-dusk*/src/
+/aur/pixora-dusk*/pkg/
+/aur/pixora-dusk*/pixora-dusk/
+/aur/pixora-dusk*/*.pkg.tar.*

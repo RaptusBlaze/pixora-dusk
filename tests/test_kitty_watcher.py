@@ -18,7 +18,7 @@ class KittyWatcherTest(unittest.TestCase):
             add_timer=lambda callback, delay, repeat: self.timers.append(callback),
         )
         with patch.dict(sys.modules, {"kitty.fast_data_types": api}):
-            self.watcher = runpy.run_path(str(Path(__file__).resolve().parents[1] / "kde/kitty/pixora-nvim.py"))
+            self.watcher = runpy.run_path(str(Path(__file__).resolve().parents[1] / "extras/kitty/pixora-nvim.py"))
         self.boss = SimpleNamespace(os_window_map={})
 
     def focus(self, wid, exe):

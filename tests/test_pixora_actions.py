@@ -166,7 +166,7 @@ class ReviewTest(unittest.TestCase):
             self.assertEqual(rc.read_text(), original)
             actions.execute(plan)
             self.assertEqual(rc.read_text(), original.replace(line, theme.P10K_SOURCE))
-            self.assertEqual(dusk.read_bytes(), (theme.ROOT / "kde" / P10K).read_bytes())
+            self.assertEqual(dusk.read_bytes(), (theme.ROOT / "extras" / P10K).read_bytes())
             self.assertFalse(actions.build("apply", keys=["p10k"]).changes)
             rc.write_text(rc.read_text() + "\nexport PAGER=moor\n")
             actions.execute(actions.build("restore", keys=["p10k"]))
@@ -267,7 +267,7 @@ class ReviewTest(unittest.TestCase):
         for order in (("kitty_style", "kitty_tabs"), ("kitty_tabs", "kitty_style")):
             for key in order:
                 actions.execute(actions.build("apply", keys=[key]))
-            self.assertEqual(tabs.read_bytes(), (theme.ROOT / "kde" / TAB_BAR).read_bytes())
+            self.assertEqual(tabs.read_bytes(), (theme.ROOT / "extras" / TAB_BAR).read_bytes())
             text = self.conf.read_text()
             self.assertLess(text.index("tab_bar_style powerline"), text.index("tab_bar_style custom"))
             self.assertFalse(actions.build("apply", keys=["kitty_tabs"]).changes)

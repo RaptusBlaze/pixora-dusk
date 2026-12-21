@@ -22,7 +22,10 @@ package() {
     install -d "$share/icons" "$share/licenses/$pkgname" "$share/doc/$pkgname"
     cp -a pixora pixora-dark pixora-accent "$share/icons/"
     cp -a kde/{aurorae,color-schemes,icons,konsole,ksysguard,kwin,plasma,wallpapers,Kvantum} "$share/"
-    cp -a kde/{kitty,nvim} "$share/"
+    # The v0.2.0 tag still stores the application themes under kde/.
+    local apps=extras
+    [[ -d $apps ]] || apps=kde
+    cp -a "$apps"/{kitty,nvim} "$share/"
     cp -a LICENSE.md LICENSES ATTRIBUTION.md "$share/licenses/$pkgname/"
     install -m644 README.md CHANGELOG.md "$share/doc/$pkgname/"
     # git archive can supply group-writable files and directories.

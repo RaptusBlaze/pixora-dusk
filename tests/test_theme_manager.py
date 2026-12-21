@@ -26,16 +26,26 @@ class ThemeManagerTest(unittest.TestCase):
         config.start()
         self.addCleanup(config.stop)
 
+    def test_kde_only_skips_extras_even_with_kitty_installed(self):
+        env = dict(os.environ, HOME=str(self.home), XDG_DATA_HOME=str(manager.DATA),
+                   XDG_STATE_HOME=str(self.home / "states"))
+        subprocess.run([ROOT / "scripts/install-global-theme.sh", "--kde-only"],
+                       env=env, check=True, capture_output=True)
+        self.assertTrue((manager.DATA / "plasma/look-and-feel/org.pixora.dusk/metadata.json").is_file())
+        self.assertFalse((manager.DATA / "nvim").exists())
+        self.assertEqual(list(self.kitty.iterdir()), [])
+        self.assertEqual({p.name for p in (manager.DATA / "icons").iterdir()}, {"PixoraDusk"})
+
     def test_package_update_keeps_backup(self):
         env = dict(os.environ, HOME=str(self.home), XDG_DATA_HOME=str(manager.DATA),
                    XDG_STATE_HOME=str(self.home / "states"))
         installer = ROOT / "scripts/install-global-theme.sh"
         subprocess.run([installer], env=env, check=True, capture_output=True)
         palette = self.kitty / manager.KITTY_THEME
-        self.assertEqual(palette.read_bytes(), (ROOT / "kde/kitty" / manager.KITTY_THEME).read_bytes())
+        self.assertEqual(palette.read_bytes(), (ROOT / "extras/kitty" / manager.KITTY_THEME).read_bytes())
         self.assertFalse((self.kitty / "kitty.conf").exists())
         scheme = Path("nvim/site/colors/pixora-dusk.lua")
-        self.assertEqual((manager.DATA / scheme).read_bytes(), (ROOT / "kde" / scheme).read_bytes())
+        self.assertEqual((manager.DATA / scheme).read_bytes(), (ROOT / "extras" / scheme).read_bytes())
         profile = manager.DATA / "konsole/PixoraDusk.profile"
         self.assertEqual(manager.terminal_profile("DepartureMono Nerd Font", 10), profile.name)
         preset = manager.terminal_profile("Monospace", 11)

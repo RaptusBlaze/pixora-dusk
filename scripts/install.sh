@@ -36,8 +36,8 @@ if $installed; then
     fi
 fi
 
-printf '1: Symbolic links — update this checkout with git pull.\n'
-printf '2: Local copy — install without depending on this checkout.\n'
+printf '1: Symbolic links — keep the source directory in place.\n'
+printf '2: Local copy — you can remove the source directory afterwards.\n'
 read -r -p 'Choose [1/2], or any other key to cancel: ' choice
 case "$choice" in
     1)
@@ -72,5 +72,5 @@ for theme in "${themes[@]}"; do
 done
 
 printf '\nInstalled all three variants in %s\n' "$icon_root"
-printf 'For accent-colored folders, select Pixora Accent in KDE System Settings → Colors & Themes → Icons.\n'
-printf 'Then choose an accent color in Colors.\n'
+printf 'Select Pixora or Pixora Dark in your desktop icon settings.\n'
+printf 'For accent-colored folders in KDE Plasma, choose Pixora Accent in System Settings → Colors & Themes → Icons.\n'

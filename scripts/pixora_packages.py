@@ -12,7 +12,7 @@ import tempfile
 import pixora_kvantum as kvantum
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = (ROOT / "scripts/dusk-packages.txt").read_text().splitlines()
+KDE_PACKAGES = (ROOT / "scripts/dusk-packages.txt").read_text().splitlines()
 KITTY = "kitty/themes/Pixora Dusk.conf"
 KITTY_PALETTES = {"classic": KITTY, **{
     key: f"kitty/themes/Pixora Dusk {key.title()}.conf" for key in ("plum", "graphite", "espresso")}}
@@ -24,6 +24,9 @@ KITTY_FILES = {*KITTY_PALETTES.values(), *KITTY_EXTRA_FILES.values()}
 NVIM = "nvim/site/colors/pixora-dusk.lua"
 LAZYVIM = "lazyvim/zz-pixora-dusk.lua"
 P10K = "zsh/p10k-dusk.zsh"
+EDITOR_FILES = (NVIM, LUALINE)
+EXTRA_FILES = {*KITTY_FILES, *EDITOR_FILES, LAZYVIM, P10K}
+PACKAGES = [*KDE_PACKAGES, *EDITOR_FILES]
 KVANTUM = kvantum.STYLES[0]
 CURSOR = ".icons/PixoraDusk"
 LAUNCHER = "applications/org.pixora.ThemeManager.desktop"
@@ -42,6 +45,11 @@ OLD_DESKTOP_ENTRY = DESKTOP_ENTRY.replace(
     f"Icon={APP_ICON}", f"Icon={ROOT}/kde/plasma/look-and-feel/org.pixora.dusk/contents/splash/mark.svg")
 ICONS = ("pixora", "pixora-dark", "pixora-accent")
 PROFILE = re.compile(r"konsole/Pixora-[0-9a-f]{12}\.profile")
+
+
+def package_source(name):
+    """Keep installed paths and receipt keys independent of the source tree."""
+    return ROOT / ("extras" if name in EXTRA_FILES else "kde") / name
 
 
 def digest(path):
@@ -182,8 +190,9 @@ class Packages:
             new = expected.hexdigest()
             action = "add" if not old else "same" if old == new else "blocked"
             return Item(name, path, action, old, new)
-        new = digest(ROOT / "kde" / name)
-        if not new or path.is_symlink() or (old and path.is_dir() != (ROOT / "kde" / name).is_dir()):
+        source = package_source(name)
+        new = digest(source)
+        if not new or path.is_symlink() or (old and path.is_dir() != source.is_dir()):
             action = "blocked"
         elif not old:
             action = "add"
@@ -193,9 +202,9 @@ class Packages:
             action = "replace"
         return Item(name, path, action, old, new)
 
-    def install_plan(self, icons=False):
-        names = [*PACKAGES, CURSOR]
-        if shutil.which("kitty") or self.kitty.is_dir():
+    def install_plan(self, icons=False, *, extras=True):
+        names = (PACKAGES if extras else KDE_PACKAGES) + [CURSOR]
+        if extras and (shutil.which("kitty") or self.kitty.is_dir()):
             names.extend(KITTY_PALETTES.values())
         if icons:
             roots = [self.data, *map(Path, (os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"))]
@@ -226,7 +235,7 @@ class Packages:
                     if name in kvantum.STYLES:
                         kvantum.write(stage, path.name)
                     else:
-                        copy_item(ROOT / "kde" / name, stage)
+                        copy_item(package_source(name), stage)
                     if digest(stage) != item.new:
                         raise RuntimeError(f"Changed · {name}")
                 if digest(path) != item.old:
@@ -349,6 +358,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--kde-only", action="store_true", help="Skip Kitty and Neovim files")
     parser.add_argument("--launcher", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     home = Path.home()
@@ -361,7 +371,7 @@ if __name__ == "__main__":
             if not args.dry_run:
                 packages.install_launcher()
             raise SystemExit(0)
-        plan = packages.install_plan()
+        plan = packages.install_plan(extras=not args.kde_only)
         if args.dry_run:
             for item in plan:
                 print(item.action, item.path)

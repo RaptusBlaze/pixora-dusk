@@ -1,0 +1,20 @@
+pkgbase = pixora-dusk-icons
+	pkgdesc = Pixora, Pixora Dark and Pixora Accent icon themes with Pixora Dusk artwork
+	pkgver = 0.2.0
+	pkgrel = 1
+	url = https://github.com/RaptusBlaze/pixora-dusk
+	arch = any
+	license = CC-BY-4.0
+	license = CC0-1.0
+	makedepends = git
+	optdepends = breeze-icons: fallback icons for Pixora and Pixora Dark
+	provides = pixora-icons
+	conflicts = pixora-dusk
+	conflicts = pixora-icons
+	conflicts = pixora-icons-git
+	options = !strip
+	options = !debug
+	source = pixora-dusk::git+https://github.com/RaptusBlaze/pixora-dusk.git#tag=v0.2.0
+	sha256sums = SKIP
+
+pkgname = pixora-dusk-icons

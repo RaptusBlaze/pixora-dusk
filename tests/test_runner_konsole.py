@@ -42,7 +42,7 @@ class RunnerKonsoleTest(unittest.TestCase):
     def test_kitty_palette_matches_konsole(self):
         scheme = configparser.ConfigParser()
         scheme.read(ROOT / "konsole/PixoraDusk.colorscheme")
-        source = (ROOT / "kitty/themes/Pixora Dusk.conf").read_text()
+        source = (ROOT.parent / "extras/kitty/themes/Pixora Dusk.conf").read_text()
         colors = dict(line.split() for line in source.splitlines() if line and not line.startswith("#"))
         sections = {"background": "Background", "foreground": "Foreground"}
         sections.update({f"color{i}": f"Color{i % 8}" + ("Intense" if i >= 8 else "") for i in range(16)})

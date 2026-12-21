@@ -1,5 +1,29 @@
 # Pixora Dusk on Arch Linux
 
+Choose **one** package. Both provide `pixora-icons` and install the same
+three icon themes. They conflict with each other and with `pixora-icons`
+and `pixora-icons-git`. Review pacman's transaction before proceeding.
+
+## Icons only
+
+The [pixora-dusk-icons recipe](pixora-dusk-icons/PKGBUILD) installs the
+three themes under `/usr/share/icons` and their licenses. Plasma is optional.
+Install `breeze-icons` for fallback icons. With Git and base-devel installed,
+run these commands as a regular user from the checkout root.
+
+```sh
+cd aur/pixora-dusk-icons
+makepkg -si
+```
+
+Select Pixora, Pixora Dark or Pixora Accent in your desktop's icon settings.
+To uninstall, switch to another icon theme and run `sudo pacman -R pixora-dusk-icons`.
+The recipe builds icons from the release tag. The v0.2.0 release page predates
+this package. For the latest artwork without a checkout, use the
+[standalone download](../README.md#icons-only).
+
+## Full desktop
+
 [Pixora Dusk v0.2.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.2.0)
 includes a standalone Arch package and a SHA-256 checksum. Download both files
 to the same directory and follow the [installation instructions](../README.md#arch-linux).
@@ -13,17 +37,14 @@ a source checkout. User-local copies can take precedence over packaged files.
 
 The package includes the Kitty palette in
 `/usr/share/kitty/themes/Pixora Dusk.conf`. For Kitty’s theme picker,
-copy it to your [Kitty themes directory](../kde/README.md#kitty).
-The [Neovim scheme](../kde/README.md#neovim) is installed in
+copy it to your [Kitty themes directory](../extras/README.md#kitty).
+The [Neovim scheme](../extras/README.md#neovim) is installed in
 `/usr/share/nvim/site/colors/pixora-dusk.lua`. Select it with
 `:colorscheme pixora-dusk`. The original First Light package predates
 both themes.
 
-The bundled icons conflict with `pixora-icons` and `pixora-icons-git`. Review
-pacman's transaction before proceeding. Choose one provider and avoid
-overwriting another package's files. For updates install a newer release
-with `pacman -U`. To remove the theme, switch to another theme first and
-run `sudo pacman -R pixora-dusk`.
+For updates install a newer release with `pacman -U`. To remove the theme,
+switch to another theme first and run `sudo pacman -R pixora-dusk`.
 
 ## Build from the release tag
 
@@ -35,8 +56,10 @@ cd aur/pixora-dusk
 makepkg -s
 ```
 
-The recipe builds the tagged source. To prepare a new version, update
-`pkgver` and `pkgrel` and regenerate metadata with `makepkg --printsrcinfo > .SRCINFO`.
+Both Dusk recipes build the tagged source. To prepare a new version, update
+`pkgver` and `pkgrel` in both directories and regenerate each recipe's metadata
+with `makepkg --printsrcinfo > .SRCINFO`. CI uploads `pixora-dusk-arch` and
+`pixora-dusk-icons-arch` separately, each with its own `SHA256SUMS`.
 When the recipe still points to a previous release, CI builds the checked-out
 commit as a snapshot such as `0.1.0.r22.gd4a0409c17b8-1`. The suffix records
 the number of commits since the tag and the abbreviated commit ID. A new

@@ -6,7 +6,7 @@ import re
 import subprocess
 import tempfile
 
-from pixora_packages import KITTY_PALETTES
+from pixora_packages import KITTY_PALETTES, package_source
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share")
@@ -148,7 +148,7 @@ def check_kitty(variant="classic"):
         raise RuntimeError("Kitty verwendet automatische Farbschemata. Bitte in Kitty auswählen.")
     kitty_config()  # Validate the existing include before installing any files.
     target = directory / KITTY_PALETTES[variant].removeprefix("kitty/")
-    source = ROOT / "kde" / KITTY_PALETTES[variant]
+    source = package_source(KITTY_PALETTES[variant])
     if target.is_symlink() or (target.exists() and target.read_bytes() != source.read_bytes()):
         raise RuntimeError("Abweichende Kitty-Palette. Bitte zuerst die Pakete prüfen.")
     return source, target

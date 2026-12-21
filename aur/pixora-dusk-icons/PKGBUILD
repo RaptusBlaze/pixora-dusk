@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+pkgname=pixora-dusk-icons
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Pixora, Pixora Dark and Pixora Accent icon themes with Pixora Dusk artwork'
+arch=('any')
+url='https://github.com/RaptusBlaze/pixora-dusk'
+license=('CC-BY-4.0' 'CC0-1.0')
+makedepends=('git')
+optdepends=('breeze-icons: fallback icons for Pixora and Pixora Dark')
+provides=('pixora-icons')
+conflicts=('pixora-dusk' 'pixora-icons' 'pixora-icons-git')
+options=('!strip' '!debug')
+source=("pixora-dusk::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+package() {
+    cd "$srcdir/pixora-dusk"
+    local share="$pkgdir/usr/share"
+    install -d "$share/icons" "$share/licenses/$pkgname/LICENSES"
+    cp -a pixora pixora-dark pixora-accent "$share/icons/"
+    install -m644 LICENSE.md ATTRIBUTION.md "$share/licenses/$pkgname/"
+    install -m644 LICENSES/CC0-1.0.txt "$share/licenses/$pkgname/LICENSES/"
+    chmod -R go-w "$share"
+}

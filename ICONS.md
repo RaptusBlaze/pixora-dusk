@@ -1,6 +1,6 @@
 # Pixora Dusk · Icon gallery
 
-[Project](README.md) · [Search icons](https://raptusblaze.github.io/pixora-dusk/#icons) · [Installation](README.md#install)
+[Project](README.md) · [Search icons](https://raptusblaze.github.io/pixora-dusk/#icons) · [Download icons only](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz) · [Installation](README.md#icons-only)
 
 Select an icon to open its SVG. The gallery shows artwork added or redesigned on this branch. The alias list includes additional names that point to existing Pixora artwork.
 
@@ -886,11 +886,7 @@ kiconfinder6 kate
 
 ## File type icons
 
-Dolphin uses the detected MIME type to select an icon. File previews and launchers with custom icons can take precedence. To register additional file types for your account, run either or both commands from the repository root.
-
-```sh
-xdg-mime install --mode user --novendor mime/application-x-safetensors.xml
-xdg-mime install --mode user mime/pixora-filetypes.xml
-```
-
-The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Standard TAR archives show their compression format on the icon. It also gives the Opus MIME type priority for `.opus` files. Python GUI scripts (`.pyw`) use the Python source icon. Python wheels (`.whl`) and ZIP applications (`.pyz` and `.pyzw`) have distinct icons and inherit ZIP archive associations. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
+The standalone icons keep your existing file associations. See the
+[optional MIME rules](extras/README.md#file-type-icons) to let Dolphin
+distinguish more file types. File previews and custom launcher icons can
+take precedence.

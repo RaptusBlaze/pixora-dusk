@@ -3,6 +3,27 @@
 Thank you for your interest in contributing to this project!
 Pixora Dusk welcomes bug reports, pull and feature requests, and suggestions!
 
+## Repository layout
+
+| Area | Source | Entry point |
+| --- | --- | --- |
+| Icons | `pixora/`, `pixora-dark/`, `pixora-accent/` | [Icon guide](docs/install-icons.md) · `scripts/install.sh` |
+| Plasma desktop | [kde/](kde/README.md) | `scripts/install-global-theme.sh --kde-only` |
+| App themes and MIME rules | [extras/](extras/README.md) | Individual setup guides |
+| Packaging | [aur/](aur/README.md) and `scripts/icon_archive.py` | Arch packages and the portable icon archive |
+| Website | `site/` | `python3 scripts/build-site.py` |
+
+Keep the icon directories side by side at the repository root. Dark links
+to Pixora, Accent inherits from it and the upstream comparison uses these
+paths. Run `python3 scripts/icon_archive.py` to build the icon download and
+its SHA-256 checksum under `dist/`. The Pages build uses the same builder.
+The [icon guide](docs/install-icons.md) doubles as the archive's README.
+
+The desktop installer also includes Neovim and detected Kitty palettes
+by default. Keep KDE entries in `scripts/dusk-packages.txt` and map
+application files in `scripts/pixora_packages.py`. Installed paths are
+also keys in the Theme Manager's installation records.
+
 ## Bug Reports
 
 Before opening an issue: 
@@ -105,7 +126,7 @@ If you don't have Aseprite, follow the tutorial below to convert your PNGs to SV
 
 1. **[⚠️ IMPORTANT]** After finishing your design on your favorite 16x16 canvas, export the file to any directory named `16x16/`;
 2. Make sure to have [imagemagick](https://imagemagick.org/script/download.php#gsc.tab=0), [vtracer](https://github.com/visioncortex/vtracer), [scour](https://deepwiki.com/scour-project/scour/2.1-installation), [python-lxml](https://github.com/lxml/lxml?tab=readme-ov-file), and [parallel](https://www.gnu.org/software/parallel/) installed;
-3. Have the provided [vectorizing.sh](/pixora/vectorizing.sh) and [svgfit.py](/pixora/svgfit.py) scripts available ***outside***  the `16x16/` directory with your design(s);
+3. Have the provided [vectorizing.sh](scripts/vectorizing.sh) and [svgfit.py](scripts/svgfit.py) scripts available ***outside***  the `16x16/` directory with your design(s);
 4. Execute `vectorizing.sh` via any way you like, e.g. by doing `./vectorizing.sh`;
 5. You should now have a directory named `svg/` containing all the traced files;
 6. Read this tutorial again and make sure you understand each step;

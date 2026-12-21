@@ -8,7 +8,7 @@ import unittest
 @unittest.skipUnless(shutil.which("zsh"), "requires Zsh")
 class DuskPromptTest(unittest.TestCase):
     def test_proton_cache_including_empty_results(self):
-        profile = Path(__file__).resolve().parents[1] / "kde/zsh/p10k-dusk.zsh"
+        profile = Path(__file__).resolve().parents[1] / "extras/zsh/p10k-dusk.zsh"
         script = """
             source "$1"
             exec 3>&2
