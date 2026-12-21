@@ -31,6 +31,20 @@ class KvantumTest(unittest.TestCase):
         for name in ("radio-checked", "check-checked", "check-tristate", "thumb", "arrow-down"):
             self.assertIn(name + "-normal", ids)
 
+    def test_window_controls(self):
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(ROOT / THEME / "PixoraDusk.kvconfig")
+        ids = {node.get("id") for node in ElementTree.parse(ROOT / SVG).iter()}
+        self.assertEqual(config["DockTitle"]["inherits"], "TitleBar")
+        self.assertEqual(config["TitleBar"]["interior.element"], "surface")
+        self.assertGreater(config.getint("Splitter", "indicator.size"), 0)
+        mdi = config["TitleBar"]["indicator.element"]
+        grip = config["Splitter"]["indicator.element"]
+        for state in ("normal", "focused", "pressed", "disabled"):
+            self.assertIn(f"{grip}-{state}", ids)
+            for action in ("close", "maximize", "minimize", "restore", "shade", "menu"):
+                self.assertIn(f"{mdi}-{action}-{state}", ids)
+
     @unittest.skipUnless(shutil.which("node"), "Node.js required to regenerate artwork")
     def test_regeneration(self):
         with tempfile.TemporaryDirectory() as tmp:

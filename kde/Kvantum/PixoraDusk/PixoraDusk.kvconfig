@@ -127,6 +127,11 @@ inherits=CheckBox
 interior.element=radio
 
 [Focus]
+frame.top=4
+frame.bottom=4
+frame.left=4
+frame.right=4
+frame.patternsize=4
 inherits=GenericFrame
 frame.element=focus
 
@@ -158,6 +163,13 @@ interior.element=surface
 indicator.element=toolbar
 indicator.size=5
 text.margin=0
+
+[TitleBar]
+inherits=PanelButtonCommand
+frame=false
+interior.element=surface
+indicator.element=mdi
+indicator.size=12
 
 [MenuBar]
 inherits=Toolbar
@@ -234,9 +246,27 @@ text.normal.color=#e3c896
 [Dock]
 inherits=GenericFrame
 
+[DockTitle]
+inherits=TitleBar
+
+[Splitter]
+indicator.element=splitter-grip
+indicator.size=16
+
 [StatusBar]
 inherits=Toolbar
 
 [Window]
 interior=true
 interior.element=surface
+
+[ToolboxTab]
+inherits=PanelButtonCommand
+frame.element=button
+interior.element=button
+text.normal.color=#f5ecdf
+text.press.color=#fbb954
+
+[SizeGrip]
+indicator.element=resize-grip
+indicator.size=16
