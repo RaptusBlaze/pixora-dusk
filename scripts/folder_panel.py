@@ -11,6 +11,7 @@ import pixora_theme as theme
 
 class FolderPanel:
     def __init__(self, form, view, manager):
+        self.manager = manager
         self.translate = manager.translate
         self.settings = QSettings(str(theme.STATE / "folders.ini"), QSettings.IniFormat)
         self.style = QComboBox()
@@ -86,7 +87,6 @@ class FolderPanel:
         self.linked.toggled.connect(self.refresh)
         self.original.toggled.connect(self.linked.setDisabled)
         self.original.toggled.connect(self.refresh)
-        self.original.toggled.connect(self.save_button.setDisabled)
         self.presets.activated.connect(self.choose)
         for field in self.fields:
             field.currentIndexChanged.connect(self.refresh)
@@ -144,6 +144,7 @@ class FolderPanel:
         self.refresh()
 
     def refresh(self):
+        self.save_button.setDisabled(self.manager.preview or self.original.isChecked())
         for control in [self.presets, *self.fields]:
             control.setDisabled(self.original.isChecked())
         if self.preview.isHidden():
@@ -170,11 +171,14 @@ class FolderPanel:
             sample.setPixmap(pixmap)
 
     def save(self):
+        if self.manager.preview:
+            return
         name, ok = QInputDialog.getText(self.preview, self.translate("Vorlage speichern"), self.translate("Name"))
         name = name.strip()
         if not ok:
             return
-        if not name or "/" in name or "\\" in name or self.presets.findText(name) >= 0:
+        if (not name or not name.isprintable() or "/" in name or "\\" in name
+                or name in folders.PRESETS or self.presets.findText(name) >= 0):
             QMessageBox.warning(self.preview, "Pixora", self.translate("Bitte einen neuen Namen ohne Schrägstrich wählen."))
             return
         self.settings.setValue(name, list(self.colors()))

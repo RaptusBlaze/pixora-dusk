@@ -261,6 +261,30 @@ class PersonalUiTest(TemporaryHome):
                 data.validate_portable(dict(values, **invalid))
         self.assertEqual(data.validate_portable(dict(values, components=[]))["components"], [])
 
+    def test_folder_presets_stay_read_only_through_preview_toggles(self):
+        self.manager.select(9)
+        panel = self.manager.folders
+        panel.original.click()
+        panel.original.click()
+        self.assertFalse(panel.save_button.isEnabled())
+        with patch("folder_panel.QInputDialog.getText", return_value=("Work", True)) as prompt:
+            panel.save()
+            prompt.assert_not_called()
+        self.assertFalse(panel.settings.allKeys())
+        self.assertFalse(theme.STATE.exists())
+
+    def test_translated_built_in_folder_name_cannot_break_portable_export(self):
+        self.manager.preview = False
+        self.manager.language.setCurrentIndex(self.manager.language.findData("en"))
+        self.manager.select(9)
+        panel = self.manager.folders
+        name = next(iter(self.ui.folder_colors.PRESETS))
+        with patch("folder_panel.QInputDialog.getText", return_value=(name, True)), \
+             patch("folder_panel.QMessageBox.warning") as warning:
+            panel.save_button.click()
+            warning.assert_called_once()
+        self.assertFalse(panel.settings.allKeys())
+
     def test_one_configuration_menu_loads_legacy_and_full_files(self):
         manager = self.manager
         manager.preview = False
