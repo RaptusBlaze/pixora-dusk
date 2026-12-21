@@ -17,14 +17,14 @@ the payload and runs both previews with a temporary home, separate XDG
 directories and Qt’s offscreen platform. It discards the directory afterwards.
 
 On x86-64 Linux with CPython 3.14.10 and PySide6 6.12.1, the manager
-rendered at 930 × 694 and setup at 820 × 650. A sample of the running
+rendered at 930 × 680 and setup at 800 × 650. A sample of the running
 manager's memory map showed 13 bundled Qt libraries and no system Qt or
 PySide6 libraries in use.
 
 | Local measurement | Size |
 | --- | ---: |
 | Desktop archive, compressed | 2.2 MiB |
-| Desktop files, unpacked | 8.9 MiB |
+| Desktop files, unpacked | 9.0 MiB |
 | Test AppDir with selected runtime files, unpacked | 139.0 MiB |
 | Same AppDir compressed with tar and gzip | 49.6 MiB |
 
