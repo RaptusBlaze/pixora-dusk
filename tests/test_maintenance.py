@@ -164,6 +164,19 @@ class MaintenanceTest(unittest.TestCase):
                 data.apply(removal)
         self.assertTrue((self.root / pkg.CURSOR).exists())
 
+    def test_cursor_link_does_not_keep_an_update_pending(self):
+        source = self.root / "download"
+        asset = "icons/PixoraDusk"
+        shutil.copytree(ROOT / "kde" / asset, source / "kde" / asset, symlinks=True)
+        first = dict(version="0.2.0", revision="a"*40, channel="stable", date="2026-12-20")
+        second = dict(first, revision="b"*40, channel="development")
+        for build in (first, second):
+            data.apply(data.scope(("cursors",), "update", source, build))
+        packages = theme.packages()
+        self.assertEqual(packages.entries[pkg.CURSOR]["build"], first)
+        self.assertEqual(list(data.installed_builds(packages, "cursors")), [second])
+        self.assertTrue((self.root / pkg.CURSOR).is_symlink())
+
     def test_unchecked_wallpaper_still_needs_shared_files(self):
         data.apply(data.scope(("plasma", "wallpapers"), "update"))
         actions.execute(actions.build("setup", keys=("plasma",)))

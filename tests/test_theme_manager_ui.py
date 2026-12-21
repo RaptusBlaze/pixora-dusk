@@ -239,6 +239,10 @@ class ManagerUiTest(unittest.TestCase):
             dialog.check_online()
             fetch.call_args.args[3](json.dumps(data).encode(), "")
             self.assertIn("improved", dialog.notes.toPlainText())
+            # The local checkout matches, but the online revision is unknown.
+            status = window.inventory.currentItem().text(1)
+            self.assertIn(status, ("Stand vergleichen", "Compare versions"))
+            self.assertIn(status, dialog.notes.toPlainText().splitlines()[0])
             self.assertTrue(dialog.download.isEnabled())
             dialog.obtain()
             with patch.object(Review, "exec", return_value=QDialog.Rejected):

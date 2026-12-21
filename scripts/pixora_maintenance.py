@@ -43,7 +43,7 @@ def inventory(manager, packages):
         online = [item for item in group if packages.online_copy(item)]
         needed = requirements((key,)) + packages.problems(group)
         present = [i for i in group if i.old]
-        builds = [packages.entries[i.name].get("build") for i in present if packages.managed(i.name, i.path)]
+        builds = list(data.installed_builds(packages, key))
         edited = any(packages.managed(i.name, i.path) and packages.entries[i.name]["digest"] != i.old
                      for i in present)
         versions = sorted(set(map(display, builds)))
@@ -69,6 +69,18 @@ def inventory(manager, packages):
     manager.local_build = packages.build
 
 
+def release_status(status, builds, info):
+    """Use the same comparison in the package table and the online review."""
+    if not info or status[1] not in ("Up to date", "Update available", "Online version"):
+        return status
+    changes = [info.since(build) for build in builds]
+    if any(changes):
+        return ("Update verfügbar", "Update available")
+    if None in changes:
+        return ("Stand vergleichen", "Compare versions")
+    return ("Aktuell", "Up to date")
+
+
 def fill(manager):
     tree, en = manager.inventory, manager.english
     info = manager.available
@@ -85,14 +97,7 @@ def fill(manager):
         tree.setColumnWidth(index, width)
     for key, (status, versions, group, needed) in manager.groups.items():
         label = ", ".join(versions) if len(versions) < 2 else ("Gemischt", "Mixed")[en]
-        if info and status[1] in ("Up to date", "Update available", "Online version"):
-            changes = [info.since(build) for build in manager.versions[key]]
-            if any(changes):
-                status = ("Update verfügbar", "Update available")
-            elif None in changes:
-                status = ("Stand vergleichen", "Compare versions")
-            else:
-                status = ("Aktuell", "Up to date")
+        status = release_status(status, manager.versions[key], info)
         entry = row(tree, TITLES[key][en], status[en], label or "—",
                     display(info.build if info else manager.local_build))
         entry.setData(0, Qt.UserRole, key)
@@ -315,7 +320,7 @@ def update_caption(manager):
         try:
             packages = theme.packages()
             keys = data.installed(packages)
-            if any(info.since(packages.entries.get(n, {}).get("build")) for c in keys for n in COMPONENTS[c]):
+            if any(info.since(build) for key in keys for build in data.installed_builds(packages, key)):
                 caption += "  •"
         except ERRORS:
             pass
@@ -428,6 +433,8 @@ class Updates(QDialog):
         lines = []
         for key in self.target.currentData() or ():
             status, versions, *_ = manager.groups[key]
+            if known:
+                status = release_status(status, manager.versions[key], info)
             lines.append(TITLES[key][en] + " · " + status[en] + " · " + (", ".join(versions) or "—"))
         if known:
             version = display(info.build)

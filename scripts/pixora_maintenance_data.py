@@ -9,7 +9,7 @@ import shutil
 
 import pixora_actions as actions
 import pixora_theme as theme
-from pixora_packages import (COMPONENTS, LAUNCHER, LAZYVIM, NVIM, LUALINE, P10K, ROOT, Item,
+from pixora_packages import (COMPONENTS, CURSOR, LAUNCHER, LAZYVIM, NVIM, LUALINE, P10K, ROOT, Item,
                              component_selection, digest)
 from pixora_version import display
 
@@ -35,6 +35,16 @@ def managed_groups(packages):
 def installed(packages):
     saved = packages.selection()
     return managed_groups(packages) if saved is None else saved
+
+
+def installed_builds(packages, key):
+    """Compare installed payloads, excluding the locally generated cursor link."""
+    for name in COMPONENTS[key]:
+        if name == CURSOR or name not in packages.entries:
+            continue
+        path = packages.destination(name)
+        if packages.managed(name, path) and os.path.lexists(path):
+            yield packages.entries[name].get("build")
 
 
 def protection(keys, remaining, packages):
