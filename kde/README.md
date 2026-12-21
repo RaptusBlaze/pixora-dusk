@@ -287,18 +287,23 @@ Both orientations use the Pixora Dawn wallpaper package.
 
 ## Lock screen
 
-![Twilight lock screen with a pixel clock and date over the lake](lock.png)
+![Pixora lock screen with the pixel clock above the moonlit lake](lock.png)
 
-The installer also adds **Pixora Twilight** (German **Pixora Abendhimmel**)
-to Plasma's wallpaper picker. In System Settings → Screen Locking, choose
-it as the wallpaper type. It follows the screen orientation and adds a
-dim overlay and optional twinkling stars. Enable **Panorama** for the
-landscape-left and portrait-right arrangement above. Keep the four Pixora
-wallpaper packages installed alongside the plugin.
+Install **Wallpapers** and choose **Pixora Lock Screen** (German **Pixora
+Sperrbildschirm**) as the wallpaper type in System Settings → Screen Locking.
+Existing **Pixora Twilight** installations keep the same plugin ID, pixel
+clock and animation settings after updating.
+
+**Automatic (local time)** follows the [day cycle](#day-cycle) by default,
+including while the screen stays locked. Choose **Dusk** to keep the previous
+sunset, or pick another fixed scene. The lock screen and desktop each have
+their own selection. Turning off **Animate clouds and stars** keeps the
+scheduled changes. **Panorama** uses the saved display arrangement and crop
+adjustments from Day Cycle. Keep the Day Cycle package installed.
 
 For the **Pixel clock**, enable that option in the lock wallpaper settings
 and set Plasma's own **Show clock** to **Never** to avoid a second clock.
-Twilight uses KDE's fixed-width font and local date and time formats.
+The pixel clock uses KDE's fixed-width font and local date and time formats.
 The preview uses DepartureMono Nerd Font. The clock is part of the
 wallpaper, so it fades into the background when Plasma blurs the scene
 for the unlock prompt. Plasma provides the unlock form and media controls.
@@ -311,7 +316,7 @@ desktop. The login and logout screens do not use this clock.
 
 ![Pixora Dawn with Plasma Login controls and a sample account](login.png)
 
-**Pixora Dawn** pairs the evening logout scene with sunrise over the lake.
+**Pixora Dawn** shows sunrise over the lake at sign-in.
 KDE's image plugin selects the [landscape](wallpapers/PixoraDawn/contents/images/3840x2160.png)
 or [portrait](wallpapers/PixoraDawn/contents/images/1080x1920.png) composition for each display.
 The [landscape SVG](artwork/dawn.svg) and [portrait SVG](artwork/dawn-portrait.svg)
@@ -356,11 +361,16 @@ with an empty directory.
 
 ![Pixora session menu with sleep, restart, shutdown, logout and cancel actions](logout.png)
 
-The logout prompt uses the Pixora sunset, large action tiles and a gold focus
-marker. Plasma decides which options are available. It still handles keyboard
+The logout prompt follows the [automatic day cycle](#day-cycle) even if
+the desktop or lock screen uses a fixed scene. It changes at 05:00, 09:00,
+17:00 and 21:00 local time. Update the **Wallpapers** component to get the
+new background if you already enabled Pixora's logout prompt.
+
+The large action tiles have a gold focus marker. Plasma decides which
+options are available. It still handles keyboard
 navigation, Escape, countdowns, update choices and warnings about other users.
-On a pair of landscape and portrait displays the background uses the two
-panorama crops. The controls follow the pointer between screens.
+On a pair of landscape and portrait displays the background uses the
+Day Cycle panorama. The controls follow the pointer between screens.
 
 On Plasma 6.8 with the standard desktop shell under `/usr/share`, run
 `scripts/enable-logout.sh` after installing the theme. It adds a user-level

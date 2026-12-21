@@ -1,23 +1,30 @@
 import QtQuick
 import QtQuick.Controls
 import org.kde.kirigami as Kirigami
+import "../../../org.pixora.daycycle/contents/ui" as Pixora
 
 Kirigami.FormLayout {
     id: form
-    twinFormLayouts: parentLayout
+    twinFormLayouts: typeof parentLayout === "undefined" ? [] : parentLayout
     property alias formLayout: form
-    property alias cfg_Twinkle: stars.checked
+    property alias cfg_Mode: phase.currentIndex
+    property alias cfg_Twinkle: animate.checked
     property alias cfg_Panorama: panorama.checked
     property alias cfg_PixelClock: clock.checked
     readonly property bool de: Qt.locale().name.startsWith("de")
 
+    Pixora.PhaseSelector { id: phase }
+    Label {
+        visible: phase.currentIndex === 0
+        text: phase.scheduleHint
+    }
     CheckBox {
-        id: stars
-        text: form.de ? "Funkelnde Sterne" : "Twinkling stars"
+        id: animate
+        text: form.de ? "Wolken und Sterne animieren" : "Animate clouds and stars"
     }
     CheckBox {
         id: panorama
-        text: form.de ? "Panorama (Hochformat rechts)" : "Panorama (portrait on the right)"
+        text: form.de ? "Panorama über alle Monitore" : "Panorama across displays"
     }
     CheckBox {
         id: clock

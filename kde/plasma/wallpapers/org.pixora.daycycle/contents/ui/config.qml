@@ -14,15 +14,10 @@ Kirigami.FormLayout {
     property int cfg_Adjustment: 0
     readonly property bool de: Qt.locale().name.startsWith("de")
 
-    ComboBox {
-        id: phase
-        Kirigami.FormData.label: form.de ? "Tageszeit:" : "Time of day:"
-        model: form.de ? ["Automatisch (Ortszeit)", "Morgen", "Tag", "Abend", "Nacht"]
-                       : ["Automatic (local time)", "Dawn", "Day", "Dusk", "Night"]
-    }
+    PhaseSelector { id: phase }
     Label {
         visible: phase.currentIndex === 0
-        text: form.de ? "Wechsel um 05, 09, 17 und 21 Uhr" : "Changes at 05:00, 09:00, 17:00 and 21:00"
+        text: phase.scheduleHint
     }
     CheckBox {
         id: animate

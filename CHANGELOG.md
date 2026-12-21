@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The lock screen and optional logout prompt now follow the desktop's
+  local day cycle. The lock screen can also stay on a fixed scene.
 - Added a graphical entry point to the existing standalone icon installer.
   Setup now detects prior installations, shows progress, offers a menu entry
   and finishes with a choice of activation, System Settings or later.

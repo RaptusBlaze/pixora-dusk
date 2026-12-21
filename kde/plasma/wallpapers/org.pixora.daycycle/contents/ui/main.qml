@@ -24,7 +24,7 @@ WallpaperItem {
     Daycycle {
         anchors.fill: parent
         clock: PlasmaClock.Clock { trackSeconds: false }
-        viewport: layout.viewport(Screen.name)
+        viewport: panorama ? layout.viewport(Screen.name) : Qt.rect(0, 0, 0, 0)
         leftHeight: layout.span
         leftTop: layout.cropTop
         mode: wallpaper.configuration.Mode

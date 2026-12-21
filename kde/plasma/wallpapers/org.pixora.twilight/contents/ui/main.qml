@@ -5,6 +5,7 @@ WallpaperItem {
     id: wallpaper
     Twilight {
         anchors.fill: parent
+        mode: wallpaper.configuration.Mode
         twinkle: wallpaper.configuration.Twinkle
         panorama: wallpaper.configuration.Panorama
     }

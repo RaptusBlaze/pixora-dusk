@@ -32,7 +32,7 @@ Open an image at full size or follow a section link for setup details. The previ
 
 ## [Lock screen](README.md#lock-screen)
 
-[![Twilight lock screen with a pixel clock and date over the lake](lock.png)](lock.png)
+[![Pixora lock screen with the pixel clock above the moonlit lake](lock.png)](lock.png)
 
 ## [Login screen](README.md#login-screen)
 

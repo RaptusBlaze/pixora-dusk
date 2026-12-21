@@ -2,9 +2,10 @@
     "KPackageStructure": "Plasma/Wallpaper",
     "KPlugin": {
         "Id": "org.pixora.twilight",
-        "Name": "Pixora Twilight",
-        "Name[de]": "Pixora Abendhimmel",
-        "Description": "Pixel sunset with twinkling stars for landscape and portrait screens",
+        "Name": "Pixora Lock Screen",
+        "Name[de]": "Pixora Sperrbildschirm",
+        "Description": "A lake that follows local time, with an optional pixel clock",
+        "Description[de]": "Ein See im Tagesverlauf mit optionaler Pixeluhr",
         "Icon": "preferences-desktop-wallpaper",
         "License": "CC-BY-4.0 AND GPL-2.0-or-later"
     },

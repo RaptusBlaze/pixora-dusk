@@ -27,7 +27,7 @@ Rectangle {
     }
 
     property rect viewport: Qt.rect(0,0,0,0)
-    readonly property bool wide: panorama && viewport.width > 0 && viewport.height > 0
+    readonly property bool wide: viewport.width > 0 && viewport.height > 0
     // Measure the left viewport in pixels of the 1920px tall right display.
     property int leftHeight: 1440
     property int leftTop: 247

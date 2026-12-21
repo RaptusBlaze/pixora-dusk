@@ -50,8 +50,8 @@ int main(int argc, char **argv)
     }
     // Allow layouts and Plasma's popup transitions to settle before grabbing this window.
     QTimer::singleShot(750, [&] {
-        if (scene == "Login" && !window->property("ready").toBool()) {
-            qCritical() << "Plasma did not load the staged login wallpaper.";
+        if ((scene == "Login" || scene == "Lock" || scene == "Logout") && !window->property("ready").toBool()) {
+            qCritical() << "Plasma did not load the wallpaper for" << scene;
             app.exit(1);
             return;
         }
