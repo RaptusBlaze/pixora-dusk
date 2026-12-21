@@ -2,14 +2,17 @@
 
 ## Unreleased
 
-- Download the icons, full desktop or application extras separately. The
-  German and English site includes sizes, checksums and distribution guides.
+- Run the Pixora Theme Manager offline as one Linux x86-64 AppImage.
+  The first launch opens setup. The application menu, color schedule and
+  Dolphin folder actions reuse the same file.
+- Choose the Theme Manager or just the icons on the German and English
+  download page. The desktop archive and individual extras remain available.
 - Install the icons with `Pixora-Icons.sh` or the `pixora-dusk-icons` Arch
   recipe. The standalone installer backs up previous themes and offers undo.
 - Start `Pixora-Setup.sh` in German or English. Choose icons, the KDE desktop
   or a custom selection of 13 components. Review disk usage and conflicts,
   add a menu entry and choose when to activate your changes.
-- The Theme Manager can install PySide6 in a private virtual environment
+- The source version can install PySide6 in a private virtual environment
   with your consent. Desktop previews also work without KDE QML modules.
 - Review updates from stable or development builds for individual components.
   Packages → More actions groups backups, diagnostics, repairs and uninstallation.

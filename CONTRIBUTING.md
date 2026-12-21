@@ -12,6 +12,7 @@ Pixora Dusk welcomes bug reports, pull and feature requests, and suggestions!
 | Plasma desktop | [kde/](kde/README.md) | `scripts/install-global-theme.sh --kde-only` |
 | App themes and MIME rules | [extras/](extras/README.md) | Individual setup guides |
 | Packaging | [aur/](aur/README.md) and `scripts/icon_archive.py` | Arch packages and the portable icon archive |
+| Theme Manager AppImage | [packaging/appimage/](packaging/appimage/) | [Build and test the single-file app](docs/appimage.md#build-and-test) |
 | Website | `site/` | `python3 scripts/build-site.py` |
 
 Keep the icon directories side by side at the repository root. Dark links
@@ -226,9 +227,18 @@ with the same reader as the Theme Manager.
 ```sh
 git diff --check origin/main...HEAD
 python3 -B scripts/build-site.py
+python3 -B packaging/appimage/build.py
+python3 -B tests/check_appimage.py
+python3 -B scripts/build-site.py --appimage dist/Pixora-Dusk-x86_64.AppImage
 python3 -B scripts/build-stable.py
 (cd _site && sha256sum --check *.sha256)
 ```
+
+For x86-64 releases attach `Pixora-Dusk-x86_64.AppImage` and the independent
+`pixora-dusk-icons.tar.gz` with their checksums. Use the verified artifacts
+from the tagged commit. Keep the desktop and extras archives available
+under additional downloads. See [AppImage testing](docs/appimage.md#build-and-test)
+for the X11 and Wayland checks.
 
 `downloads.json` identifies the development commit. `stable.json` follows
 the highest numbered release tag merged into that commit. Before a numbered

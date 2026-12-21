@@ -19,7 +19,7 @@ wallpapers can override this default.
 
 **Experimental.** The manager applies changes to your
 current Plasma session. Its undo history covers changes it made itself.
-Keep the checkout in place while using the application menu entry.
+Keep the AppImage or the extracted folder in place while using the menu entry.
 
 The language selector at the bottom of the sidebar follows your system’s
 preferred languages, with English as the fallback. Choose **Deutsch** or
@@ -30,12 +30,19 @@ changes the manager.
 
 ### First launch
 
+On Linux x86-64, save the [AppImage](../docs/appimage.md) to a permanent
+location, allow execution and open it. This is the Theme Manager with its
+own Python and Qt. First launch opens the setup assistant. Later launches
+open the manager directly. The menu points to this same file.
+
+#### From the desktop archive or a checkout
+
 On Plasma 6 with Python 3.10+, run `python3 -B scripts/theme-manager.py` or
 open [Pixora-Setup.sh](../Pixora-Setup.sh) to go straight to the built-in
 assistant. Leave **Add Theme Manager to the application menu** checked in
 setup, or run `scripts/install-manager.sh` later from a permanent checkout.
 
-All three entry points use the same Python environment selection. The
+These source launchers use the same Python environment selection. The
 manager first checks the active Python for PySide6 with Qt Quick Widgets,
 Qt Network and Qt SVG. If available, startup works offline and creates no virtual
 environment. Otherwise the manager looks for its cached environment.
@@ -64,10 +71,9 @@ for integration with the installed Qt plugins.
 
 ![Pixora Dusk setup assistant with the desktop components selected](setup.png)
 
-Run [Pixora-Setup.sh](../Pixora-Setup.sh) from the extracted source tree
-to open the assistant directly. It also opens automatically on a fresh
-first start of the manager. You can reopen it from **Packages → Choose
-components**. Select **Deutsch** or **English** at the top.
+Open the AppImage for the first time, or run [Pixora-Setup.sh](../Pixora-Setup.sh)
+from the extracted source tree. You can reopen the assistant from
+**Packages → Choose components**. Select **Deutsch** or **English** at the top.
 
 - **KDE desktop** is the default for a fresh installation. It includes the
   three icon themes, Plasma style, colors, splash screen, window frames,

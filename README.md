@@ -13,11 +13,21 @@ animated cursors and a mountain lake that changes with local time.
 
 | Choose what to install | Included | Get started |
 | --- | --- | --- |
+| [Pixora Theme Manager](#guided-setup) | One AppImage for setup and everyday use on KDE Plasma 6. Choose icons, desktop components and extras. | [Download AppImage · Linux x86-64](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage) · [SHA-256](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage.sha256) |
 | [Icons only](#icons-only) | Pixora, Pixora Dark and Pixora Accent | [Download icons · tar.gz](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-icons.tar.gz) · [Gallery](ICONS.md) |
-| KDE Plasma desktop | Choose icons, Plasma style, frames, cursors, wallpapers and optional widgets | [Full download](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz) · [Guided setup](#guided-setup) · [Arch or CLI](#kde-plasma-desktop) |
-| Optional extras | Kitty, Neovim, LazyVim, Powerlevel10k and file type rules | [Download extras](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-extras.tar.gz) · [Pick an extra](extras/README.md) |
 
-[Compare downloads](https://raptusblaze.github.io/pixora-dusk/#downloads) · [Preview color schemes](https://raptusblaze.github.io/pixora-dusk/#colors) · [Checksums and installation](docs/downloads.md)
+Both links follow the current development build of `main`.
+[Stable releases](https://github.com/RaptusBlaze/pixora-dusk/releases) · [Checksums and installation](docs/downloads.md) · [Preview color schemes](https://raptusblaze.github.io/pixora-dusk/#colors)
+
+<details>
+<summary>Desktop archive, extras, Arch Linux and source</summary>
+
+- [Desktop archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz) with the same manager for Bash and Python 3.10+. Extract it to a permanent folder and run [Pixora-Setup.sh](Pixora-Setup.sh).
+- [Extras archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk-extras.tar.gz) for [manual application setup](extras/README.md).
+- [Arch packages and command-line installation](#kde-plasma-desktop).
+- [Full repository](https://github.com/RaptusBlaze/pixora-dusk) with development tools and tests.
+
+</details>
 
 <!-- dusk:start -->
 
@@ -60,21 +70,19 @@ or the [icons-only Arch package](aur/README.md#icons-only).
 
 ### Guided setup
 
-The German and English setup assistant is part of the Theme Manager.
-On Plasma 6 you need Bash and Python 3.10+. If PySide6 is missing, the
-manager offers to download it once into a private Python virtual environment.
+The [AppImage](docs/appimage.md) **is the Theme Manager**. It runs offline
+with its own Python and Qt. On first launch it opens the built-in setup
+assistant in German or English.
 
-1. [Download the full archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz)
-   and extract it to a permanent folder, or open your checkout. In the file manager, choose **Run**
-   on [Pixora-Setup.sh](Pixora-Setup.sh). If prompted, approve the PySide6
-   download (about 85 MB). This uses Python's `venv` module and needs no
-   administrator access.
+1. Save [Pixora-Dusk-x86_64.AppImage](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage)
+   somewhere permanent, for example `~/Applications/`. In your file manager,
+   enable execution under **Properties → Permissions** and open the file.
 2. Keep **KDE desktop** (the default), choose **Icons only** or open
    **Customize** to pick individual components and extras.
    **Review selection** shows file destinations, disk space, backups and
    missing tools. Confirm with **Install**.
 3. Review activation, open System Settings or finish with **Later**. The
-   optional application menu entry points to this folder.
+   optional application menu entry opens the same file. Keep it in place.
 
 Updates reuse your selection. Reopen **Packages → Choose components** to
 change it. Unchecking a component keeps its installed files.

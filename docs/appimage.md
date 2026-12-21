@@ -1,92 +1,113 @@
-# AppImage feasibility
+# Pixora Theme Manager for Linux x86-64
 
-An offline AppImage for the Theme Manager and setup looks feasible. Both
-windows ran from a read-only test directory with a private Python and Qt
-runtime. The remaining work is desktop integration and testing on other
-systems. The [full archive](downloads.md) is the current download for
-Plasma 6. The small standalone icon package already works without Python.
+The [AppImage](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage)
+is the Theme Manager. Its first launch opens [guided setup](../README.md#guided-setup).
+Later launches open the same application with your saved choices.
+The manager includes Python, Qt, all selectable theme files and the icon
+gallery. Setup works offline. Optional online checks are off by default.
 
-## Local result
+## Start the manager
 
-The [AppDir experiment](https://github.com/RaptusBlaze/pixora-dusk/blob/main/tests/check_appdir.py) uses the committed desktop
-archive. It stages an executable `AppRun`, one validated desktop file, an icon
-and the application under `usr/share/pixora-dusk`, following the
-[AppDir specification](https://docs.appimage.org/reference/appdir.html).
-Its temporary path contains spaces. The test removes write permissions from
-the payload and runs both previews with a temporary home, separate XDG
-directories and Qt’s offscreen platform. It discards the directory afterwards.
+1. Save the file in a permanent location such as `~/Applications/`.
+   Check its [SHA-256](https://raptusblaze.github.io/pixora-dusk/Pixora-Dusk-x86_64.AppImage.sha256)
+   using the [download guide](downloads.md).
+2. In Dolphin, open **Properties → Permissions**, allow execution and
+   double-click the file. Run it as your regular user.
+3. Choose your components and review the destinations. Leave **Add Theme
+   Manager to the menu** checked to open this AppImage from the application
+   menu later. Choose **Later** to keep using your current desktop settings.
 
-On x86-64 Linux with CPython 3.14.10 and PySide6 6.12.1, the manager
-rendered at 930 × 680 and setup at 800 × 650. A sample of the running
-manager's memory map showed 13 bundled Qt libraries and no system Qt or
-PySide6 libraries in use.
+You can also run the file from its directory in a terminal.
 
-| Local measurement | Size |
-| --- | ---: |
-| Desktop archive, compressed | 2.3 MiB |
-| Desktop files, unpacked | 9.0 MiB |
-| Test AppDir with selected runtime files, unpacked | 139.0 MiB |
-| Same AppDir compressed with tar and gzip | 49.6 MiB |
+```sh
+chmod +x Pixora-Dusk-x86_64.AppImage
+./Pixora-Dusk-x86_64.AppImage
+```
 
-The gzip measurement is a size reference. An actual AppImage would use a
-different compression format and would need further runtime files. The
-test copied Python, its standard library, selected PySide6 and Shiboken
-bindings, Qt libraries, QML, platform, TLS and SVG plugins. The host still
-provided libraries such as ICU, OpenSSL and graphics dependencies. The
-current setup can reuse an existing PySide6 installation or offer a private
-environment with an approximate 85 MB download. That download uses a
-different set of packages.
+Use `--version` for the base version and source revision, or `--setup` to
+reopen the assistant. **Packages → Choose components** does the same.
 
-To repeat the experiment on an Arch-style system, use an unprivileged user
-with the distribution's Python, PySide6, Qt Quick, Qt SVG, GNU tar,
-`readelf` and `desktop-file-validate`. Run from the checkout.
+## Desktop requirements
+
+Use a Linux x86-64 desktop with glibc 2.34 or newer, a compatible C++
+runtime, normal graphics and font libraries, and Wayland or X11. The
+AppImage uses FUSE to mount its contents. KDE desktop activation needs a
+running Plasma 6 session and its command-line tools. Optional dependencies
+such as Aurorae and Kvantum come from your distribution. The manager
+shows simplified previews when its bundled Qt cannot use native plugins.
+The [standalone icon archive](install-icons.md) also works on other Linux desktops.
+
+### Without FUSE
+
+In an empty directory on a filesystem that allows execution, extract the
+image once and keep the resulting directory. Start `AppRun` from there.
+The menu and desktop actions will use that permanent path.
+
+```sh
+./Pixora-Dusk-x86_64.AppImage --appimage-extract
+./squashfs-root/AppRun
+```
+
+For a quick test, `--appimage-extract-and-run` extracts temporary files
+on each launch. Use the permanent extraction above for everyday use with
+the background color schedule. See the [AppImage runtime guide](https://docs.appimage.org/user-guide/run-appimages.html).
+
+## Updates and moving the file
+
+[Package updates](maintenance.md) change individual themes. To update the
+manager itself, download and verify the replacement, make it executable,
+close the manager, then move the new file over the old one at the same
+path. Do not edit the running file in place. A running schedule picks up
+the new version at the next login. User settings, themes and backups live
+outside the image.
+
+To move the AppImage or switch from a checkout, first turn off the
+optional color schedule and Dolphin folder menu in the old manager.
+Open the new file, choose **Packages → Choose components**, keep the menu
+entry checked and review the update. Then re-enable the optional actions
+you use. Edited or unrelated files stay protected. If you only delete the
+AppImage, your themes remain installed. Use [local package removal](../kde/README.md#uninstall-local-packages)
+first to undo managed changes.
+
+## Build and test
+
+Use a full Git checkout on x86-64 Linux. The build needs Python 3.11+
+with `tarfile.data_filter`, Git, curl, GNU tar, zstd, binutils,
+desktop-file-utils and squashfs-tools with Zstandard support. The
+[CI action](https://github.com/RaptusBlaze/pixora-dusk/blob/main/.github/actions/build-appimage/action.yml)
+lists the Ubuntu packages for the build and X11 test.
 
 ```sh
 python3 -B scripts/build-site.py
-/usr/bin/python3 -I -B tests/check_appdir.py
+python3 -B packaging/appimage/build.py
+(cd dist && sha256sum --check Pixora-Dusk-x86_64.AppImage.sha256)
+python3 -B tests/check_appimage.py
+python3 -B scripts/build-site.py --appimage dist/Pixora-Dusk-x86_64.AppImage
 ```
 
-The test uses local files only. Preview mode skips the normal dependency
-bootstrap and leaves desktop settings alone. The test machine lacked
-`appimagetool` and SquashFS tools. No AppImage was built, mounted or
-published. Interactive Wayland, X11, desktop activation, network updates
-and other distributions remain unverified.
+The first step builds the committed desktop archive. The builder verifies
+the matching revision and archive digest, downloads the pinned inputs in
+[sources.json](https://github.com/RaptusBlaze/pixora-dusk/blob/main/packaging/appimage/sources.json)
+and checks every digest before use. Reuse a populated `dist/appimage-cache`
+with `--offline`, or select a cache with `--cache PATH`. The image combines
+the [type 2 runtime](https://github.com/AppImage/type2-runtime) with a
+[relocatable AppDir](https://docs.appimage.org/packaging-guide/manual.html)
+in a Zstandard-compressed SquashFS filesystem. Component notices and build
+inputs are under `usr/share/licenses/pixora-dusk` in the image.
 
-## Paths that must outlive the process
+The smoke test uses an isolated home and disconnects from the real session
+bus. It checks startup, installation, previews, TLS support, loaded Qt
+libraries, menu paths, folder actions and a second launch from a different
+temporary directory. The default uses extraction and the offscreen Qt
+platform. Also run these checks where the corresponding displays are available.
 
-The [type 2 runtime](https://docs.appimage.org/packaging-guide/environment-variables.html)
-provides the current mount directory in `APPDIR` and the executable image
-path in `APPIMAGE`. Use the mount only while the application is running.
-The existing archive expects its extracted directory to remain available.
-An AppImage needs a stable launch target for the following integrations.
+```sh
+xvfb-run -a python3 -B tests/check_appimage.py --platform xcb
+python3 -B tests/check_appimage.py --mounted --platform wayland
+```
 
-| Integration | Current path | Required change |
-| --- | --- | --- |
-| [Manager menu entry](../scripts/pixora_packages.py) | `$XDG_DATA_HOME/applications/org.pixora.ThemeManager.desktop` | Replace the checkout-based Python command with a persistent launcher. Copy its icon to a user icon directory. |
-| [Day/night watcher](../scripts/pixora_personal_data.py) | `$XDG_CONFIG_HOME/autostart/org.pixora.Schedule.desktop` | Route both autostart and immediate startup through that launcher with `--watch`. Keep the single-instance lock. |
-| [Dolphin folder colors](../scripts/pixora_personal_folder.py) | `$XDG_DATA_HOME/kio/servicemenus/pixora-folder.desktop` | Forward `--folder <color-or-reset> %f` to the bundled helper. Preserve the selected local path as one argument. |
-
-One option is a user-owned launcher at `~/.local/bin/pixora-dusk` pointing
-to an agreed permanent image location. Write the resolved, correctly
-quoted command into desktop entries. Dispatch the two helper modes in
-`AppRun` before starting the GUI. Account for image moves and upgrades,
-restart the watcher when needed and remove only Pixora-managed entries.
-Keep themes as copies and avoid any persistent symlink into the mount.
-Keep preferences, receipts, backups and generated icons in their existing
-user directories.
-
-## Before distribution
-
-- Build the [relocatable image](https://docs.appimage.org/packaging-guide/manual.html)
-  per architecture on the oldest supported system. Check the full shared
-  library graph, Qt plugins, QML imports, certificates, fonts and licenses.
-  Pin the runtime and arrange updates for Python and Qt.
-- Keep the system's Plasma 6 session, D-Bus, `qdbus6`, KConfig and
-  `plasma-apply-*` tools available. Restore the host environment before
-  invoking them so they can load matching Qt plugins.
-- Test first launch offline, activation, reboot, a moved or upgraded image,
-  backups, removal, and the watcher and Dolphin commands on clean systems.
-  Test normal mounts and [extraction](https://docs.appimage.org/user-guide/run-appimages.html)
-  on hosts without working FUSE.
-- Publish checksums only for verified artifacts. Keep executable updates
-  separate from the manager's data-only theme updates.
+Before tagging, check activation and undo in a disposable Plasma session.
+The build produces the executable, its SHA-256 file and `appimage.json`
+in `dist/`. The final site build verifies the file against the metadata
+and the current commit. Without `--appimage` the local site links to the
+desktop archive instead. The updater continues to use the theme archive.

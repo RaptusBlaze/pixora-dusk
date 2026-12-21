@@ -1,7 +1,7 @@
 # Manage Pixora packages
 
 Open **Packages** in the Theme Manager. The table shows each component, its
-status, its installed version and the version in the local folder. A short
+status, its installed version and the version in the AppImage or local folder. A short
 Git revision distinguishes two builds with the same base version. A dash
 means there is no version record for that installation. A component can
 contain files from multiple versions when other components share resources.
@@ -14,8 +14,8 @@ changes before confirming.
 
 | Action | Effect |
 | --- | --- |
-| Install / update | Adds this component to the saved selection, installs missing files and updates eligible files from the local folder. |
-| Repair | Replaces damaged managed files from the local folder and fills gaps. Intact files from another build are kept. |
+| Install / update | Adds this component to the saved selection, installs missing files and updates eligible files from the local build. |
+| Repair | Replaces damaged managed files from the local build and fills gaps. Intact files from another build are kept. |
 | Reinstall | Copies the local version again, including unchanged managed files. Use this to switch back from an online version. |
 | Remove component | Removes eligible managed files and restores saved originals. Files needed by another installed component stay in place. |
 
@@ -27,7 +27,7 @@ for [Diagnostics and repair](diagnostics.md) or
 
 **Choose components** changes which groups are included in future updates.
 Unchecking a group leaves its files in place. **Update locally** uses
-the local folder and your selection. Intact, differing assets installed
+the local build and your selection. Intact, differing assets installed
 from an online build remain on that build. The manager rechecks the plan
 just before it installs files. If the selection or files changed, open
 a fresh preview.
@@ -58,13 +58,14 @@ when to download and install anything.
 The two feeds are built by `scripts/build-site.py` and `scripts/build-stable.py`
 and become available when the site is deployed. The stable build requires
 Git history and a merged `vX.Y.Z` tag. Offline operation and updates from
-the local folder remain available if a feed is missing.
+the local build remain available if a feed is missing.
 
 Online updates change user packages. They can include executable desktop
 resources such as QML and editor plugins. The checksum comes from the same
 site as the archive. Install only builds you trust. To update the manager,
-its setup and its bundled icon gallery, update the checkout or replace
-the [full download](downloads.md) at the same path while the manager is closed.
+its setup and its bundled icon gallery, close the manager and replace
+the [AppImage](appimage.md#updates-and-moving-the-file) or the
+[desktop archive contents](downloads.md) at the same path, or update your checkout.
 
 ## Backups and recovery
 
