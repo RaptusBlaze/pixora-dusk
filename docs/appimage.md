@@ -92,8 +92,15 @@ and checks every digest before use. Reuse a populated `dist/appimage-cache`
 with `--offline`, or select a cache with `--cache PATH`. The image combines
 the [type 2 runtime](https://github.com/AppImage/type2-runtime) with a
 [relocatable AppDir](https://docs.appimage.org/packaging-guide/manual.html)
-in a Zstandard-compressed SquashFS filesystem. Component notices and build
-inputs are under `usr/share/licenses/pixora-dusk` in the image.
+in a SquashFS filesystem using Zstandard level 19 and 1 MiB blocks.
+Component notices and build inputs are under `usr/share/licenses/pixora-dusk`
+in the image.
+
+The pinned interpreter embeds CPython. The build checks that no bundled
+binary requires a separate shared Python library. It omits type stubs,
+CPython test extensions and the unused SQLite, DBM and shelve modules.
+When changing the runtime or adding Python dependencies, check these
+exclusions and rerun the smoke test.
 
 The smoke test uses an isolated home and disconnects from the real session
 bus. It checks startup, installation, previews, TLS support, loaded Qt

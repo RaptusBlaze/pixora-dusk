@@ -51,18 +51,23 @@ def dependencies(cache, offline):
 
 def python_runtime(work, usr, cache, licenses):
     # The full distribution includes the component notices and source metadata.
+    # Its interpreter embeds CPython. Leave out the separate shared library,
+    # CPython test extensions and the database modules unused by the manager.
     subprocess.run(["tar", "--zstd", "-xf", cache / "python-full.tar.zst", "-C", work,
                     "--no-same-owner", "--exclude=__pycache__", "--exclude=site-packages",
                     "--exclude=ensurepip", "--exclude=idlelib", "--exclude=tkinter",
                     "--exclude=_tkinter*.so", "--exclude=*.a", "--exclude=test",
+                    "--exclude=lib-dynload/_test*.so", "--exclude=lib-dynload/_sqlite3*.so",
+                    "--exclude=lib-dynload/_dbm*.so", "--exclude=lib-dynload/_gdbm*.so",
+                    "--exclude=sqlite3", "--exclude=dbm", "--exclude=shelve.py",
                     "python/PYTHON.json", "python/licenses", "python/install/bin/" + PYTHON,
-                    "python/install/lib/libpython3.13.so.1.0", "python/install/lib/" + PYTHON], check=True)
+                    "python/install/lib/" + PYTHON], check=True)
     tree = work / "python"
     (tree / "licenses").rename(licenses / "python")
     (tree / "PYTHON.json").rename(licenses / "python/PYTHON.json")
     (tree / "install/bin").rename(usr / "bin")
     (tree / "install/lib").rename(usr / "lib")
-    subprocess.run(["strip", "--strip-debug", usr / "bin" / PYTHON, usr / "lib/libpython3.13.so.1.0",
+    subprocess.run(["strip", "--strip-unneeded", usr / "bin" / PYTHON,
                     *(usr / "lib" / PYTHON / "lib-dynload").glob("*.so")], check=True)
 
 
@@ -84,6 +89,8 @@ def qt_runtime(usr, cache):
         with zipfile.ZipFile(cache / wheel) as archive:
             for name in archive.namelist():
                 path = Path(name)
+                if path.suffix == ".pyi":
+                    continue
                 if ".dist-info/" in name:
                     keep = path.name == "METADATA" or "sboms" in path.parts
                 elif len(path.parts) == 2:
@@ -103,12 +110,15 @@ def qt_runtime(usr, cache):
                 # Follow only libraries provided by the wheel. The Linux desktop
                 # supplies its window system, GPU drivers, glibc and OpenSSL.
                 libs = {Path(p).name: p for p in archive.namelist() if p.startswith("PySide6/Qt/lib/")}
-                todo = list(packages.rglob("*.so*"))
+                todo = [usr / "bin" / PYTHON, *(packages.parent / "lib-dynload").glob("*.so"),
+                        *packages.rglob("*.so*")]
                 while todo:
                     paths, todo = todo, []
                     info = subprocess.check_output(["readelf", "-d", *paths], text=True,
                                                    env={**os.environ, "LC_ALL": "C"})
                     for lib in sorted(set(re.findall(r"Shared library: \[([^\]]+)\]", info))):
+                        if lib.startswith("libpython"):
+                            raise ValueError(f"Portable runtime now requires {lib}. Revisit Python packaging.")
                         if lib in libs and not (packages / libs[lib]).exists():
                             todo.append(archive.extract(libs[lib], packages))
                         elif lib.startswith(("libQt6", "libicu")) and lib not in libs:
@@ -167,8 +177,8 @@ def build(cache, output, offline=False):
             raise ValueError("Unexpected BUILD.json in the desktop archive")
         fs = work / "payload.squashfs"
         subprocess.run(["mksquashfs", app, fs, "-noappend", "-all-root", "-no-xattrs", "-no-progress",
-                        "-processors", "4", "-comp", "zstd", "-Xcompression-level", "17",
-                        "-b", "512K", "-mkfs-time", "0", "-all-time", "0"],
+                        "-processors", "4", "-comp", "zstd", "-Xcompression-level", "19",
+                        "-b", "1M", "-mkfs-time", "0", "-all-time", "0"],
                        env={k: v for k, v in os.environ.items() if k != "SOURCE_DATE_EPOCH"}, check=True)
         with tempfile.TemporaryDirectory(dir=output) as out:
             image = Path(out) / NAME

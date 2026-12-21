@@ -18,10 +18,17 @@ IMAGE = Path(__file__).resolve().parents[1] / "dist/Pixora-Dusk-x86_64.AppImage"
 
 def exercise():
     """Run inside the image's Python. Drive its actual first-run and restart paths."""
+    from importlib.util import find_spec
     from PySide6.QtWidgets import QApplication, QDialog, QMainWindow
 
     root = Path(os.environ["APPDIR"])
     fresh = not (Path.home() / "data/applications/org.pixora.ThemeManager.desktop").exists()
+    if fresh:
+        lib = root / "usr/lib"
+        assert not list(lib.glob("libpython*.so*"))
+        assert not list(lib.rglob("*.pyi"))
+        for module in ("dbm", "shelve", "sqlite3", "_dbm", "_sqlite3", "_testcapi"):
+            assert find_spec(module) is None, module
     seen = []
 
     def setup(dialog):
@@ -40,6 +47,7 @@ def exercise():
     def manager(app):
         from PySide6.QtNetwork import QSslSocket
         import pixora_actions as actions
+        import pixora_browser_data as browser
         import pixora_personal_data as personal
         import pixora_runtime as runtime
         import pixora_theme as theme
@@ -49,6 +57,7 @@ def exercise():
         assert "QT_STYLE_OVERRIDE" not in os.environ
         window, = [w for w in app.topLevelWidgets() if isinstance(w, QMainWindow)]
         assert window.isVisible() and not window.first_run()
+        assert browser.catalog(), "Empty bundled icon gallery"
         assert QSslSocket.supportsSsl(), QSslSocket.availableBackends()
         window.settings.sync()
         for page in (0, 1, 2, 4, 5, 6, 7):
