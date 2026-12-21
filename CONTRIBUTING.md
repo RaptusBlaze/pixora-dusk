@@ -241,8 +241,17 @@ under additional downloads. See [AppImage testing](docs/appimage.md#build-and-te
 for the X11 and Wayland checks.
 
 `downloads.json` identifies the development commit. `stable.json` follows
-the highest numbered release tag merged into that commit. Before a numbered
-release, move the release notes from `Unreleased` to a dated heading such as
+the highest numbered release tag merged into that commit. Push the release
+commit to `main` first. Once the checks pass, push its `vX.Y.Z` tag.
+[Refresh stable downloads](.github/workflows/refresh-stable.yml) starts a
+new [Pages build](.github/workflows/pages.yml) on `main`, the only branch
+allowed to deploy to `github-pages`. The two runs have separate statuses.
+Check the Pages deployment and verify the version and revision in
+[stable.json](https://raptusblaze.github.io/pixora-dusk/stable.json).
+You can rerun **Refresh stable downloads** from Actions without moving a tag.
+
+Before a numbered release, move the release notes from `Unreleased`
+to a dated heading such as
 `## 0.2.0 · 2026-12-20`, update the README release links and package filename,
 and refresh [both Arch recipes and their metadata](aur/README.md#build-from-the-release-tag).
 Check that the two Arch artifacts carry the intended version. A package
