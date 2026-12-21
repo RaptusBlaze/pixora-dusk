@@ -57,6 +57,20 @@ class LocationTest(unittest.TestCase):
         self.assertTrue(self.source.exists())
         self.assertFalse(self.target.exists() or self.menu.exists())
 
+    def test_edited_shortcut_cannot_be_stranded_after_review(self):
+        personal.apply_integrations(personal.integration_plan(dolphin=True))
+        plan = self.plan()
+        path, data = personal.service_entries()["dolphin"]
+        edited = data + b"# customized\n"
+        path.write_bytes(edited)
+        with self.assertRaisesRegex(ValueError, "Verknüpfung"):
+            actions.execute(plan)
+        self.assertEqual(path.read_bytes(), edited)
+        self.assertTrue(self.source.exists())
+        self.assertFalse(self.target.exists())
+        actions.execute(actions.build("setup", keys=("nvim",), launcher=True))
+        self.assertEqual(path.read_bytes(), edited)
+
     def test_move_existing_menu_without_offering_a_broken_shortcut_as_undo(self):
         actions.execute(actions.build("setup", keys=("nvim",), launcher=True))
         plan = self.plan()

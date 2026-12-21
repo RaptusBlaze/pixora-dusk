@@ -60,6 +60,8 @@ EXTRA_NOTES = {
 }
 
 ENGLISH = {
+    "Eine angepasste Verknüpfung verwendet dieses AppImage. Wähle „Nicht verschieben“.":
+        "A customized shortcut uses this AppImage. Choose “Keep in place”.",
     "Bitte zuerst unter „Farben“ den Zeitplan ausschalten.": "Turn off the schedule under Colors first.",
     "Am Ziel liegt bereits eine Datei. Wähle einen anderen Ordner oder behalte den aktuellen Speicherort.":
         "A file already exists there. Choose another folder or keep the current location.",

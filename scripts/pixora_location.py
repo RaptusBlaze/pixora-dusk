@@ -28,8 +28,8 @@ def unchanged(path, original):
 
 
 def preview(target, packages):
-    from pixora_personal_data import Integration, managed, service_entries
-    from pixora_packages import COMPONENTS
+    from pixora_personal_data import Integration, check_path, managed, service_entries
+    from pixora_packages import COMPONENTS, desktop_path
     source = runtime.IMAGE
     original = runtime.IMAGE_STAT
     if not original or not stat.S_ISREG(original.st_mode) or not unchanged(source, original):
@@ -44,9 +44,18 @@ def preview(target, packages):
     if os.path.lexists(target):
         raise ValueError(CONFLICT)
     updated = service_entries(target)
-    shortcuts = tuple(Integration(path, data, updated[key][1])
-                      for key, (path, data) in service_entries().items() if managed(path, data))
-    return Move(source, target, shortcuts)
+    shortcuts = []
+    for key, (path, data) in service_entries().items():
+        if managed(path, data):
+            shortcuts.append(Integration(path, data, updated[key][1]))
+        elif path.exists():
+            # A local edit or a different launch mode may still depend on
+            # this file. Never strand those shortcuts or rewrite them.
+            check_path(path)
+            content = path.read_bytes()
+            if os.fsencode(source) in content or desktop_path(source, command=True).encode() in content:
+                raise ValueError("Eine angepasste Verknüpfung verwendet dieses AppImage. Wähle „Nicht verschieben“.")
+    return Move(source, target, tuple(shortcuts))
 
 
 @contextmanager
