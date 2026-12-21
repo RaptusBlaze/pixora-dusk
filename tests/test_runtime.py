@@ -115,3 +115,14 @@ class RuntimeTest(unittest.TestCase):
             runtime.ensure_gui()
         self.run_command.assert_not_called()
         self.assertEqual(list(self.env.iterdir()), [])
+
+    def test_portable_entry_does_not_create_a_venv_or_download(self):
+        image = self.cache / "Pixora Dusk.AppImage"
+        with patch.object(runtime, "IMAGE", image):
+            runtime.ensure_gui()
+            self.assertEqual(runtime.command("fallback.py"), [str(image)])
+            with patch.object(runtime, "EXTRACT", True):
+                self.assertEqual(runtime.command("fallback.py"), [str(image), "--appimage-extract-and-run"])
+        self.run_command.assert_not_called()
+        self.ask.assert_not_called()
+        self.assertFalse(self.cache.exists())

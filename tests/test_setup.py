@@ -38,6 +38,28 @@ class SetupTest(unittest.TestCase):
     def setup_components(self, *keys):
         return actions.execute(actions.build("setup", keys=keys))
 
+    def test_portable_manager_copies_icons_and_tracks_the_launcher_icon(self):
+        image = self.home / "Pixora 100%.AppImage"
+        with patch.object(packages.runtime, "IMAGE", image):
+            self.assertEqual(packages.desktop_exec("ignored"), f'"{self.home}/Pixora 100%%.AppImage"')
+            manager = theme.packages()
+            # Activation without a previous wizard selection can also add themes.
+            with patch.dict(os.environ, XDG_DATA_DIRS=str(self.home / "system")):
+                files = manager.install_plan(icons=True, extras=False)
+            icons = [item for item in files if item.name in packages.ICON_FILES]
+            self.assertEqual(len(icons), 3)
+            self.assertTrue(all(item.new for item in icons))
+            manager.install(icons)
+            self.assertFalse(any(item.path.is_symlink() for item in icons))
+            manager.install_launcher()
+            logo = self.data / packages.LAUNCHER_ICON
+            self.assertEqual(logo.read_bytes(), packages.APP_ICON.read_bytes())
+            logo.write_text("custom")
+            self.assertEqual(manager.inspect(packages.LAUNCHER_ICON).action, "blocked")
+            manager.remove(manager.removal_plan())
+            self.assertEqual(logo.read_text(), "custom")
+            self.assertFalse((self.data / packages.LAUNCHER).exists())
+
     def test_icon_only_copies_and_filters_activation_and_updates(self):
         plan = actions.build("setup", keys=["icons"])
         self.assertFalse(plan.errors)

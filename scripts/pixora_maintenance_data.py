@@ -9,11 +9,11 @@ import shutil
 
 import pixora_actions as actions
 import pixora_theme as theme
-from pixora_packages import (COMPONENTS, CURSOR, LAUNCHER, LAZYVIM, NVIM, LUALINE, P10K, ROOT, Item,
+from pixora_packages import (COMPONENTS, CURSOR, LAUNCHER, LAUNCHER_ICON, LAZYVIM, NVIM, LUALINE, P10K, ROOT, Item,
                              component_selection, digest)
 from pixora_version import display
 
-KNOWN = {LAUNCHER, *(n for group in COMPONENTS.values() for n in group)}
+KNOWN = {LAUNCHER, LAUNCHER_ICON, *(n for group in COMPONENTS.values() for n in group)}
 STALE = "Die Auswahl hat sich geändert. Vorschau erneut öffnen."
 
 

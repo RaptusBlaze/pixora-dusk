@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 from urllib.parse import urlencode
 
+import pixora_runtime as runtime
 import pixora_theme as theme
 
 
@@ -361,7 +362,7 @@ def apply_assignments(plan):
 
 def refresh_cache():
     try:
-        return subprocess.run(["kbuildsycoca6", "--noincremental"], timeout=25,
+        return subprocess.run(["kbuildsycoca6", "--noincremental"], timeout=25, env=runtime.HOST_ENV,
                               capture_output=True).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False

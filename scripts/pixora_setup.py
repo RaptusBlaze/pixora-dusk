@@ -11,7 +11,8 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFra
 import pixora_actions as actions
 import pixora_theme as theme
 from pixora_i18n import ENGLISH
-from pixora_packages import COMPONENTS, DEFAULT_SELECTION, LAUNCHER, ROOT
+import pixora_runtime as runtime
+from pixora_packages import COMPONENTS, DEFAULT_SELECTION, LAUNCHER, LAUNCHER_ICON, ROOT
 from pixora_progress import progress
 from pixora_review import name, row
 
@@ -206,8 +207,9 @@ class Setup(QDialog):
         layout.addWidget(self.overview, 1)
         layout.addWidget(self.components, 1)
         self.launcher = QCheckBox()
-        self.launcher.setChecked(not packages or packages.inspect(LAUNCHER).action != "blocked")
-        self.launcher.setToolTip(str(ROOT))
+        menu_files = (LAUNCHER, LAUNCHER_ICON) if runtime.IMAGE else (LAUNCHER,)
+        self.launcher.setChecked(not packages or all(packages.inspect(n).action != "blocked" for n in menu_files))
+        self.launcher.setToolTip(str(runtime.IMAGE or ROOT))
         layout.addWidget(self.launcher)
         self.mode.currentIndexChanged.connect(self.translate)
         self.review_page = QWidget()
@@ -387,8 +389,12 @@ class Setup(QDialog):
             self.title.setText(("1 / 3   Komponenten auswählen", "1 / 3   Choose components")[en])
         else:
             self.title.setText(("1 / 3   Was möchtest du installieren?", "1 / 3   What would you like to install?")[en])
-        self.launcher.setText(("Theme Manager ins Anwendungsmenü aufnehmen · Quellordner behalten",
-                               "Add Theme Manager to the application menu · keep this folder")[en])
+        if runtime.IMAGE:
+            self.launcher.setText(("Theme Manager ins Menü aufnehmen · AppImage hier behalten",
+                                   "Add Theme Manager to the menu · keep this AppImage here")[en])
+        else:
+            self.launcher.setText(("Theme Manager ins Anwendungsmenü aufnehmen · Quellordner behalten",
+                                   "Add Theme Manager to the application menu · keep this folder")[en])
         self.mode.setAccessibleName(("Vorhandene Installation", "Existing installation")[en])
         for i, caption in enumerate((("Aktualisieren", "Update"), ("Reparieren", "Repair"),
                                      ("Neu installieren", "Reinstall"))):
@@ -491,6 +497,9 @@ class Setup(QDialog):
         if self.plan.launcher:
             lines.append(("Im Anwendungsmenü findest du den Pixora Theme Manager.",
                           "Find Pixora Theme Manager in the application menu.")[en])
+        if runtime.IMAGE:
+            lines.append(("Dieses AppImage ist dein Theme Manager. Behalte die Datei an diesem Ort.",
+                          "This AppImage is your Theme Manager. Keep the file in this location.")[en])
         if self.backup:
             lines.append(("Sicherung", "Backup")[en] + " · " + str(self.backup))
         self.details.setText("\n\n".join(lines))

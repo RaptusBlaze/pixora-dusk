@@ -6,6 +6,7 @@ import re
 import subprocess
 import tempfile
 
+import pixora_runtime as runtime
 from pixora_packages import KITTY_PALETTES, package_source
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,7 +174,7 @@ def apply_kitty(variant="classic"):
 
 
 def run(*args):
-    result = subprocess.run(args, text=True, capture_output=True, timeout=20)
+    result = subprocess.run(args, text=True, capture_output=True, timeout=20, env=runtime.HOST_ENV)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip() or str(args[0]))
     return result.stdout.strip()

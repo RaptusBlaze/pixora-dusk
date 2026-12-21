@@ -13,6 +13,18 @@ from pixora_i18n import system_language
 PACKAGE = "PySide6-Essentials>=6.8,<7"
 PROBE = "from PySide6 import QtNetwork, QtQuickWidgets, QtSvg, QtWidgets"
 
+# Only the bundled entry point sets these. A checkout can itself be
+# launched from a terminal or IDE packaged as an unrelated AppImage.
+IMAGE = None
+EXTRACT = False
+HOST_ENV = None
+
+
+def command(script):
+    if IMAGE:
+        return [str(IMAGE)] + (["--appimage-extract-and-run"] if EXTRACT else [])
+    return ["python3", "-B", str(script)]
+
 
 def message(de, en):
     locale = next((os.environ[k] for k in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG")
@@ -118,6 +130,9 @@ def install_runtime(directory, python):
 
 
 def ensure_gui():
+    if IMAGE:
+        # A broken bundle must never bootstrap a second Python environment.
+        return
     if sys.version_info < (3, 10):
         dialog(message("Pixora benötigt Python ab Version 3.10.", "Pixora needs Python 3.10 or later."))
         raise SystemExit(1)

@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 
 import pixora_kvantum as kvantum
+import pixora_runtime as runtime
 import pixora_version
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,7 @@ PACKAGES = [*KDE_PACKAGES, *EDITOR_FILES]
 KVANTUM = kvantum.STYLES[0]
 CURSOR = ".icons/PixoraDusk"
 LAUNCHER = "applications/org.pixora.ThemeManager.desktop"
+LAUNCHER_ICON = "icons/hicolor/scalable/apps/org.pixora.ThemeManager.svg"
 APP_ICON = ROOT / "favicon.svg"
 
 
@@ -49,13 +51,18 @@ def desktop_path(path, *, command=False):
     return value.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
 
 
+def desktop_exec(script):
+    return " ".join(f'"{desktop_path(arg, command=True)}"' if os.path.isabs(arg) else arg
+                    for arg in runtime.command(script))
+
+
 DESKTOP_ENTRY = f"""[Desktop Entry]
 Type=Application
 Name=Pixora Theme Manager
 Comment=Manage Pixora desktop settings
 Comment[de]=Pixora-Design und Hintergrund einrichten
-Exec=python3 -B "{desktop_path(ROOT, command=True)}/scripts/theme-manager.py"
-Icon={desktop_path(APP_ICON)}
+Exec={desktop_exec(ROOT / "scripts/theme-manager.py")}
+Icon={"org.pixora.ThemeManager" if runtime.IMAGE else desktop_path(APP_ICON)}
 Categories=Settings;DesktopSettings;
 Terminal=false
 """
@@ -100,6 +107,8 @@ def save_json(path, data):
 
 def package_source(name):
     """Keep installed paths and receipt keys independent of the source tree."""
+    if name == LAUNCHER_ICON:
+        return APP_ICON
     if name in ICON_FILES:
         return ROOT / Path(name).name
     if name in MIME_FILES:
@@ -210,7 +219,8 @@ class Packages:
             return self.config / "nvim/lua/plugins" / Path(name).name
         if name in kvantum.STYLES:
             return self.config / name
-        if name in PACKAGES or name in self.links or name in MIME_FILES or name == LAUNCHER or PROFILE.fullmatch(name):
+        if (name in PACKAGES or name in self.links or name in MIME_FILES
+                or name in (LAUNCHER, LAUNCHER_ICON) or PROFILE.fullmatch(name)):
             return self.data / name
         raise ValueError(name)
 
@@ -251,7 +261,7 @@ class Packages:
     def install_launcher(self):
         item = self.inspect(LAUNCHER)
         path = item.path
-        if item.action == "same":
+        if item.action == "same" and not runtime.IMAGE:
             return
         if item.action == "replace" and not self.managed(LAUNCHER, path):
             # Migrate the exact legacy launcher without claiming an unmanaged file.
@@ -261,7 +271,8 @@ class Packages:
                 shutil.copymode(path, updated)
                 updated.replace(path)
             return
-        self.install([item], update=True)
+        items = [self.inspect(LAUNCHER_ICON), item] if runtime.IMAGE else [item]
+        self.install(items, update=True)
 
     def inspect(self, name, *, copy_icon=False):
         path = self.destination(name)
@@ -284,6 +295,9 @@ class Packages:
             else:
                 action = "blocked"
             return Item(name, path, action, old, new)
+        # A link into the temporary AppImage mount would break on exit.
+        if runtime.IMAGE and name in ICON_FILES:
+            copy_icon = True
         if name in self.links and (not copy_icon or path.is_symlink()):
             target = self.links[name]
             same = path.is_symlink() and os.readlink(path) == str(target)
@@ -308,7 +322,7 @@ class Packages:
         elif name in ICON_FILES and old and not (path / "index.theme").is_file():
             # A local per-icon overlay must never be replaced by a whole theme.
             action = "blocked"
-        elif name in (LAZYVIM, P10K, *MIME_FILES) and old and (
+        elif name in (LAZYVIM, P10K, LAUNCHER_ICON, *MIME_FILES) and old and (
                 not self.managed(name, path) or old != self.entries[name]["digest"]):
             action = "blocked"
         elif not old:
@@ -331,6 +345,8 @@ class Packages:
             groups = component_selection(components) if components else ()
             names = dict.fromkeys(name for key in groups for name in COMPONENTS[key])
             if launcher:
+                if runtime.IMAGE:
+                    names[LAUNCHER_ICON] = None
                 names[LAUNCHER] = None
             items = []
             for name in names:
@@ -381,7 +397,7 @@ class Packages:
                    for item in items)
 
     def update_mime(self):
-        subprocess.run(["update-mime-database", str(self.data / "mime")], check=True,
+        subprocess.run(["update-mime-database", str(self.data / "mime")], check=True, env=runtime.HOST_ENV,
                        capture_output=True, timeout=30)
 
     def install(self, items, update=False, *, selection=None, mode="update", launcher=False, progress=None):
@@ -416,7 +432,7 @@ class Packages:
     def recovery_plan(self):
         """Only offer the last group of replacements, at known destinations."""
         items = []
-        for name in dict.fromkeys([LAUNCHER, *(n for group in COMPONENTS.values() for n in group)]):
+        for name in dict.fromkeys([LAUNCHER, LAUNCHER_ICON, *(n for group in COMPONENTS.values() for n in group)]):
             entry = self.entries.get(name, {})
             if "recent" not in entry:
                 continue
@@ -574,7 +590,7 @@ class Packages:
 
     def removal_plan(self, legacy=False, protected=()):
         names = [CURSOR, *reversed(PACKAGES), *KITTY_PALETTES.values(), LAUNCHER, *reversed(ICON_FILES)]
-        names.extend(name for name in (*kvantum.STYLES, *MIME_FILES) if name in self.entries)
+        names.extend(name for name in (LAUNCHER_ICON, *kvantum.STYLES, *MIME_FILES) if name in self.entries)
         names.extend(n for n in self.entries if PROFILE.fullmatch(n))
         items = []
         names.extend(name for name in (*KITTY_EXTRA_FILES.values(), P10K) if name in self.entries)

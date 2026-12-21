@@ -13,7 +13,8 @@ import time
 import folder_colors as folders
 import pixora_actions as actions
 import pixora_theme as theme
-from pixora_packages import component_selection, desktop_path
+import pixora_runtime as runtime
+from pixora_packages import component_selection, desktop_exec
 from pixora_personal_folder import destination, service_menu, store
 
 SCHEDULE = {"day": "07:00", "night": "19:00", "palette": "PixoraDusk"}
@@ -99,12 +100,12 @@ def load_configuration(path):
 
 def service_entries():
     config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
-    script = desktop_path(Path(__file__).resolve(), command=True)
+    command = desktop_exec(Path(__file__).resolve())
     autostart = f"""[Desktop Entry]
 Type=Application
 Name=Pixora day and night
 Name[de]=Pixora Tag und Nacht
-Exec=python3 -B "{script}" --watch
+Exec={command} --watch
 OnlyShowIn=KDE;
 NoDisplay=true
 Terminal=false
@@ -255,7 +256,8 @@ def execute(plan, **choices):
 
 def start_watcher():
     """The same singleton runs immediately and at later KDE logins."""
-    subprocess.Popen(["python3", "-B", str(Path(__file__).resolve()), "--watch"], start_new_session=True,
+    subprocess.Popen([*runtime.command(Path(__file__).resolve()), "--watch"], start_new_session=True,
+                     env=runtime.HOST_ENV,
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 

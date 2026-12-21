@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabe
                                QProgressBar, QPushButton, QTextBrowser, QTreeWidget, QVBoxLayout)
 
 import pixora_maintenance_data as data
+import pixora_runtime as runtime
 import pixora_theme as theme
 import pixora_updates as updates
 from pixora_packages import COMPONENTS, ICON_FILES, ROOT
@@ -104,7 +105,7 @@ def fill(manager):
         entry.setToolTip(0, "\n".join(str(i.path) for i in group))
         entry.setToolTip(1, "\n".join(manager.translate(i) for i in needed) or status[en])
         entry.setToolTip(2, "\n".join(versions) or "—")
-        entry.setToolTip(3, info.url if info else str(ROOT))
+        entry.setToolTip(3, info.url if info else str(runtime.IMAGE or ROOT))
         if selected == key or (not selected and key == "icons"):
             tree.setCurrentItem(entry)
 
@@ -151,7 +152,7 @@ class Details(QDialog):
         self.setWindowTitle("Pixora · " + TITLES[key][en])
         layout = QVBoxLayout(self)
         status, versions, group, needed = manager.groups[key]
-        summary = QLabel(status[en] + "  ·  " + (", ".join(versions) or "—") + "\n" + str(ROOT))
+        summary = QLabel(status[en] + "  ·  " + (", ".join(versions) or "—") + "\n" + str(runtime.IMAGE or ROOT))
         summary.setTextFormat(Qt.PlainText)
         summary.setWordWrap(True)
         layout.addWidget(summary)

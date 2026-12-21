@@ -11,7 +11,7 @@ import tempfile
 
 import folder_colors
 import pixora_theme as theme
-from pixora_packages import desktop_path
+from pixora_packages import desktop_exec
 
 COLORS = {
     "blue": ("#4d9be6", "Blue", "Blau"),
@@ -24,7 +24,7 @@ COLORS = {
 
 def service_menu():
     actions = [*COLORS, "reset"]
-    script = desktop_path(Path(__file__).resolve(), command=True)
+    command = desktop_exec(Path(__file__).resolve())
     text = f"""[Desktop Entry]
 Type=Service
 X-KDE-ServiceTypes=KonqPopupMenu/Plugin
@@ -44,7 +44,7 @@ Actions={';'.join(actions)};
 Name={en}
 Name[de]={de}
 Icon={"edit-undo" if name == "reset" else "folder"}
-Exec=python3 -B "{script}" --folder {name} %f
+Exec={command} --folder {name} %f
 """
     return text.encode()
 

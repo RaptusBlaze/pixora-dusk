@@ -24,7 +24,8 @@ import pixora_theme as theme
 import pixora_actions as actions
 import pixora_preview
 from pixora_controls import Controls
-from pixora_packages import APP_ICON, KITTY_EXTRA_FILES, LAUNCHER, LAZYVIM, NVIM, P10K
+import pixora_runtime as runtime
+from pixora_packages import APP_ICON, KITTY_EXTRA_FILES, LAUNCHER, LAUNCHER_ICON, LAZYVIM, NVIM, P10K
 from pixora_review import Review
 from pixora_i18n import ENGLISH, EXTRA_NOTES, NOTES, system_language
 from pixora_setup import Setup
@@ -810,7 +811,7 @@ class Manager(QMainWindow):
             return False
         try:
             # Installing the application menu entry also creates a receipt.
-            return not set(theme.packages().entries).difference({LAUNCHER})
+            return not set(theme.packages().entries).difference({LAUNCHER, LAUNCHER_ICON})
         except (ValueError, OSError):
             return False
 
@@ -834,7 +835,7 @@ class Manager(QMainWindow):
                 self.activate()
             elif dialog.finish_action == "settings":
                 module = "kcm_icons" if dialog.plan.components == ("icons",) else "kcm_lookandfeel"
-                subprocess.Popen([shutil.which("kcmshell6") or "systemsettings", module])
+                subprocess.Popen([shutil.which("kcmshell6") or "systemsettings", module], env=runtime.HOST_ENV)
         except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
             QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QHBoxLayout, QL
 
 import pixora_browser_data as browser
 from pixora_maintenance_data import installed
-from pixora_packages import COMPONENTS, ICON_FILES, LAUNCHER, digest
+from pixora_packages import COMPONENTS, ICON_FILES, LAUNCHER, LAUNCHER_ICON, digest
 from pixora_progress import progress
 from pixora_review import row
 from pixora_setup import requirements
@@ -170,6 +170,7 @@ def _packages(en, newest):
     selected = {asset: key for key in chosen for asset in COMPONENTS[key]}
     known.update(selected)
     known[LAUNCHER] = None
+    known[LAUNCHER_ICON] = None
     for name, key in known.items():
         if name not in packages.entries and name not in selected and name not in ICON_FILES:
             continue
