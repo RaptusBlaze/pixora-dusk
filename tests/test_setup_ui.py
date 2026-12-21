@@ -1,0 +1,127 @@
+"""First-run and maintenance selection in an isolated, offscreen setup dialog."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+class SetupUiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from PySide6.QtWidgets import QApplication
+        except ImportError:
+            raise unittest.SkipTest("The optional setup dialog requires PySide6")
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        with patch.object(sys, "path", [str(scripts), *sys.path]):
+            import pixora_setup
+        cls.ui = pixora_setup
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, QT_QPA_PLATFORM="offscreen", HOME=tmp.name,
+                         XDG_CONFIG_HOME=tmp.name + "/config", XDG_CACHE_HOME=tmp.name + "/cache",
+                         XDG_DATA_HOME=tmp.name + "/data", XDG_STATE_HOME=tmp.name + "/state",
+                         KITTY_CONFIG_DIRECTORY=tmp.name + "/kitty",
+                         DBUS_SESSION_BUS_ADDRESS="unix:path=" + tmp.name + "/no-session")
+        env.start()
+        cls.addClassCleanup(env.stop)
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        paths = patch.multiple(self.ui.theme, DATA=Path(tmp.name) / "data", STATE=Path(tmp.name) / "state")
+        paths.start()
+        self.addCleanup(paths.stop)
+
+    def dialog(self, suggested=None, preview=False):
+        parent = self.ui.QWidget()
+        self.addCleanup(parent.close)
+        parent.preview, parent.english, parent.suggested_components = preview, False, suggested
+        dialog = self.ui.Setup(parent)
+        self.addCleanup(dialog.close)
+        dialog.show()
+        self.app.processEvents()
+        return dialog
+
+    def test_quick_choices_lead_straight_to_review_and_honor_menu_opt_out(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtTest import QTest
+        dialog = self.dialog()
+        self.assertTrue(dialog.desktop.isChecked())
+        self.assertEqual(set(dialog.selected()), set(self.ui.DEFAULT_SELECTION))
+        self.assertFalse(dialog.components.isVisible())
+        QTest.keyClick(dialog.desktop, Qt.Key_Left)
+        self.assertEqual(dialog.selected(), ["icons"])
+        QTest.keyClick(dialog.only_icons, Qt.Key_Right)
+        self.assertTrue(dialog.desktop.isChecked())
+        QTest.mouseClick(dialog.only_icons.description, Qt.LeftButton)
+        self.assertTrue(dialog.only_icons.isChecked())
+        self.assertFalse(dialog.desktop.isChecked())
+        dialog.launcher.click()
+        dialog.language.setCurrentIndex(1)
+        self.assertEqual(dialog.only_icons.accessibleName(), "Icons only")
+        dialog.next.click()
+        self.assertIs(dialog.pages.currentWidget(), dialog.review_page)
+        self.assertEqual(dialog.plan.components, ("icons",))
+        self.assertFalse(dialog.plan.launcher)
+        dialog.back.click()
+        self.assertTrue(dialog.overview.isVisible())
+        self.assertTrue(dialog.only_icons.isChecked())
+        self.assertFalse(dialog.launcher.isChecked())
+        self.assertFalse(self.ui.theme.DATA.exists() or self.ui.theme.STATE.exists())
+
+    def test_customizing_and_collapsing_preserve_individual_components(self):
+        with patch.object(self.ui.theme, "packages", side_effect=AssertionError):
+            dialog = self.dialog(preview=True)
+            dialog.only_icons.click()
+            dialog.customize.click()
+            self.assertIs(dialog.pages.currentWidget(), dialog.choose)
+            self.assertEqual(dialog.selected(), ["icons"])
+            dialog.checks["lazyvim"].click()
+            dialog.collapse.click()
+            self.assertFalse(dialog.desktop.isChecked() or dialog.only_icons.isChecked())
+            self.assertIn("3 von", dialog.hint.text())
+            dialog.language.setCurrentIndex(1)
+            self.assertIn("3 of", dialog.hint.text())
+            dialog.customize.click()
+            self.assertEqual(set(dialog.selected()), {"icons", "lazyvim", "nvim"})
+            dialog.desktop_shortcut.click()
+            self.assertEqual(set(dialog.selected()), set(self.ui.DEFAULT_SELECTION))
+            dialog.next.click()
+            self.assertIsNone(dialog.plan)
+
+    def test_import_opens_individual_selection_even_if_empty(self):
+        for suggested in ((), ("icons",), ("kitty", "nvim")):
+            with self.subTest(suggested=suggested):
+                dialog = self.dialog(suggested)
+                self.assertTrue(dialog.components.isVisible())
+                self.assertFalse(dialog.mode.isVisible())
+                self.assertEqual(set(dialog.selected()), set(suggested))
+                self.assertEqual(dialog.next.isEnabled(), bool(suggested))
+
+    def test_saved_installation_keeps_maintenance_visible_and_can_reset_import(self):
+        choice = self.ui.theme.packages().choice
+        choice.parent.mkdir(parents=True)
+        choice.write_text('["kitty"]')
+        dialog = self.dialog(("nvim",))
+        self.assertTrue(dialog.components.isVisible() and dialog.mode.isVisible())
+        self.assertFalse(dialog.collapse.isVisible())
+        self.assertEqual(dialog.selected(), ["nvim"])
+        dialog.mode.setCurrentIndex(1)
+        dialog.reset.click()
+        self.assertEqual(dialog.selected(), ["kitty"])
+        dialog.next.click()
+        self.assertEqual(dialog.plan.mode, "repair")
+
+    def test_existing_files_without_saved_selection_offer_maintenance(self):
+        destination = self.ui.theme.packages().destination(self.ui.COMPONENTS["nvim"][0])
+        destination.parent.mkdir(parents=True)
+        destination.touch()
+        dialog = self.dialog()
+        self.assertTrue(dialog.components.isVisible() and dialog.mode.isVisible())
+        dialog.mode.setCurrentIndex(2)
+        self.app.processEvents()
+        self.assertGreater(dialog.mode.width(), dialog.mode.fontMetrics().horizontalAdvance(dialog.mode.currentText()))

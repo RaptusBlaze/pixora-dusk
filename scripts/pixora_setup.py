@@ -5,7 +5,8 @@ import subprocess
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QFrame, QHBoxLayout,
-                               QLabel, QPushButton, QStackedWidget, QTreeWidget, QVBoxLayout, QWidget)
+                               QLabel, QPushButton, QRadioButton, QSizePolicy, QStackedWidget,
+                               QTreeWidget, QVBoxLayout, QWidget)
 
 import pixora_actions as actions
 import pixora_theme as theme
@@ -71,13 +72,53 @@ class Banner(QWidget):
     def __init__(self):
         super().__init__()
         self.art = QPixmap(str(ROOT / "kde/artwork/pixora-dusk-banner.png"))
-        self.setFixedHeight(112)
+        self.setMinimumHeight(48)
+        self.setMaximumHeight(112)
+
+    def sizeHint(self):
+        return QSize(0, 112)
 
     def paintEvent(self, event):
         image = self.art.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.FastTransformation)
         painter = QPainter(self)
         painter.drawPixmap((self.width() - image.width()) // 2, (self.height() - image.height()) // 2, image)
         painter.end()
+
+
+class InstallChoice(QRadioButton):
+    """A full clickable card with a few examples from the included artwork."""
+    def __init__(self, examples):
+        super().__init__()
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.setMinimumHeight(208)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(26, 22, 26, 22)
+        layout.setSpacing(12)
+        layout.addStretch()
+        icons = QHBoxLayout()
+        icons.setSpacing(14)
+        icons.addStretch()
+        for asset in examples:
+            icon = QLabel()
+            icon.setPixmap(QIcon(str(ROOT / "pixora/scalable" / asset)).pixmap(48, 48))
+            icons.addWidget(icon)
+        icons.addStretch()
+        layout.addLayout(icons)
+        self.heading = label("choiceTitle")
+        self.description = label("")
+        for text in (self.heading, self.description):
+            text.setAlignment(Qt.AlignCenter)
+            layout.addWidget(text)
+        layout.addStretch()
+
+    def describe(self, title, description):
+        self.heading.setText(title)
+        self.description.setText(description)
+        self.setAccessibleName(title)
+        self.setAccessibleDescription(description)
+
+    def hitButton(self, pos):
+        return self.rect().contains(pos)
 
 
 def requirements(components):
@@ -116,15 +157,25 @@ class Setup(QDialog):
             QCheckBox::indicator:checked {border-color:#70dacf;image:url("CHECK_ICON")}
             QCheckBox::indicator:focus {border-color:#fbb954}
             QLabel#groupTitle {font-weight:bold;color:#ffda92;padding-bottom:4px}
+            QRadioButton {background:#2d2936;border:2px solid #494058;border-radius:8px;padding:12px}
+            QRadioButton:hover {background:#393346;border-color:#867991}
+            QRadioButton:checked {background:#293c54;border-color:#8fd3ff}
+            QRadioButton:focus {border-color:#fbb954}
+            QRadioButton::indicator {width:18px;height:18px;border:1px solid #867991;
+                border-radius:10px;background:#211e29;subcontrol-position:top right}
+            QRadioButton::indicator:checked {border-color:#70dacf;image:url("CHECK_ICON")}
+            QRadioButton QLabel {background:transparent}
+            QLabel#choiceTitle {font-size:20px;font-weight:bold}
         """.replace("CHECK_ICON", str(ROOT / "pixora/scalable/actions/dialog-ok.svg")))
-        self.resize(820, 650)
+        available = self.screen().availableGeometry()
+        self.resize(min(820, available.width()), min(650, available.height() - 40))
         self.plan = None
         self.backup = None
         self.checks = {}
         self.finish_action = "later"
         packages = None if parent.preview else theme.packages()
         self.initial = packages.selection() if packages else None
-        existing = packages and (self.initial is not None or any(
+        existing = packages is not None and (self.initial is not None or any(
             packages.destination(n).exists() for group in COMPONENTS.values() for n in group))
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -150,44 +201,10 @@ class Setup(QDialog):
         layout = QVBoxLayout(self.choose)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
-        shortcuts = QHBoxLayout()
-        self.only_icons = button(lambda: self.pick(("icons",)))
-        self.desktop = button(lambda: self.pick(DEFAULT_SELECTION))
-        self.reset = button(lambda: self.pick(self.initial or ()))
-        shortcuts.addWidget(self.only_icons)
-        shortcuts.addWidget(self.desktop)
-        shortcuts.addStretch()
-        self.mode = QComboBox()
-        for mode in ("update", "repair", "reinstall"):
-            self.mode.addItem("", mode)
-        self.mode.setVisible(bool(existing))
-        shortcuts.addWidget(self.mode)
-        shortcuts.addWidget(self.reset)
-        layout.addLayout(shortcuts)
-        groups = QHBoxLayout()
-        groups.setSpacing(14)
-        layout.addLayout(groups, 1)
-        self.group_titles = []
-        for options in (DESKTOP, EXTRAS):
-            card = QFrame()
-            card.setObjectName("group")
-            panel = QVBoxLayout(card)
-            panel.setContentsMargins(16, 12, 12, 12)
-            panel.setSpacing(4)
-            heading = label("groupTitle")
-            self.group_titles.append(heading)
-            panel.addWidget(heading)
-            for key, (icon, _, _) in options.items():
-                box = QCheckBox()
-                asset = next((ROOT / "pixora/scalable").glob(f"*/{icon}.svg"), None)
-                if asset:
-                    box.setIconSize(QSize(20, 20))
-                    box.setIcon(component_icon(asset, box.iconSize()))
-                self.checks[key] = box
-                box.toggled.connect(self.update_choice)
-                panel.addWidget(box)
-            panel.addStretch()
-            groups.addWidget(card, 1)
+        self.overview = self.build_overview()
+        self.components = self.build_components(existing)
+        layout.addWidget(self.overview, 1)
+        layout.addWidget(self.components, 1)
         self.launcher = QCheckBox()
         self.launcher.setChecked(not packages or packages.inspect(LAUNCHER).action != "blocked")
         self.launcher.setToolTip(str(ROOT))
@@ -237,11 +254,93 @@ class Setup(QDialog):
         suggested = getattr(parent, "suggested_components", None)
         self.pick(suggested if suggested is not None else
                   self.initial if self.initial is not None else DEFAULT_SELECTION)
-        self.translate()
+        self.show_components(existing or suggested is not None)
 
     @property
     def english(self):
         return self.language.currentIndex() == 1
+
+    def build_overview(self):
+        overview = QWidget()
+        quick = QVBoxLayout(overview)
+        quick.setContentsMargins(0, 0, 0, 0)
+        quick.setSpacing(16)
+        choices = QHBoxLayout()
+        choices.setSpacing(14)
+        quick.addLayout(choices, 1)
+        self.only_icons = InstallChoice(("places/folder.svg", "apps/firefox.svg", "apps/kate.svg"))
+        self.desktop = InstallChoice(("apps/plasma.svg", "devices/video-display.svg",
+                                      "apps/preferences-desktop-wallpaper.svg"))
+        self.only_icons.clicked.connect(lambda: self.pick(("icons",)))
+        self.desktop.clicked.connect(lambda: self.pick(DEFAULT_SELECTION))
+        choices.addWidget(self.only_icons, 1)
+        choices.addWidget(self.desktop, 1)
+        more = QHBoxLayout()
+        quick.addLayout(more)
+        self.customize = button(lambda: self.show_components(True))
+        self.hint = label()
+        more.addWidget(self.customize)
+        more.addWidget(self.hint, 1)
+        return overview
+
+    def build_components(self, existing):
+        components = QWidget()
+        details = QVBoxLayout(components)
+        details.setContentsMargins(0, 0, 0, 0)
+        details.setSpacing(12)
+        shortcuts = QHBoxLayout()
+        self.collapse = button(lambda: self.show_components(False))
+        self.collapse.setVisible(not existing)
+        self.icons_shortcut = button(self.only_icons.click)
+        self.desktop_shortcut = button(self.desktop.click)
+        self.reset = button(lambda: self.pick(self.initial or ()))
+        shortcuts.addWidget(self.icons_shortcut)
+        shortcuts.addWidget(self.desktop_shortcut)
+        shortcuts.addStretch()
+        self.mode = QComboBox()
+        self.mode.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        for mode in ("update", "repair", "reinstall"):
+            self.mode.addItem("", mode)
+        self.mode.setVisible(existing)
+        shortcuts.addWidget(self.mode)
+        shortcuts.addWidget(self.reset)
+        shortcuts.addWidget(self.collapse)
+        details.addLayout(shortcuts)
+        groups = QHBoxLayout()
+        groups.setSpacing(14)
+        details.addLayout(groups, 1)
+        self.group_titles = []
+        for options in (DESKTOP, EXTRAS):
+            card = QFrame()
+            card.setObjectName("group")
+            panel = QVBoxLayout(card)
+            panel.setContentsMargins(16, 12, 12, 12)
+            panel.setSpacing(4)
+            heading = label("groupTitle")
+            self.group_titles.append(heading)
+            panel.addWidget(heading)
+            for key, (icon, _, _) in options.items():
+                box = QCheckBox()
+                asset = next((ROOT / "pixora/scalable").glob(f"*/{icon}.svg"), None)
+                if asset:
+                    box.setIconSize(QSize(20, 20))
+                    box.setIcon(component_icon(asset, box.iconSize()))
+                self.checks[key] = box
+                box.toggled.connect(self.update_choice)
+                panel.addWidget(box)
+            panel.addStretch()
+            groups.addWidget(card, 1)
+        return components
+
+    def show_components(self, detailed):
+        shown, hidden = (self.components, self.overview) if detailed else (self.overview, self.components)
+        hidden.hide()
+        shown.show()
+        self.translate()
+        if detailed:
+            self.checks["icons"].setFocus()
+        else:
+            next((c for c in (self.only_icons, self.desktop) if c.isChecked()), self.customize).setFocus()
 
     def pick(self, components):
         for key, box in self.checks.items():
@@ -250,12 +349,30 @@ class Setup(QDialog):
             box.blockSignals(False)
         self.update_choice()
 
+    def selected(self):
+        return [key for key, box in self.checks.items() if box.isChecked()]
+
     def update_choice(self):
         lazy = self.checks["lazyvim"].isChecked()
         if lazy:
             self.checks["nvim"].setChecked(True)
         self.checks["nvim"].setEnabled(not lazy)
-        self.next.setEnabled(any(box.isChecked() for box in self.checks.values()))
+        self.next.setEnabled(bool(self.selected()))
+        self.update_overview()
+
+    def update_overview(self):
+        selected = set(self.selected())
+        # A custom selection may match neither card. Keep normal radio keyboard navigation.
+        for card, keys in ((self.only_icons, {"icons"}), (self.desktop, set(DEFAULT_SELECTION))):
+            card.setAutoExclusive(False)
+            card.setChecked(selected == keys)
+            card.setAutoExclusive(True)
+        if self.only_icons.isChecked() or self.desktop.isChecked():
+            self.hint.setText(("Einzelne Komponenten wählen oder Extras hinzufügen.",
+                               "Choose individual components or add extras.")[self.english])
+        else:
+            self.hint.setText(("Eigene Auswahl · {} von {} Komponenten",
+                               "Custom selection · {} of {} components")[self.english].format(len(selected), len(self.checks)))
 
     def translate(self):
         en = self.english
@@ -264,16 +381,29 @@ class Setup(QDialog):
             return
         review = self.pages.currentIndex() == 1
         self.language.setAccessibleName(("Sprache", "Language")[en])
-        self.title.setText(("2 / 3   Installation prüfen", "2 / 3   Review installation")[en] if review else
-                           ("1 / 3   Pixora Dusk einrichten", "1 / 3   Set up Pixora Dusk")[en])
+        if review:
+            self.title.setText(("2 / 3   Installation prüfen", "2 / 3   Review installation")[en])
+        elif self.overview.isHidden():
+            self.title.setText(("1 / 3   Komponenten auswählen", "1 / 3   Choose components")[en])
+        else:
+            self.title.setText(("1 / 3   Was möchtest du installieren?", "1 / 3   What would you like to install?")[en])
         self.launcher.setText(("Theme Manager ins Anwendungsmenü aufnehmen · Quellordner behalten",
                                "Add Theme Manager to the application menu · keep this folder")[en])
         self.mode.setAccessibleName(("Vorhandene Installation", "Existing installation")[en])
         for i, caption in enumerate((("Aktualisieren", "Update"), ("Reparieren", "Repair"),
                                      ("Neu installieren", "Reinstall"))):
             self.mode.setItemText(i, caption[en])
-        self.only_icons.setText(("Nur Symbole", "Icons only")[en])
-        self.desktop.setText("Desktop")
+        self.icons_shortcut.setText(("Nur Symbole", "Icons only")[en])
+        self.desktop_shortcut.setText(("KDE-Desktop", "KDE desktop")[en])
+        self.only_icons.describe(self.icons_shortcut.text(),
+                                 ("Pixora, Pixora Dark und Pixora Accent. Die Symbole funktionieren auch ohne KDE Plasma.",
+                                  "Pixora, Pixora Dark and Pixora Accent. The icons work without KDE Plasma too.")[en])
+        self.desktop.describe(self.desktop_shortcut.text(),
+                              ("Symbole, Plasma-Stil, Farben, Startbild, Fensterrahmen, Mauszeiger und Hintergründe.",
+                               "Icons, Plasma style, colors, splash screen, window frames, cursors and wallpapers.")[en])
+        self.customize.setText(("Auswahl anpassen …", "Customize …")[en])
+        self.collapse.setText(("Zur Übersicht", "Overview")[en])
+        self.update_overview()
         self.reset.setText(("Gespeicherte Auswahl", "Saved selection")[en] if self.initial else
                            ("Alles abwählen", "Clear selection")[en])
         self.group_titles[0].setText(("Symbole und KDE Plasma", "Icons and KDE Plasma")[en])
@@ -284,11 +414,12 @@ class Setup(QDialog):
         self.back.setVisible(review)
         self.cancel.setText(("Abbrechen", "Cancel")[en])
         self.next.setText(("Auswahl prüfen", "Review selection")[en])
-        self.info.setText(("Updates verwenden diese Auswahl. Abwählen entfernt keine Dateien. "
-                           "Du kannst den Desktop anschließend unter „Pakete“ aktivieren.",
-                           "Updates use this selection. Unchecking a component keeps its files. "
-                           "You can activate the desktop later under Packages.")[en])
-        if self.mode.currentData() == "repair":
+        self.info.setText(("Updates verwenden diese Auswahl. Abwählen entfernt keine Dateien.",
+                           "Updates use this selection. Unchecking a component keeps its files.")[en])
+        if not review and not self.overview.isHidden():
+            self.info.setText(("Im nächsten Schritt prüfst du die Auswahl. Aktivieren kannst du sie nach der Installation.",
+                               "Review your selection in the next step. You can activate it after installation.")[en])
+        elif self.mode.currentData() == "repair":
             self.info.setText(("Fehlende Dateien ergänzen und beschädigte verwaltete Pakete aus dieser Quelle wiederherstellen.",
                                "Add missing files and restore damaged managed packages from this source.")[en])
         elif self.mode.currentData() == "reinstall":
@@ -392,8 +523,7 @@ class Setup(QDialog):
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             if self.pages.currentIndex() == 0:
-                keys = [k for k, check in self.checks.items() if check.isChecked()]
-                self.plan = actions.build("setup", keys=keys, mode=self.mode.currentData(),
+                self.plan = actions.build("setup", keys=self.selected(), mode=self.mode.currentData(),
                                           launcher=self.launcher.isChecked())
                 self.pages.setCurrentIndex(1)
                 self.translate()
