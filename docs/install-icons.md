@@ -7,9 +7,10 @@ Keep the directories together. **Pixora Dark** shares its drawings with
 
 ## Install for your account
 
-Extract the archive with `tar -xzf pixora-dusk-icons.tar.gz` and enter
-`pixora-dusk-icons/`. If you already have the source checkout, use its root
-instead.
+Extract `pixora-dusk-icons.tar.gz` with your archive manager or run
+`tar -xzf pixora-dusk-icons.tar.gz`. Open the extracted `pixora-dusk-icons/`
+folder. If you have the desktop archive or source checkout, open its root.
+You can [install manually](#manual-installation) or use a launcher below.
 
 For a graphical installation, run **Pixora-Icons.sh** from the extracted
 directory. It uses KDialog or Zenity, confirms the destination and starts
@@ -21,8 +22,31 @@ all three themes. You can then remove the extracted directory. Choose **1**
 to link the themes if you intend to keep the source directory in place.
 
 The installer writes only to `${XDG_DATA_HOME:-$HOME/.local/share}/icons/`.
-You can also copy the three directories there manually, preserving symlinks.
-No administrator access, Plasma installation or Theme Manager is required.
+
+## Manual installation
+
+You only need a file manager. No scripts, administrator access, Plasma
+installation or Theme Manager are required.
+
+1. In Dolphin, press **Ctrl+L**, enter `~/.local/share/icons/` and press
+   **Enter**. Create missing folders if needed. **Ctrl+H** shows hidden
+   folders such as `.local`. If you set `XDG_DATA_HOME`, use its `icons/`
+   folder instead.
+2. If `pixora`, `pixora-dark` or `pixora-accent` already exists there,
+   move the existing folders or links to a separate backup folder first.
+   Keep any custom overrides. Avoid merging two versions.
+3. Copy **pixora**, **pixora-dark** and **pixora-accent** together from
+   the extracted folder into `icons/`. Preserve symbolic links. The three
+   names must sit directly inside `icons/`, with no enclosing archive folder.
+4. Open `pixora/index.theme` and check that `pixora-dark/scalable/` shows
+   the same drawings as `pixora/scalable/`. If it is broken, extract again
+   with a tool that preserves Linux links and copy all three folders together.
+5. Reopen your desktop settings and [choose a variant](#choose-a-variant).
+   You can now delete the extracted download.
+
+For a manual update, repeat these steps with the new archive. To undo,
+switch to a different icon theme, move the three copies out of `icons/`
+and put your backup back in place. Manual copies have no automatic backup.
 
 ## Restore previous icons
 
@@ -51,7 +75,7 @@ desktop appearance unchanged.
 | Pixora Dark | Uses Breeze Dark and hicolor for missing icons. |
 | Pixora Accent | Folders follow the accent color in KDE Plasma. |
 
-For updates, rerun the installer from a fresh download or update your linked
+For installer updates, rerun the installer from a fresh download or update your linked
 checkout. To uninstall, select a different icon theme, then remove only the
 `pixora`, `pixora-dark` and `pixora-accent` directories or links you installed.
 

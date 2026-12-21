@@ -634,6 +634,10 @@ adds the faces to the selector and leaves existing sensor settings intact.
 
 ## Installation
 
+To install with Dolphin, follow the [manual desktop guide](../docs/manual-desktop.md).
+It covers the icons, Plasma theme, window borders, cursors and wallpapers
+without running a script.
+
 Run from the repository root as your regular user with Python 3.10+.
 For the same desktop components as guided setup, run the following commands
 and activate the global theme only if you want to change your appearance.

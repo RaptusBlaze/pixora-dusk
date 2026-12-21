@@ -142,6 +142,38 @@ class SiteTest(unittest.TestCase):
                        cwd=source, env=env, check=True, capture_output=True)
         self.assertFalse((home / ".local/share/icons").exists())
 
+    def test_manual_installation_from_downloads(self):
+        with tarfile.open(self.output / "pixora-dusk-icons.tar.gz") as bundle:
+            guide = bundle.extractfile("pixora-dusk-icons/README.md").read().decode()
+            self.assertIn("## Manual installation", guide)
+            self.assertIn("~/.local/share/icons/", guide)
+
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            with tarfile.open(self.output / "pixora-dusk.tar.gz") as bundle:
+                bundle.extractall(root, filter="data")
+            source = root / "pixora-dusk"
+            guide = (source / "docs/manual-desktop.md").read_text()
+            data = root / "user data"
+            installed = set()
+            for items, folder in re.findall(r"^\| (.+?) \| `([^`]+/)` \|$", guide, re.M):
+                for item in re.findall(r"`([^`]+)`", items):
+                    dest = data / folder / Path(item).name
+                    self.assertTrue(dest.resolve().is_relative_to(data))
+                    self.assertTrue((source / item).resolve(strict=True).is_relative_to(source))
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    packages.copy_item(source / item, dest)
+                    installed.add(dest.relative_to(data).as_posix())
+            expected = {path for key in packages.DEFAULT_SELECTION for path in packages.COMPONENTS[key]}
+            # The legacy Xcursor link lives outside XDG_DATA_HOME.
+            self.assertEqual(installed, expected - {packages.CURSOR})
+            shutil.rmtree(source)
+            self.assertTrue((data / "icons/pixora-dark/scalable").is_symlink())
+            self.assertTrue((data / "plasma/desktoptheme/pixora-dusk/colors").is_symlink())
+            for link in data.rglob("*"):
+                if link.is_symlink():
+                    self.assertTrue(link.resolve(strict=True).is_relative_to(data), link)
+
     def test_guides_link_to_bundled_files_or_the_matching_commit(self):
         revision = self.manifest["revision"]
         for key in ("full", "extras"):

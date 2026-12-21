@@ -19,6 +19,8 @@ animated cursors and a mountain lake that changes with local time.
 Both links follow the current development build of `main`.
 [Stable releases](https://github.com/RaptusBlaze/pixora-dusk/releases) · [Checksums and installation](docs/downloads.md) · [Preview color schemes](https://raptusblaze.github.io/pixora-dusk/#colors)
 
+**Install without scripts** · [Icons only](docs/install-icons.md#manual-installation) · [KDE Plasma desktop](docs/manual-desktop.md)
+
 <details>
 <summary>Desktop archive, extras, Arch Linux and source</summary>
 
@@ -52,6 +54,10 @@ from the latest `main` build. Extract it and run **Pixora-Icons.sh** in your
 file manager. This uses KDialog or Zenity and the same Bash installer as
 the terminal version. It backs up existing themes and shows an undo command.
 The standalone download needs no Python, KDE theme or Theme Manager.
+
+To install by hand, copy the three theme folders side by side into
+`~/.local/share/icons/`. [Follow the file manager steps](docs/install-icons.md#manual-installation)
+to preserve links and back up existing icons.
 
 For terminal installation with tar, gzip, Bash and GNU coreutils, run
 
@@ -103,6 +109,9 @@ or remove files, choose **Deactivate or uninstall** and select a component.
 ### KDE Plasma desktop
 
 Tested on **Plasma 6.8**. Choose one installation method.
+
+For [manual installation in Dolphin](docs/manual-desktop.md), download
+the desktop archive. It includes the icons and all Plasma theme files.
 
 #### Arch Linux
 

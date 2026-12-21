@@ -19,6 +19,12 @@ The site follows `main`. For a numbered release, use
 [GitHub Releases](https://github.com/RaptusBlaze/pixora-dusk/releases).
 Older releases may offer a different selection of files and features.
 
+## Install without scripts
+
+Use your file manager to [copy just the icons](install-icons.md#manual-installation)
+from the icon archive or [install the Plasma desktop](manual-desktop.md)
+from `pixora-dusk.tar.gz`. Both guides cover backups and removal.
+
 ## Other downloads
 
 - The [desktop archive](https://raptusblaze.github.io/pixora-dusk/pixora-dusk.tar.gz)
