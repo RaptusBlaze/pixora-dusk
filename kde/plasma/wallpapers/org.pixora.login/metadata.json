@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Id": "org.pixora.login",
+        "Name": "Pixora Login",
+        "Name[de]": "Pixora Anmeldung",
+        "Description": "The Pixora lake at sign-in, following local time",
+        "Description[de]": "Der Pixora-See bei der Anmeldung, passend zur Ortszeit",
+        "Icon": "preferences-desktop-wallpaper",
+        "License": "CC-BY-4.0 AND GPL-2.0-or-later"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

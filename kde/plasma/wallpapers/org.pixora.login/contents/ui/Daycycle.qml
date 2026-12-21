@@ -1,0 +1,1 @@
+../../../org.pixora.daycycle/contents/ui/Daycycle.qml
