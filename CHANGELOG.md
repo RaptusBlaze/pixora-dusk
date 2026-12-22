@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.1 · 2026-12-22
+
 - The Theme Manager now uses the selected package and displayed source
   for updates. Batch updates have a separate action. The review shows
   when only a version record changes.
@@ -12,6 +14,8 @@
 - The manager recognizes custom icons over a system installation and
   matching file type rules. Different file type rules can be backed up
   and replaced separately.
+- Centered the coral Delete key and its white cross in Dolphin’s Delete
+  and Empty Trash actions.
 
 ## 0.4.0 · 2026-12-22
 
