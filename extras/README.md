@@ -1,6 +1,6 @@
 # Pixora Dusk extras
 
-[Project](../README.md) · [Kitty](#kitty) · [Powerlevel10k](#powerlevel10k) · [Neovim](#neovim) · [File types](#file-type-icons)
+[Project](../README.md) · [Pear Desktop](#pear-desktop) · [Kitty](#kitty) · [Powerlevel10k](#powerlevel10k) · [Neovim](#neovim) · [File types](#file-type-icons)
 
 With the **extras download**, run the manual steps below from the extracted
 `pixora-dusk-extras` directory. The commands also work from the repository
@@ -12,6 +12,21 @@ From the full download or a checkout, run
 `./scripts/install-global-theme.sh --components kitty,nvim` to install just
 the Kitty palettes and Neovim colors. This saves both components for updates
 and leaves the active terminal and editor settings alone.
+
+## Pear Desktop
+
+The [Pixora Dusk stylesheet](pear-desktop/pixora-dusk.css) pairs a plum
+background with a gold playback bar and mint volume controls. It also
+styles the Compact Sidebar, Synced Lyrics, Precise Volume and Video Toggle
+plugins when enabled. The pixel moon and stars are embedded in the CSS.
+
+In Pear Desktop 3.12.1, choose **Options → Visual Tweaks → Theme → Import
+custom CSS file** and select `pixora-dusk.css`. Keep the file in place.
+Pear stores its path and replaces the list of selected stylesheets on
+import. Select any other CSS files you want to keep in the same dialog.
+Restart Pear if the colors do not update immediately.
+
+To disable the theme, click its path in the same menu and choose **Remove**.
 
 ## Kitty
 

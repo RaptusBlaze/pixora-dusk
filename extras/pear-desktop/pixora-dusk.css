@@ -1,0 +1,301 @@
+/* Pixora Dusk for Pear Desktop · Plum
+   Keep this file in place after importing it in Visual Tweaks → Theme. */
+
+html:root {
+  color-scheme: dark;
+  --dusk-night: #191621;
+  --dusk-plum: #211e29;
+  --dusk-panel: #2d2936;
+  --dusk-hover: #373042;
+  --dusk-line: #51485b;
+  --dusk-ink: #f5ecdf;
+  --dusk-muted: #b6abc3;
+  --dusk-gold: #fbb954;
+  --dusk-sun: #ffdc8b;
+  --dusk-mint: #70dacf;
+  --dusk-sky: #8fd3ff;
+  --dusk-lilac: #cdaafc;
+
+  --yt-spec-base-background: var(--dusk-plum) !important;
+  --yt-spec-raised-background: var(--dusk-panel) !important;
+  --yt-spec-menu-background: var(--dusk-panel) !important;
+  --yt-spec-general-background-a: var(--dusk-plum) !important;
+  --yt-spec-general-background-b: var(--dusk-panel) !important;
+  --yt-spec-general-background-c: var(--dusk-night) !important;
+  --yt-spec-text-primary: var(--dusk-ink) !important;
+  --yt-spec-text-secondary: var(--dusk-muted) !important;
+  --yt-spec-text-primary-inverse: var(--dusk-night) !important;
+  --yt-spec-icon-active: var(--dusk-gold) !important;
+  --yt-spec-call-to-action: var(--dusk-sky) !important;
+  --yt-spec-brand-button-background: var(--dusk-gold) !important;
+  --yt-spec-brand-button-text: var(--dusk-night) !important;
+
+  --ytmusic-color-black1: var(--dusk-plum) !important;
+  --ytmusic-color-black2: var(--dusk-night) !important;
+  --ytmusic-color-black3: var(--dusk-panel) !important;
+  --ytmusic-color-black4: var(--dusk-hover) !important;
+  --ytmusic-color-white1: var(--dusk-ink) !important;
+  --ytmusic-color-white2: #e3d9cf !important;
+  --ytmusic-color-white3: var(--dusk-muted) !important;
+  --ytmusic-color-grey5: var(--dusk-muted) !important;
+  --ytmusic-general-background: var(--dusk-plum) !important;
+  --ytmusic-general-background-c: var(--dusk-night) !important;
+  --ytmusic-background: var(--dusk-plum) !important;
+  --ytmusic-nav-bar: var(--dusk-night) !important;
+  --ytmusic-search-background: var(--dusk-panel) !important;
+  --ytmusic-player-bar-background: var(--dusk-night) !important;
+  --ytmusic-menu-popup-background: var(--dusk-panel) !important;
+  --ytmusic-menu-item-hover-background-color: var(--dusk-hover) !important;
+  --ytmusic-text-primary: var(--dusk-ink) !important;
+  --ytmusic-text-secondary: var(--dusk-muted) !important;
+  --ytmusic-text-primary-inverse: var(--dusk-night) !important;
+  --ytmusic-brand-red: var(--dusk-gold) !important;
+  --ytmusic-brand-light-red: var(--dusk-sun) !important;
+  --ytmusic-setting-item-toggle-active: var(--dusk-mint) !important;
+}
+
+html, body, ytmusic-app, ytmusic-app-layout, ytmusic-settings-page {
+  background-color: var(--dusk-plum) !important;
+  color: var(--dusk-ink) !important;
+  scrollbar-color: var(--dusk-line) var(--dusk-night);
+  accent-color: var(--dusk-gold);
+  caret-color: var(--dusk-sky);
+}
+
+::selection {
+  color: #fff1cd;
+  background: #365982;
+}
+
+/* Inherit the ring color on inner buttons, including yt-icon-button's button. */
+ytmusic-app :focus-visible,
+ytmusic-search-box .search-box:has(> input:focus),
+.video-toggle-custom-mode .video-switch-button:has(> input:focus-visible) {
+  outline: 2px solid var(--dusk-focus, var(--dusk-sky)) !important;
+  outline-offset: -3px;
+}
+
+/* A small pixel moon and stars in the empty sky behind the shelves.
+   Using a background keeps artwork, text and pointer targets above it. */
+ytmusic-browse-response {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='144' viewBox='0 0 240 72' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffdc8b' d='M195 12h6v1h-3v2h-2v3h-1v5h1v2h2v2h3v1h5v-1h2v-2h1v3h-2v2h-3v1h-9v-1h-3v-2h-2v-3h-1v-7h1v-2h2v-2h3z'/%3E%3Cpath fill='%23fbb954' d='M190 24h1v2h2v2h3v1h9v1h-1v1h-9v-1h-3v-2h-2z'/%3E%3Cpath fill='%23cdaafc' d='M153 15h1v2h2v1h-2v2h-1v-2h-2v-1h2zM224 39h1v1h1v1h-1v1h-1v-1h-1v-1h1zM96 35h1v1h-1zM177 46h1v1h-1zM213 8h1v1h-1z'/%3E%3Cpath fill='%238fd3ff' d='M119 10h1v1h-1zM138 42h1v1h-1zM185 8h1v1h-1zM232 19h1v1h-1zM111 22h1v1h-1zM168 29h1v1h-1z'/%3E%3C/svg%3E") right top no-repeat,
+    radial-gradient(ellipse 75% 290px at 85% 0, #44344f, transparent) no-repeat,
+    var(--dusk-plum) !important;
+}
+
+@media (max-width: 700px) {
+  ytmusic-browse-response {
+    background: linear-gradient(#382e43, var(--dusk-plum) 160px) no-repeat var(--dusk-plum) !important;
+  }
+}
+
+/* Home and playlists share a tiled gradient over the page artwork. Fade the
+   artwork once and leave the separate player and carousel overlays alone. */
+ytmusic-browse-response > #background.immersive-background {
+  mask-image: linear-gradient(#0006, transparent min(32vh, 300px, 100%)) !important;
+}
+
+ytmusic-browse-response > .background-gradient {
+  background: transparent !important;
+}
+
+/* Synced Lyrics applies its viewport-sized .description rule outside lyrics too. */
+ytmusic-browse-response:is([is-playlist-detail-page], [page-type="MUSIC_PAGE_TYPE_PLAYLIST"])
+  #header-description ytmusic-description-shelf-renderer .description {
+  font-size: 1.4rem !important;
+  line-height: var(--ytmusic-body-line-height, 1.4) !important;
+  text-align: inherit !important;
+}
+
+/* Navigation, compact guide and search */
+ytmusic-nav-bar, #nav-bar-background, #mini-guide-background,
+#guide-wrapper, ytmusic-guide-renderer {
+  background: var(--dusk-night) !important;
+  border-color: var(--dusk-hover) !important;
+}
+
+ytmusic-guide-entry-renderer:hover,
+ytmusic-responsive-list-item-renderer:hover,
+ytmusic-player-queue-item:hover {
+  background-color: var(--dusk-hover) !important;
+}
+
+ytmusic-guide-entry-renderer:is([active], [selected]),
+ytmusic-player-queue-item:is([selected], [play-button-state="playing"]),
+ytmusic-responsive-list-item-renderer[play-button-state="playing"] {
+  background-color: #3e3546 !important;
+  box-shadow: inset 3px 0 var(--dusk-gold) !important;
+}
+
+ytmusic-guide-entry-renderer:is([active], [selected]) :is(yt-icon, .title),
+ytmusic-player-queue-item:is([selected], [play-button-state="playing"]) .song-title {
+  color: var(--dusk-sun) !important;
+}
+
+ytmusic-search-box .search-box {
+  background: var(--dusk-panel) !important;
+  border-color: var(--dusk-line) !important;
+  border-radius: 8px !important;
+}
+
+/* Only the text field borrows the outer ring. Keep the clear button independent. */
+ytmusic-search-box .search-box > input:focus {
+  outline: none !important;
+}
+
+ytmusic-search-box input {
+  color: var(--dusk-ink) !important;
+  background: transparent !important;
+}
+
+ytmusic-search-box input::placeholder,
+yt-formatted-string:is(.subtitle, .byline), ytmusic-player-bar .time-info {
+  color: var(--dusk-muted) !important;
+}
+
+ytmusic-chip-cloud-chip-renderer a {
+  background: var(--dusk-hover) !important;
+  color: var(--dusk-ink) !important;
+  border-radius: 6px !important;
+}
+
+ytmusic-chip-cloud-chip-renderer a :is(.text, yt-icon) {
+  color: inherit !important;
+}
+
+ytmusic-chip-cloud-chip-renderer:is([is-selected], [selected], .iron-selected) a,
+ytmusic-chip-cloud-chip-renderer a[aria-selected="true"],
+ytmusic-av-toggle:not([toggle-disabled]) .av-toggle button[aria-pressed="true"]:enabled {
+  background: var(--dusk-gold) !important;
+  color: var(--dusk-night) !important;
+  --dusk-focus: var(--dusk-night);
+}
+
+/* Player and queue */
+ytmusic-player-page, .background-gradient.ytmusic-player-page {
+  background: radial-gradient(ellipse at 25% 35%, #382e43, var(--dusk-plum) 70%) !important;
+}
+
+ytmusic-player-page tp-yt-paper-tabs {
+  --paper-tabs-selection-bar-color: var(--dusk-gold) !important;
+}
+
+ytmusic-player-page tp-yt-paper-tab.iron-selected {
+  color: var(--dusk-gold) !important;
+}
+
+/* Native song/video switch. Let Pear control availability and visibility. */
+ytmusic-av-toggle .av-toggle {
+  background: var(--dusk-night) !important;
+}
+
+ytmusic-av-toggle .av-toggle button {
+  background: transparent !important;
+  color: var(--dusk-muted) !important;
+  border-radius: 999px;
+}
+
+ytmusic-av-toggle:not([toggle-disabled]) .av-toggle button[aria-pressed="false"]:enabled:hover {
+  background: var(--dusk-hover) !important;
+  color: var(--dusk-ink) !important;
+}
+
+ytmusic-player-bar, #player-bar-background {
+  background: var(--dusk-night) !important;
+  border-color: var(--dusk-line) !important;
+}
+
+ytmusic-player-bar .title {
+  color: var(--dusk-ink) !important;
+}
+
+ytmusic-player-bar .byline, ytmusic-player-bar .byline a,
+ytmusic-player-bar [aria-pressed="true"],
+ytmusic-player-bar[shuffle-on] :is(.shuffle, .expand-shuffle),
+ytmusic-player-bar:is([repeat-mode="ALL"], [repeat-mode="ONE"]) .repeat {
+  color: var(--dusk-mint) !important;
+  --iron-icon-fill-color: var(--dusk-mint) !important;
+}
+
+ytmusic-player-bar #play-pause-button {
+  --dusk-focus: var(--dusk-night);
+  background: var(--dusk-gold) !important;
+  border-radius: 50%;
+  box-shadow: 0 2px 0 #cd683d;
+  color: var(--dusk-night) !important;
+  --iron-icon-fill-color: var(--dusk-night) !important;
+}
+
+ytmusic-player-bar #play-pause-button:hover {
+  background: var(--dusk-sun) !important;
+}
+
+ytmusic-player-bar #play-pause-button :is(yt-icon, svg) {
+  color: var(--dusk-night) !important;
+  fill: currentColor !important;
+}
+
+ytmusic-player-bar :is(#progress-bar, #volume-slider, #expand-volume-slider) {
+  --dusk-slider: var(--dusk-gold);
+  --paper-slider-active-color: var(--dusk-slider) !important;
+  --paper-slider-knob-color: var(--dusk-slider) !important;
+  --paper-slider-knob-start-color: var(--dusk-slider) !important;
+  --paper-slider-knob-start-border-color: var(--dusk-slider) !important;
+  --paper-slider-container-color: var(--dusk-hover) !important;
+  --paper-slider-secondary-color: var(--dusk-line) !important;
+}
+
+ytmusic-player-bar :is(#volume-slider, #expand-volume-slider) {
+  --dusk-slider: var(--dusk-mint);
+}
+
+ytmusic-player-bar #progress-bar #primaryProgress {
+  background: repeating-linear-gradient(90deg, var(--dusk-gold) 0 11px, #cd683d 11px 12px) !important;
+}
+
+/* Pear plugins keep their own positioning, timing and visibility. */
+#synced-lyrics-container {
+  --glow-color: #fbb95455;
+  --lyrics-inactive-opacity: .68;
+  color: var(--dusk-ink);
+}
+
+#synced-lyrics-container .current .text-lyrics {
+  color: var(--dusk-sun) !important;
+}
+
+#synced-lyrics-container .lyrics-picker {
+  color: var(--dusk-lilac);
+}
+
+/* Precise Volume inserts an empty, padded span before the first change. */
+#volumeHud:not(:empty) {
+  color: var(--dusk-mint) !important;
+  background: #191621eb;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-toggle-custom-mode .video-switch-button {
+  color: var(--dusk-ink) !important;
+  background: var(--dusk-night) !important;
+}
+
+.video-toggle-custom-mode .video-switch-button-checkbox + .video-switch-button-label::before {
+  background: #365982 !important;
+}
+
+/* Popovers and dialogs */
+ytmusic-search-box #suggestion-list, ytmusic-search-suggestions-section,
+ytmusic-menu-popup-renderer, tp-yt-paper-listbox, tp-yt-paper-dialog,
+ytmusic-playlist-form, tp-yt-paper-toast {
+  background: var(--dusk-panel) !important;
+  color: var(--dusk-ink) !important;
+  border-color: var(--dusk-line) !important;
+}
+
+ytmusic-menu-service-item-renderer:hover, ytmusic-menu-navigation-item-renderer:hover,
+ytmusic-search-suggestion:hover, tp-yt-paper-item:hover {
+  background-color: var(--dusk-hover) !important;
+}
