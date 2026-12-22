@@ -229,4 +229,54 @@
     <sub-class-of type="text/plain"/>
     <glob pattern=".gitignore"/>
   </mime-type>
+  <mime-type type="text/x-git-attributes">
+    <comment>Git attributes</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".gitattributes"/>
+  </mime-type>
+  <mime-type type="text/x-git-modules">
+    <comment>Git submodule configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".gitmodules"/>
+  </mime-type>
+  <mime-type type="text/x-git-config">
+    <comment>Git configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".gitconfig"/>
+  </mime-type>
+  <mime-type type="text/x-editorconfig">
+    <comment>EditorConfig settings</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".editorconfig"/>
+  </mime-type>
+  <mime-type type="application/x-tsconfig">
+    <comment>TypeScript configuration</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="tsconfig.json"/>
+  </mime-type>
+  <mime-type type="application/x-jsconfig">
+    <comment>JavaScript configuration</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="jsconfig.json"/>
+  </mime-type>
+  <mime-type type="text/x-npmrc">
+    <comment>npm configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".npmrc"/>
+  </mime-type>
+  <mime-type type="text/x-prettierrc">
+    <comment>Prettier configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".prettierrc"/>
+  </mime-type>
+  <mime-type type="application/x-eslintrc">
+    <comment>ESLint configuration</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern=".eslintrc.json"/>
+  </mime-type>
+  <mime-type type="application/x-clang-format">
+    <comment>Clang formatting rules</comment>
+    <sub-class-of type="application/yaml"/>
+    <glob pattern=".clang-format"/>
+  </mime-type>
 </mime-info>

@@ -185,11 +185,14 @@ Project files get distinct icons by filename. For example, Dolphin recognizes `g
 | Project | Recognized filenames |
 |---|---|
 | Rust | `Cargo.toml`, `Cargo.lock` |
-| JavaScript | `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` |
+| JavaScript and TypeScript | `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `.npmrc`, `jsconfig.json`, `tsconfig.json` |
 | Python | `pyproject.toml`, `requirements.txt`, `Pipfile`, `uv.lock`, `tox.ini` |
 | Go | `go.mod`, `go.sum` |
-| Git | `.gitignore` |
+| Git | `.gitignore`, `.gitattributes`, `.gitmodules`, `.gitconfig` |
+| Editors, formatters and linters | `.editorconfig`, `.prettierrc`, `.eslintrc.json`, `.clang-format` |
 | GitLab, Docker and Ansible | `.gitlab-ci.yml`, `.dockerignore`, `ansible.cfg` |
 | Nix | `flake.nix`, `flake.lock` |
+
+VS Code workspaces (`*.code-workspace`) use the system MIME type `application/x-code-workspace`.
 
 To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
