@@ -17,8 +17,13 @@ class CursorTest(unittest.TestCase):
         binary = THEME / "cursors"
         names = {p.name for p in svg.iterdir()}
         self.assertEqual(names, {p.name for p in binary.iterdir()})
-        self.assertTrue({"default", "left_ptr", "text", "pointer", "grab",
-                         "grabbing", "wait", "progress", "move"} <= names)
+        shapes = set("""
+            default context-menu help pointer progress wait cell crosshair text vertical-text
+            alias copy move no-drop not-allowed grab grabbing e-resize n-resize ne-resize
+            nw-resize s-resize se-resize sw-resize w-resize ew-resize ns-resize nesw-resize
+            nwse-resize col-resize row-resize all-scroll zoom-in zoom-out dnd-ask all-resize
+        """.split())
+        self.assertEqual(shapes - names, set())
         for name in names:
             with self.subTest(name=name):
                 for folder in (svg, binary):
@@ -27,6 +32,20 @@ class CursorTest(unittest.TestCase):
                     if path.is_symlink():
                         self.assertFalse(path.readlink().is_absolute())
                 self.assertEqual((svg / name).resolve().name, (binary / name).resolve().name)
+
+    def test_cursor_alias_targets(self):
+        for target, aliases in {
+            "default": "left_ptr",
+            "help": "question_arrow left_ptr_help whats_this dnd-ask",
+            "pointer": "hand pointing_hand",
+            "fleur": "all-resize",
+            "crosshair": "cross_reverse diamond_cross cross-reverse diamond-cross",
+            "size_fdiag": "nwse-resize bd_double_arrow ul_angle lr_angle",
+            "size_bdiag": "nesw-resize fd_double_arrow ur_angle ll_angle",
+        }.items():
+            for name in aliases.split():
+                with self.subTest(name=name):
+                    self.assertEqual((THEME / "cursors" / name).resolve(strict=True).name, target)
 
     def test_cursor_frames(self):
         for folder in (THEME / "cursors_scalable").iterdir():

@@ -74,35 +74,43 @@ const hand = grid(
   '....xyaaaaaox',
   '....xxxxxxxxx');
 add('pointer',hand,5,0);
+const cuff = ['....xxxxxxxx','....xyaaaaox','....xxxxxxxx'];
 add('openhand',grid(
+  '',
   '......xx',
-  '...xxxwixxx',
-  '..xwixwixwix',
-  '..xwixwixwix.xx',
-  '..xwixwixwixxwix',
-  '...xwiixiixiwikx',
-  '.xx.xwiiiiiiikx',
-  'xwixxwiiiiiiikx',
-  'xwiixwiiiiiiikx',
-  '.xwiiiiiiiiiikx',
-  '..xwiiiiiiiikx',
-  '...xwiiiiiikx',
-  '....xkkkkkkx',
-  '....xxxxxxxx',
-  '....xyaaaaox',
-  '....xxxxxxxx'));
-add('dnd-move',grid('','','','.....xxxxxx','...xxwixwixxx',
-  '..xwixwixwixix','..xwixwixwixix','..xwkkkkkkkiix','..xxwwwwikxiix',
-  '..xwiiiikxxikx','..xwikiiiiiikx','...xwiiiiiikx',
-  '....xkkkkkkx','....xxxxxxxx','....xyaaaaox','....xxxxxxxx'));
+  '...xxxwwxxx',
+  '..xwwxwixwwx',
+  '..xwixwixwixxx',
+  '..xwixwixwixwix',
+  '..xwiikiiikxwix',
+  '.xxwiiiiiiiiikx',
+  'xwixiiiiiiiiikx',
+  'xwiwiiiiiiiikx',
+  '.xwiiiiiiiiikx',
+  '..xwiiiiiiikx',
+  '...xkkkkkkkx',
+  ...cuff));
+add('dnd-move',grid(
+  '', '', '',
+  '.....xx.xx',
+  '..xxxwwxwwxxx',
+  '.xwwxwixwixwwx',
+  '.xwixwixwixwix',
+  '..xwikiiikiikx',
+  '.xxwiiiiiiiikx',
+  'xwixiiiiiiiikx',
+  'xwiiiiiiiiiikx',
+  '.xkwiiiiiiikx',
+  '..xxkkkkkkkx',
+  ...cuff));
 
 const caret = grid('...xxxx..xxxx','...xwyaxxyawx','...xxxiwwixxx',
   ...Array(10).fill('......xwix'),'...xxxiwwixxx','...xwyaxxyawx','...xxxx..xxxx');
 add('text',caret);
 add('vertical-text',rotate(caret));
-const cross = grid(...Array(5).fill('......xwix'),'.......xx',
+const cross = grid('.......xx',...Array(4).fill('......xwix'),'.......xx',
   'xxxxx......xxxxx','xwiiix.xx.xiiiwx','xkaakx.xx.xkaakx','xxxxx......xxxxx',
-  '.......xx',...Array(5).fill('......xwix'));
+  '.......xx',...Array(4).fill('......xwix'),'.......xx');
 add('crosshair',cross);
 add('cell',stamp(cross,4,4,'..xxxx','..xwix','xxxwixxx','wwwyyiii','kkkaaakk','xxxkaxxx','..xkax','..xxxx'));
 const up = grid('.......xx','......xwwx','.....xwiikx','....xwiiiikx','...xwiiiiiikx','..xwiiiiiikkx',
@@ -130,24 +138,37 @@ const move = grid('.......xx','......xwwx','.....xwiikx','....xwiiiikx','...x.xx
 add('fleur',move);
 add('all-scroll',stamp(move,5,5,'.xxxx.','xwiiix','xiyyax','xiyaax','xkaaox','.xxxx.'));
 
-const sign = grid('.....xxxxxx','...xxwwwwwwxx','..xwrrrrrrrrix','.xwrrooooorrrix',
-  '.xrroxxxxxxorix','xwrrxx....xxorix','xwrrrxx....xorix','xirorrxx...xorix',
-  'xiroxorrxx.xorix','xiroxxorrxxxorix','xiro.xxorrxxorix','.xiroxxxorrroix',
-  '.xirrroooorrrix','..xkiirrrrrrix','...xxkkkkkkxx','.....xxxxxx');
+const sign = grid('.....xxxxxx','...xxwwwwwwxx','..xwrrrrrrrrrx','.xwrrxxxxxxrrrx',
+  '.xwrrrx....xrrx','xwrxrrrx....xrrx','xwrxxrrrx...xrrx','xwrx.xrrrx..xrrx',
+  'xrrx..xrrrx.xrox','xrrx...xrrrxxrox','xrrx....xrrrxrox','.xrrx....xrrrox',
+  '.xrrrxxxxxxrrox','..xrrrrrrrroox','...xxooooooxx','.....xxxxxx');
 add('not-allowed',sign);
 const small = grid('xx','xwx','xwix','xwiix','xwiiix','xwiiiix','xwiiiiix','xwiiiaaax',
   'xwixaaxxx','xix.xaax','xx...xox','......x');
 const badge = (...rows) => stamp(small,7,7,...rows);
-add('no-drop',badge('..xxxxx','.xrrrrrx','xrrxxxrrx','xrrr..xrx','xrxrrrxrx','xrx..rrrx','xrrxxxrrx','.xrrrrrx','..xxxxx'),0,0);
+add('no-drop',badge('..xxxxx','.xrrrrrx','xrrxxxrrx','xrrrxxxrx','xrxrrrxrx','xrxxxrrrx','xrrxxxrrx','.xrooorx','..xxxxx'),0,0);
 add('copy',badge('.xxxxxxx','xwwwwwwwx','xwiioiiix','xwiioiiix','xioooooix','xwiioiiix','xkiioiiix','xkkkkkkkx','.xxxxxxx'),0,0);
 add('alias',badge('...xxxxxx','...xyyaax','....xaiax','..xxaaxax','.xwaax.xx','xwaax','xwix','xkkx','.xx'),0,0);
 add('context-menu',badge('xxxxxxxxx','xwwwwwwwx','xixxxxxix','xiiiiiiix','xixxxxxix','xiiiiiiix','xixxxxxix','xkkkkkkkx','xxxxxxxxx'),0,0);
-add('help',badge('.xxxxxxx','xwyyyyyax','xyaxxxoax','xxx..xaax','...xxaax','..xyaax','...xxx','..xwyax','...xxx'),0,0);
-const lens = grid('...xxxxxx','..xwwwwwix','.xwkkkkkkix','xwkxxxxxxkix','xwkx....xkix','xwkx....xkix',
- 'xwkx....xkix','xwkx....xkix','xwkxxxxxxkix','.xikkkkkkixx','..xiiiiiixyax','...xxxxxx.xyax',
- '...........xyaax','............xyax','.............xox','..............x');
-add('zoom-in',stamp(lens,4,4,'.aa.','yyyy','aaaa','.aa.'),5,5);
-add('zoom-out',stamp(lens,4,5,'yyyy','aaaa'),5,5);
+add('help',stamp(small,8,3,
+  '..xxxx',
+  '.xwyyyx',
+  'xwyyyyax',
+  'xyaxxyax',
+  '.xx.xyax',
+  '...xyax',
+  '..xyax',
+  '..xaax',
+  '...xx',
+  '..xxxx',
+  '..xwyx',
+  '..xaax',
+  '...xx'),0,0);
+const lens = grid('...xxxxxx','..xwwwwwix','.xwiiiiiiix','xwiiiiiiiikx','xwiiiiiiiikx','xwiiiiiiiikx',
+ 'xwiiiiiiiikx','xwiiiiiiiikx','xiiiiiiiiikx','.xiiiiiiikxx','..xkkkkkkxyax','...xxxxxx.xyax',
+ '...........xyax','............xyax','.............xox','..............x');
+add('zoom-in',stamp(lens,3,3,'..oo','..oo','oooooo','oooooo','..oo','..oo'),5,5);
+add('zoom-out',stamp(lens,3,5,'oooooo','oooooo'),5,5);
 const pencil = grid('............xx','...........xwrx','..........xwrrox','.........xwwrox','........xyawxx',
  '.......xyaax','......xyaax','.....xyaax','....xyaax','...xyaax','..xyaax','.xwwkx','.xikx','xkkx','xxx','x');
 add('pencil',pencil,0,15);
@@ -168,7 +189,7 @@ function spinner(base, points, phase, size) {
   return frame;
 }
 const ring = [[6,1],[10,2],[12,6],[10,10],[6,12],[2,10],[1,6],[2,2]];
-const mini = [[10,7],[13,8],[14,11],[13,14],[10,14],[8,13],[7,10],[8,8]];
+const mini = [[10,7],[12,8],[13,10],[12,12],[10,13],[8,12],[7,10],[8,8]];
 for (const [name,points,size,base,hot] of [['wait',ring,3,grid(),7],['progress',mini,2,small,0]]) {
   const frames = Array.from({length:8},(_,i)=>{
     const frame = spinner(base,points,i,size);
@@ -218,25 +239,31 @@ function svg(frame) {
 
 // Common Wayland, Qt, CSS and legacy X11 names, grouped by artwork.
 const aliases = {
-  default: 'arrow left_ptr top_left_arrow wayland-cursor',
+  default: 'arrow left_ptr top_left_arrow op_left_arrow wayland-cursor',
+  center_ptr: 'centre_ptr',
+  'up-arrow': 'up_arrow sb_up_arrow base_arrow_up based_arrow_up',
+  'down-arrow': 'down_arrow sb_down_arrow base_arrow_down based_arrow_down',
+  'left-arrow': 'left_arrow sb_left_arrow',
+  'right-arrow': 'right_arrow sb_right_arrow',
   text: 'xterm ibeam',
-  pointer: 'hand1 hand2 pointing_hand pointing-hand 9d800788f1b08800ae810202380a0822 e29285e634086352946a0e7090d73106',
-  openhand: 'grab open-hand',
-  'dnd-move': 'closedhand closed-hand grabbing dnd-none 4498f0e0c1937ffe01fd06f973665830 9081237383d90e509aa00f00170e968f fcf21c00b30f7e3f83fe0dfd12e71cff',
-  fleur: 'move size_all size-all',
-  size_ver: 'size-ver n-resize s-resize ns-resize sb_v_double_arrow v_double_arrow top_side bottom_side 00008160000006810000408080010102',
-  size_hor: 'size-hor e-resize w-resize ew-resize sb_h_double_arrow h_double_arrow left_side right_side',
-  size_bdiag: 'size-bdiag ne-resize sw-resize nesw-resize top_right_corner bottom_left_corner',
-  size_fdiag: 'size-fdiag nw-resize se-resize nwse-resize top_left_corner bottom_right_corner',
+  pointer: 'hand hand1 hand2 pointing_hand pointing-hand 9d800788f1b08800ae810202380a0822 e29285e634086352946a0e7090d73106',
+  openhand: 'grab open-hand 9141b49c8149039304290b508d208c40',
+  'dnd-move': 'closedhand closed-hand grabbing dnd-none 05e88622050804100c20044008402080 4498f0e0c1937ffe01fd06f973665830 9081237383d90e509aa00f00170e968f fcf21c00b30f7e3f83fe0dfd12e71cff',
+  fleur: 'move size_all size-all all-resize',
+  'all-scroll': 'all_scroll',
+  size_ver: 'size-ver n-resize s-resize ns-resize sb_v_double_arrow v_double_arrow top_side bottom_side 00008160000006810000408080010102 14fef782d02440884392942c11205230',
+  size_hor: 'size-hor e-resize w-resize ew-resize sb_h_double_arrow h_double_arrow left_side right_side 028006030e0e7ebffc7f7070c0600140 2870a09082c103050810ffdffffe0204',
+  size_bdiag: 'size-bdiag ne-resize sw-resize nesw-resize top_right_corner bottom_left_corner fd_double_arrow ur_angle ll_angle fcf1c3c7cd4491d801f1e1c78f100000',
+  size_fdiag: 'size-fdiag nw-resize se-resize nwse-resize top_left_corner bottom_right_corner bd_double_arrow ul_angle lr_angle c7088f0f3e6c8088236ef8e1e3e70000',
   'col-resize': 'split_h',
   'row-resize': 'split_v',
-  crosshair: 'cross tcross',
+  crosshair: 'cross tcross diamond-cross diamond_cross cross-reverse cross_reverse',
   cell: 'plus',
-  wait: 'watch busy',
+  wait: 'watch busy clock',
   progress: 'half-busy left_ptr_watch 00000000000000020006000e7e9ffc3f 08e8e1c95fe2fc01f976f1e063a24ccd 3ecb610c1bf2410f44200f48c40d3599',
   copy: 'dnd-copy 1081e37283d90000800003c07f3ef6bf 6407b0e94181790501fd1e167b474872 b66166c04f8c3109214a4fbd64a50fc8',
   alias: 'link dnd-link 3085a0e285430894940527032f8b26df 640fb0e74195791501fd1ed57b41487f a2a266d0498c3104214a47bd64ab0fc8',
-  help: 'left_ptr_help question_arrow whats_this 5c6cd98b3f3ebcb1f9c7f1c204630408 d9ce0ab605698f320427677b458ad60b',
+  help: 'left_ptr_help question_arrow whats_this dnd-ask 5c6cd98b3f3ebcb1f9c7f1c204630408 d9ce0ab605698f320427677b458ad60b',
   'not-allowed': 'circle crossed_circle forbidden 03b6e0fcb3499374a867c041f52298f0',
   'no-drop': 'dnd-no-drop',
   pencil: 'draft',
