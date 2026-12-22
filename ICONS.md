@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**483 new designs** · **279 aliases**
+**483 new designs** · **280 aliases**
 
 ### Applications
 
@@ -773,7 +773,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | 100% | <a href="pixora/scalable/status/network-wireless-100.svg"><img src="pixora/scalable/status/network-wireless-100.svg" alt="network-wireless-100" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-locked.svg"><img src="pixora/scalable/status/network-wireless-100-locked.svg" alt="network-wireless-100-locked" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-limited.svg"><img src="pixora/scalable/status/network-wireless-100-limited.svg" alt="network-wireless-100-limited" width="48" height="48"></a> |
 
 <details>
-<summary>279 aliases by target</summary>
+<summary>280 aliases by target</summary>
 
 | Artwork | Additional icon names |
 | --- | --- |
@@ -900,6 +900,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`fedora`](pixora/scalable/apps/fedora.svg) | `start-here-fedora` |
 | [`filezilla`](pixora/scalable/apps/filezilla.svg) | `FileZilla` |
 | [`handbrake`](pixora/scalable/apps/handbrake.svg) | `fr.handbrake.ghb` |
+| [`helium`](pixora/scalable/apps/helium.svg) | `helium-browser` |
 | [`hoardenschwein`](pixora/scalable/apps/hoardenschwein.svg) | `hoardenschwein-mini` |
 | [`homerun`](pixora/scalable/apps/homerun.svg) | `homerun-symbolic` |
 | [`internet-web-browser`](pixora/scalable/apps/internet-web-browser.svg) | `globe` |
