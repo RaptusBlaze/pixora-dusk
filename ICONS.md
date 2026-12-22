@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**459 new designs** · **280 aliases**
+**460 new designs** · **280 aliases**
 
 ### Applications
 
@@ -706,21 +706,22 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
   <td align="center" width="160"><a href="pixora/scalable/status/data-error.svg"><img src="pixora/scalable/status/data-error.svg" alt="data-error" width="48" height="48"></a><br>Data error</td>
   <td align="center" width="160"><a href="pixora/scalable/status/dialog-warning.svg"><img src="pixora/scalable/status/dialog-warning.svg" alt="dialog-warning" width="48" height="48"></a><br>Dialog warning</td>
   <td align="center" width="160"><a href="pixora/scalable/status/disk-quota.svg"><img src="pixora/scalable/status/disk-quota.svg" alt="disk-quota" width="48" height="48"></a><br>Disk quota</td>
-  <td align="center" width="160"><a href="pixora/scalable/status/battery-empty.svg"><img src="pixora/scalable/status/battery-empty.svg" alt="battery-empty" width="48" height="48"></a><br>Empty battery</td>
+  <td align="center" width="160"><a href="pixora/scalable/status/emblem-symbolic-link.svg"><img src="pixora/scalable/status/emblem-symbolic-link.svg" alt="emblem-symbolic-link" width="48" height="48"></a><br>Emblem symbolic link</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/status/battery-empty.svg"><img src="pixora/scalable/status/battery-empty.svg" alt="battery-empty" width="48" height="48"></a><br>Empty battery</td>
   <td align="center" width="160"><a href="pixora/scalable/status/battery-empty-charging.svg"><img src="pixora/scalable/status/battery-empty-charging.svg" alt="battery-empty-charging" width="48" height="48"></a><br>Empty battery (charging)</td>
   <td align="center" width="160"><a href="pixora/scalable/status/image-missing.svg"><img src="pixora/scalable/status/image-missing.svg" alt="image-missing" width="48" height="48"></a><br>Image missing</td>
   <td align="center" width="160"><a href="pixora/scalable/status/dialog-information.svg"><img src="pixora/scalable/status/dialog-information.svg" alt="dialog-information" width="48" height="48"></a><br>Information</td>
-  <td align="center" width="160"><a href="pixora/scalable/status/kdeconnect-tray.svg"><img src="pixora/scalable/status/kdeconnect-tray.svg" alt="kdeconnect-tray" width="48" height="48"></a><br>KDE Connect tray</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/status/kdeconnect-tray.svg"><img src="pixora/scalable/status/kdeconnect-tray.svg" alt="kdeconnect-tray" width="48" height="48"></a><br>KDE Connect tray</td>
   <td align="center" width="160"><a href="pixora/scalable/status/mail-tagged.svg"><img src="pixora/scalable/status/mail-tagged.svg" alt="mail-tagged" width="48" height="48"></a><br>Mail tagged</td>
   <td align="center" width="160"><a href="pixora/scalable/status/non-starred.svg"><img src="pixora/scalable/status/non-starred.svg" alt="non-starred" width="48" height="48"></a><br>Not starred</td>
   <td align="center" width="160"><a href="pixora/scalable/status/dialog-password.svg"><img src="pixora/scalable/status/dialog-password.svg" alt="dialog-password" width="48" height="48"></a><br>Password</td>
-  <td align="center" width="160"><a href="pixora/scalable/status/process-working.svg"><img src="pixora/scalable/status/process-working.svg" alt="process-working" width="48" height="48"></a><br>Process working</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/status/process-working.svg"><img src="pixora/scalable/status/process-working.svg" alt="process-working" width="48" height="48"></a><br>Process working</td>
   <td align="center" width="160"><a href="pixora/scalable/status/rating-unrated.svg"><img src="pixora/scalable/status/rating-unrated.svg" alt="rating-unrated" width="48" height="48"></a><br>Rating unrated</td>
   <td align="center" width="160"><a href="pixora/scalable/status/starred.svg"><img src="pixora/scalable/status/starred.svg" alt="starred" width="48" height="48"></a><br>Starred</td>
   <td align="center" width="160"><a href="pixora/scalable/status/temperature-normal.svg"><img src="pixora/scalable/status/temperature-normal.svg" alt="temperature-normal" width="48" height="48"></a><br>Temperature</td>
