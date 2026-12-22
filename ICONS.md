@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**486 new designs** · **283 aliases**
+**488 new designs** · **285 aliases**
 
 ### Applications
 
@@ -238,101 +238,103 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 </tr>
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/object-flip-vertical.svg"><img src="pixora/scalable/actions/object-flip-vertical.svg" alt="object-flip-vertical" width="48" height="48"></a><br>Object flip vertical</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/object-locked.svg"><img src="pixora/scalable/actions/object-locked.svg" alt="object-locked" width="48" height="48"></a><br>Object locked</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/object-rotate-left.svg"><img src="pixora/scalable/actions/object-rotate-left.svg" alt="object-rotate-left" width="48" height="48"></a><br>Object rotate left</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/object-rotate-right.svg"><img src="pixora/scalable/actions/object-rotate-right.svg" alt="object-rotate-right" width="48" height="48"></a><br>Object rotate right</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/office-chart-line.svg"><img src="pixora/scalable/actions/office-chart-line.svg" alt="office-chart-line" width="48" height="48"></a><br>Office chart line</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/object-unlocked.svg"><img src="pixora/scalable/actions/object-unlocked.svg" alt="object-unlocked" width="48" height="48"></a><br>Object unlocked</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/office-chart-line.svg"><img src="pixora/scalable/actions/office-chart-line.svg" alt="office-chart-line" width="48" height="48"></a><br>Office chart line</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/project-open.svg"><img src="pixora/scalable/actions/project-open.svg" alt="project-open" width="48" height="48"></a><br>Open project</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/output_win.svg"><img src="pixora/scalable/actions/output_win.svg" alt="output_win" width="48" height="48"></a><br>Output panel</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/window-pin.svg"><img src="pixora/scalable/actions/window-pin.svg" alt="window-pin" width="48" height="48"></a><br>Pin window</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/pixelate.svg"><img src="pixora/scalable/actions/pixelate.svg" alt="pixelate" width="48" height="48"></a><br>Pixelate</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-presentation.svg"><img src="pixora/scalable/actions/view-presentation.svg" alt="view-presentation" width="48" height="48"></a><br>Presentation</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/question.svg"><img src="pixora/scalable/actions/question.svg" alt="question" width="48" height="48"></a><br>Question</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/quickopen.svg"><img src="pixora/scalable/actions/quickopen.svg" alt="quickopen" width="48" height="48"></a><br>Quick open</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/redeyes.svg"><img src="pixora/scalable/actions/redeyes.svg" alt="redeyes" width="48" height="48"></a><br>Redeyes</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/list-remove.svg"><img src="pixora/scalable/actions/list-remove.svg" alt="list-remove" width="48" height="48"></a><br>Remove</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/bookmark-remove.svg"><img src="pixora/scalable/actions/bookmark-remove.svg" alt="bookmark-remove" width="48" height="48"></a><br>Remove bookmark</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/mail-reply-sender.svg"><img src="pixora/scalable/actions/mail-reply-sender.svg" alt="mail-reply-sender" width="48" height="48"></a><br>Reply to sender</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/tools-report-bug.svg"><img src="pixora/scalable/actions/tools-report-bug.svg" alt="tools-report-bug" width="48" height="48"></a><br>Report a bug</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/restoration.svg"><img src="pixora/scalable/actions/restoration.svg" alt="restoration" width="48" height="48"></a><br>Restoration</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/input-mouse-click-right.svg"><img src="pixora/scalable/actions/input-mouse-click-right.svg" alt="input-mouse-click-right" width="48" height="48"></a><br>Right click</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/document-send.svg"><img src="pixora/scalable/actions/document-send.svg" alt="document-send" width="48" height="48"></a><br>Send</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/document-send-rtl.svg"><img src="pixora/scalable/actions/document-send-rtl.svg" alt="document-send-rtl" width="48" height="48"></a><br>Send (RTL)</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/show-menu.svg"><img src="pixora/scalable/actions/show-menu.svg" alt="show-menu" width="48" height="48"></a><br>Show menu</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/sidebar-collapse-left.svg"><img src="pixora/scalable/actions/sidebar-collapse-left.svg" alt="sidebar-collapse-left" width="48" height="48"></a><br>Sidebar collapse left</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/sidebar-collapse-right.svg"><img src="pixora/scalable/actions/sidebar-collapse-right.svg" alt="sidebar-collapse-right" width="48" height="48"></a><br>Sidebar collapse right</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/sidebar-expand-left.svg"><img src="pixora/scalable/actions/sidebar-expand-left.svg" alt="sidebar-expand-left" width="48" height="48"></a><br>Sidebar expand left</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/sidebar-expand-right.svg"><img src="pixora/scalable/actions/sidebar-expand-right.svg" alt="sidebar-expand-right" width="48" height="48"></a><br>Sidebar expand right</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/face-smile-big.svg"><img src="pixora/scalable/actions/face-smile-big.svg" alt="face-smile-big" width="48" height="48"></a><br>Smile</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-split-top-bottom.svg"><img src="pixora/scalable/actions/view-split-top-bottom.svg" alt="view-split-top-bottom" width="48" height="48"></a><br>Split view horizontally</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/call-start.svg"><img src="pixora/scalable/actions/call-start.svg" alt="call-start" width="48" height="48"></a><br>Start call</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/format-text-superscript.svg"><img src="pixora/scalable/actions/format-text-superscript.svg" alt="format-text-superscript" width="48" height="48"></a><br>Superscript</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/swap-panels.svg"><img src="pixora/scalable/actions/swap-panels.svg" alt="swap-panels" width="48" height="48"></a><br>Swap panels</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/document-swap.svg"><img src="pixora/scalable/actions/document-swap.svg" alt="document-swap" width="48" height="48"></a><br>Switch documents</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/quickopen-class.svg"><img src="pixora/scalable/actions/quickopen-class.svg" alt="quickopen-class" width="48" height="48"></a><br>Symbol outline</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/tag.svg"><img src="pixora/scalable/actions/tag.svg" alt="tag" width="48" height="48"></a><br>Tag</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/tag-people.svg"><img src="pixora/scalable/actions/tag-people.svg" alt="tag-people" width="48" height="48"></a><br>Tag people</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/transform-browse.svg"><img src="pixora/scalable/actions/transform-browse.svg" alt="transform-browse" width="48" height="48"></a><br>Transform browse</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/transform-crop.svg"><img src="pixora/scalable/actions/transform-crop.svg" alt="transform-crop" width="48" height="48"></a><br>Transform crop</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/transform-crop-and-resize.svg"><img src="pixora/scalable/actions/transform-crop-and-resize.svg" alt="transform-crop-and-resize" width="48" height="48"></a><br>Transform crop and resize</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/transform-scale.svg"><img src="pixora/scalable/actions/transform-scale.svg" alt="transform-scale" width="48" height="48"></a><br>Transform scale</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/trash-empty.svg"><img src="pixora/scalable/actions/trash-empty.svg" alt="trash-empty" width="48" height="48"></a><br>Trash empty</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/format-text-uppercase.svg"><img src="pixora/scalable/actions/format-text-uppercase.svg" alt="format-text-uppercase" width="48" height="48"></a><br>Uppercase</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/vcs-branch.svg"><img src="pixora/scalable/actions/vcs-branch.svg" alt="vcs-branch" width="48" height="48"></a><br>VCS branch</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-choose.svg"><img src="pixora/scalable/actions/view-choose.svg" alt="view-choose" width="48" height="48"></a><br>View choose</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-file-columns.svg"><img src="pixora/scalable/actions/view-file-columns.svg" alt="view-file-columns" width="48" height="48"></a><br>View file columns</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-filter.svg"><img src="pixora/scalable/actions/view-filter.svg" alt="view-filter" width="48" height="48"></a><br>View filter</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-fullscreen.svg"><img src="pixora/scalable/actions/view-fullscreen.svg" alt="view-fullscreen" width="48" height="48"></a><br>View fullscreen</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-group.svg"><img src="pixora/scalable/actions/view-group.svg" alt="view-group" width="48" height="48"></a><br>View group</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-hidden.svg"><img src="pixora/scalable/actions/view-hidden.svg" alt="view-hidden" width="48" height="48"></a><br>View hidden</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-left-close.svg"><img src="pixora/scalable/actions/view-left-close.svg" alt="view-left-close" width="48" height="48"></a><br>View left close</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-list-details.svg"><img src="pixora/scalable/actions/view-list-details.svg" alt="view-list-details" width="48" height="48"></a><br>View list details</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-list-icons.svg"><img src="pixora/scalable/actions/view-list-icons.svg" alt="view-list-icons" width="48" height="48"></a><br>View list icons</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-list-tree.svg"><img src="pixora/scalable/actions/view-list-tree.svg" alt="view-list-tree" width="48" height="48"></a><br>View list tree</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-preview.svg"><img src="pixora/scalable/actions/view-preview.svg" alt="view-preview" width="48" height="48"></a><br>View preview</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-process-system.svg"><img src="pixora/scalable/actions/view-process-system.svg" alt="view-process-system" width="48" height="48"></a><br>View process system</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-restore.svg"><img src="pixora/scalable/actions/view-restore.svg" alt="view-restore" width="48" height="48"></a><br>View restore</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-right-close.svg"><img src="pixora/scalable/actions/view-right-close.svg" alt="view-right-close" width="48" height="48"></a><br>View right close</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-sort.svg"><img src="pixora/scalable/actions/view-sort.svg" alt="view-sort" width="48" height="48"></a><br>View sort</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-split-left-right.svg"><img src="pixora/scalable/actions/view-split-left-right.svg" alt="view-split-left-right" width="48" height="48"></a><br>View split left right</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/view-visible.svg"><img src="pixora/scalable/actions/view-visible.svg" alt="view-visible" width="48" height="48"></a><br>View visible</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/window-close.svg"><img src="pixora/scalable/actions/window-close.svg" alt="window-close" width="48" height="48"></a><br>Window close</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/window-colorscheme-menu.svg"><img src="pixora/scalable/actions/window-colorscheme-menu.svg" alt="window-colorscheme-menu" width="48" height="48"></a><br>Window colorscheme menu</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/actions/window-new.svg"><img src="pixora/scalable/actions/window-new.svg" alt="window-new" width="48" height="48"></a><br>Window new</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/zoom.svg"><img src="pixora/scalable/actions/zoom.svg" alt="zoom" width="48" height="48"></a><br>Zoom</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-fit-best.svg"><img src="pixora/scalable/actions/zoom-fit-best.svg" alt="zoom-fit-best" width="48" height="48"></a><br>Zoom fit best</td>
-  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-in.svg"><img src="pixora/scalable/actions/zoom-in.svg" alt="zoom-in" width="48" height="48"></a><br>Zoom in</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-fit-best.svg"><img src="pixora/scalable/actions/zoom-fit-best.svg" alt="zoom-fit-best" width="48" height="48"></a><br>Zoom fit best</td>
+  <td align="center" width="160"><a href="pixora/scalable/actions/zoom-in.svg"><img src="pixora/scalable/actions/zoom-in.svg" alt="zoom-in" width="48" height="48"></a><br>Zoom in</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/zoom-original.svg"><img src="pixora/scalable/actions/zoom-original.svg" alt="zoom-original" width="48" height="48"></a><br>Zoom original</td>
   <td align="center" width="160"><a href="pixora/scalable/actions/zoom-out.svg"><img src="pixora/scalable/actions/zoom-out.svg" alt="zoom-out" width="48" height="48"></a><br>Zoom out</td>
 </tr>
@@ -778,7 +780,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | 100% | <a href="pixora/scalable/status/network-wireless-100.svg"><img src="pixora/scalable/status/network-wireless-100.svg" alt="network-wireless-100" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-locked.svg"><img src="pixora/scalable/status/network-wireless-100-locked.svg" alt="network-wireless-100-locked" width="48" height="48"></a> | <a href="pixora/scalable/status/network-wireless-100-limited.svg"><img src="pixora/scalable/status/network-wireless-100-limited.svg" alt="network-wireless-100-limited" width="48" height="48"></a> |
 
 <details>
-<summary>283 aliases by target</summary>
+<summary>285 aliases by target</summary>
 
 | Artwork | Additional icon names |
 | --- | --- |
@@ -857,6 +859,8 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 | [`media-skip-forward`](pixora/scalable/actions/media-skip-forward.svg) | `media-skip-forward-symbolic` |
 | [`message-new`](pixora/scalable/actions/message-new.svg) | `message-new-symbolic` |
 | [`network-disconnect`](pixora/scalable/actions/network-disconnect.svg) | `network-disconnect-symbolic` |
+| [`object-locked`](pixora/scalable/actions/object-locked.svg) | `object-locked-symbolic` |
+| [`object-unlocked`](pixora/scalable/actions/object-unlocked.svg) | `object-unlocked-symbolic` |
 | [`office-chart-line`](pixora/scalable/actions/office-chart-line.svg) | `office-chart-line-symbolic` |
 | [`output_win`](pixora/scalable/actions/output_win.svg) | `output_win-symbolic` |
 | [`pixelate`](pixora/scalable/actions/pixelate.svg) | `pixelate-symbolic` |
