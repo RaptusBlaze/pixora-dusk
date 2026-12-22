@@ -224,4 +224,9 @@
     <sub-class-of type="application/json"/>
     <glob pattern="flake.lock"/>
   </mime-type>
+  <mime-type type="text/x-git-ignore">
+    <comment>Git ignore patterns</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".gitignore"/>
+  </mime-type>
 </mime-info>

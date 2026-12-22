@@ -188,6 +188,7 @@ Project files get distinct icons by filename. For example, Dolphin recognizes `g
 | JavaScript | `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` |
 | Python | `pyproject.toml`, `requirements.txt`, `Pipfile`, `uv.lock`, `tox.ini` |
 | Go | `go.mod`, `go.sum` |
+| Git | `.gitignore` |
 | GitLab, Docker and Ansible | `.gitlab-ci.yml`, `.dockerignore`, `ansible.cfg` |
 | Nix | `flake.nix`, `flake.lock` |
 

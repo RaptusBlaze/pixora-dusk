@@ -70,6 +70,7 @@ LABELS = {
     "text-x-ansible-cfg": "ansible.cfg",
     "text-x-flake-nix": "flake.nix",
     "application-x-flake-lock": "flake.lock",
+    "text-x-git-ignore": ".gitignore",
     "application-pkix-cert": "Certificate (CER / CRT)",
     "application-vnd.flatpak.repo": "Flatpak repository",
     "application-vnd.flatpak.ref": "Flatpak reference",
