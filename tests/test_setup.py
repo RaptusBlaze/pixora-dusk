@@ -91,6 +91,8 @@ class SetupTest(unittest.TestCase):
         marker.write_text("custom")
         plan = actions.build("setup", keys=["icons"])
         self.assertIn(str(dark), plan.errors)
+        item = next(i for i in plan.files if i.path == dark)
+        self.assertEqual((item.action, item.reason), ("blocked", "overlay"))
         with self.assertRaises(RuntimeError):
             actions.execute(plan)
         self.assertEqual(marker.read_text(), "custom")
@@ -100,6 +102,34 @@ class SetupTest(unittest.TestCase):
         self.setup_components("icons")
         self.assertTrue(dark.is_symlink())
         self.assertNotIn("icons/pixora-dark", theme.packages().entries)
+
+    def test_incomplete_managed_theme_is_not_an_overlay(self):
+        manager = theme.packages()
+        name = "icons/pixora-dark"
+        path = manager.destination(name)
+        path.mkdir(parents=True)
+        index = path / "index.theme"
+        index.write_text("[Icon Theme]")
+        manager.record_created(name)
+        index.unlink()
+        item = manager.inspect(name, copy_icon=True)
+        self.assertEqual((item.action, item.reason), ("blocked", "incomplete_theme"))
+
+    def test_blocked_components_include_shared_assets_and_dependents(self):
+        manager = theme.packages()
+        keys = ("plasma", "wallpapers", "kitty", "nvim", "lazyvim")
+        for name, blocked in (("wallpapers/PixoraDusk", ("plasma", "wallpapers")),
+                              (packages.NVIM, ("nvim", "lazyvim")),
+                              (packages.LAZYVIM, ("lazyvim",))):
+            with self.subTest(asset=name):
+                path = manager.destination(name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to(self.home / "other")
+                items = manager.install_plan(components=keys)
+                self.assertEqual(packages.blocked_components(keys, items), blocked)
+                self.assertFalse(packages.blocked_components(("kitty",), items))
+                path.unlink()
+        self.assertFalse(packages.blocked_components(keys, manager.install_plan(components=keys)))
 
     def test_independent_groups_and_shared_assets(self):
         self.setup_components("plasma", "wallpapers", "kitty")
@@ -177,7 +207,8 @@ class SetupTest(unittest.TestCase):
     def test_checkout_inside_destination_is_blocked(self):
         dest = self.data / "icons/pixora"
         with patch.object(packages, "ROOT", dest / "repo"):
-            self.assertEqual(theme.packages().inspect("icons/pixora", copy_icon=True).action, "blocked")
+            item = theme.packages().inspect("icons/pixora", copy_icon=True)
+            self.assertEqual((item.action, item.reason), ("blocked", "location"))
 
     def test_lazyvim_requires_layout_and_selects_neovim(self):
         plan = actions.build("setup", keys=["lazyvim"])
@@ -191,6 +222,77 @@ class SetupTest(unittest.TestCase):
         self.assertTrue(theme.packages().destination(packages.LAZYVIM).is_file())
         self.assertTrue((self.data / packages.NVIM).is_file())
         self.assertFalse((self.data / "plasma").exists())
+
+    def test_matching_external_mime_rules_stay_unmanaged(self):
+        originals = {}
+        for name in packages.MIME_FILES:
+            path = self.data / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(packages.package_source(name), path)
+            originals[path] = path.stat().st_ino, path.read_bytes()
+        with patch.object(shutil, "which", return_value=None), \
+             patch.object(packages.Packages, "update_mime") as refresh:
+            for mode in ("update", "repair", "reinstall"):
+                with self.subTest(mode=mode):
+                    plan = actions.build("setup", keys=["mime"], mode=mode)
+                    self.assertFalse(plan.errors)
+                    self.assertEqual({i.name: i.action for i in plan.files},
+                                     dict.fromkeys(packages.MIME_FILES, "same"))
+                    self.assertIsNone(actions.execute(plan))
+                    self.assertFalse(theme.packages().entries)
+            manager = theme.packages()
+            manager.remove(manager.removal_plan(legacy=True))
+            refresh.assert_not_called()
+        for path, original in originals.items():
+            self.assertEqual((path.stat().st_ino, path.read_bytes()), original)
+
+    def test_mime_rule_conflicts_protect_links_edits_and_foreign_files(self):
+        manager = theme.packages()
+        name = packages.MIME_FILES[0]
+        path = manager.destination(name)
+        path.parent.mkdir(parents=True)
+
+        def assert_blocked(reason):
+            item = manager.inspect(name)
+            self.assertEqual((item.action, item.reason), ("blocked", reason))
+
+        path.symlink_to(packages.package_source(name))
+        assert_blocked("link")
+        path.unlink()
+        path.mkdir()
+        assert_blocked("occupied")
+        path.rmdir()
+        path.write_text("local rule")
+        assert_blocked("external")
+        manager.record_created(name)
+        # An edit remains protected even if the new content matches the source.
+        path.write_bytes(packages.package_source(name).read_bytes())
+        for mode in ("update", "repair", "reinstall"):
+            plan = actions.build("setup", keys=["mime"], mode=mode)
+            item = next(i for i in plan.files if i.path == path)
+            self.assertEqual((item.action, item.reason), ("blocked", "edited"))
+            with self.assertRaises(RuntimeError):
+                actions.execute(plan)
+        self.assertFalse((self.data / packages.MIME_FILES[1]).exists())
+
+    def test_external_mime_match_is_specific_to_the_selected_source(self):
+        manager = theme.packages()
+        name = packages.MIME_FILES[0]
+        path = manager.destination(name)
+        path.parent.mkdir(parents=True)
+        shutil.copyfile(packages.package_source(name), path)
+        self.assertEqual(manager.inspect(name).action, "same")
+        manager.source = self.home / "download"
+        self.assertEqual(manager.inspect(name).reason, "source")
+        source = manager.asset(name)
+        source.parent.mkdir(parents=True)
+        source.write_text("different online rule")
+        item = manager.inspect(name)
+        self.assertEqual((item.action, item.reason), ("blocked", "external"))
+        with self.assertRaises(RuntimeError):
+            manager.install([item], update=True)
+        self.assertEqual(path.read_bytes(), packages.package_source(name).read_bytes())
+        self.assertFalse(self.state.exists())
 
     def test_mime_rebuild_and_failure_rollback(self):
         with patch.object(shutil, "which", return_value=None):

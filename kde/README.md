@@ -90,10 +90,12 @@ Pixora plans an installation or update for the selected components.
 Unchecking a component keeps its files. **Deactivate or uninstall** opens
 **Packages** without saving pending choices. Select a component to review
 restoring its previous settings or removing its files. To **Repair** or **Reinstall**
-a component, select it under **Packages → Details and actions**.
-Existing icon links to this checkout are kept. A directory containing only local icon overrides blocks
-replacement. Deselect icons to leave it alone or use the
-[standalone installer](../docs/install-icons.md) to back it up.
+a component, select it under **Packages → Details**.
+Existing icon links to this checkout are kept. If you have local icon
+overrides, **Continue without Icons** lets you review the other components.
+Confirming saves the reduced selection for future updates. To replace the
+whole icon folder and back up your overrides, use the
+[standalone installer](../docs/install-icons.md).
 
 Choose **Review selection** to check destinations and estimated space for
 new files and backups. Missing tools for later activation are listed separately.
@@ -103,7 +105,7 @@ match, **Save selection** records your choices.
 The installer checks the preview again before changing any packages.
 The completion page offers activation review for supported components,
 System Settings when available, and **Later**. You can also open
-**Packages → Activate selection** at any time.
+**Packages → More actions → Activate selection** at any time.
 
 Selecting **LazyVim** also selects Neovim and enables Pixora on the next
 start of a compatible LazyVim configuration. **Register file types** updates
@@ -112,14 +114,17 @@ and a profile. Use the Kitty and Extras pages to enable them.
 
 ### Review and apply
 
-**Packages** shows one row per component with its status and versions.
-Double-click a row to inspect files and missing tools. **Update locally**
-uses your saved selection and the files in this checkout. **Online updates**
-offers [stable and development builds](../docs/maintenance.md).
-Open **More actions** for backups, [Diagnostics and repair](../docs/diagnostics.md)
-and [uninstallation](#uninstall-local-packages).
+**Packages** compares each installed component with the source above the list.
+Select a row to install or update that component. Double-click to inspect files
+and missing tools. Batch updates [keep your local changes](../docs/maintenance.md#keep-your-changes)
+and show which components they skip. **Online updates** offers
+[stable and development builds](../docs/maintenance.md). After checking, you
+can switch between local and online files under **Source**.
+Open **More actions** to update the saved selection locally, manage backups,
+run [Diagnostics and repair](../docs/diagnostics.md) or
+[uninstall local packages](#uninstall-local-packages).
 
-Choose **Activate selection** to review desktop changes for the selected
+Choose **More actions → Activate selection** to review desktop changes for the selected
 components. The panel layout and login screen stay unchanged.
 Some settings take effect at the next login.
 

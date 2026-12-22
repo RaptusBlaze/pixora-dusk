@@ -110,6 +110,13 @@ def component_selection(names):
     return tuple(n for n in COMPONENTS if n in selected)
 
 
+def blocked_components(keys, items):
+    """Keep groups intact, including shared files and LazyVim's Neovim dependency."""
+    blocked = {item.name for item in items if item.action == "blocked"}
+    return tuple(key for key in keys if any(blocked.intersection(COMPONENTS[required])
+                                           for required in component_selection((key,))))
+
+
 def file_digest(content):
     return hashlib.sha256(b".\0F" + hashlib.sha256(content).digest()).hexdigest()
 
@@ -167,6 +174,7 @@ class Item:
     new: str | None = None
     backup: Path | None = None
     build: dict | None = None
+    reason: str = ""
 
 
 def copy_item(source, dest):
@@ -297,7 +305,7 @@ class Packages:
     def inspect(self, name, *, copy_icon=False):
         path = self.destination(name)
         if not self.safe_parent(name, path):
-            return Item(name, path, "blocked", None)
+            return Item(name, path, "blocked", None, reason="location")
         old = digest(path)
         if name == CURSOR and self.shared_cursor_path():
             # The real package already covers this path. A second swap would
@@ -320,7 +328,7 @@ class Packages:
                 action = "replace"
             else:
                 action = "blocked"
-            return Item(name, path, action, old, new)
+            return Item(name, path, action, old, new, reason="launcher" if action == "blocked" else "")
         # A link into the temporary AppImage mount would break on exit.
         if runtime.IMAGE and name in ICON_FILES:
             copy_icon = True
@@ -329,8 +337,9 @@ class Packages:
             same = path.is_symlink() and os.readlink(path) == str(target)
             if self.source != ROOT and name in ICON_FILES:
                 same = False
-            action = "same" if same else "blocked" if old else "add"
-            return Item(name, path, action, old)
+            if old and not same:
+                return Item(name, path, "blocked", old, reason="link" if path.is_symlink() else "occupied")
+            return Item(name, path, "same" if same else "add", old)
         if name in kvantum.STYLES:
             # Hash the expected two-file directory without writing during review.
             expected = hashlib.sha256(b".\0D")
@@ -340,18 +349,30 @@ class Packages:
             action = "add" if not old else "same" if old == new else "blocked"
             if action == "blocked" and self.managed(name, path) and old == self.entries[name]["digest"]:
                 action = "replace"
+            if action == "blocked":
+                reason = "link" if path.is_symlink() else "custom_style"
+                return Item(name, path, action, old, new, reason=reason)
             return Item(name, path, action, old, new)
         source = self.asset(name)
         new = digest(source)
-        if not new or path.is_symlink() or (old and path.is_dir() != source.is_dir()):
-            action = "blocked"
-        elif name in ICON_FILES and old and not (path / "index.theme").is_file():
+        if not new:
+            return Item(name, path, "blocked", old, reason="source")
+        if path.is_symlink():
+            return Item(name, path, "blocked", old, new, reason="link")
+        if old and path.is_dir() != source.is_dir():
+            return Item(name, path, "blocked", old, reason="occupied")
+        if name in ICON_FILES and old and not (path / "index.theme").is_file():
             # A local per-icon overlay must never be replaced by a whole theme.
-            action = "blocked"
-        elif name in (LAZYVIM, P10K, LAUNCHER_ICON, *MIME_FILES) and old and (
+            reason = "incomplete_theme" if name in self.entries else "overlay"
+            return Item(name, path, "blocked", old, new, reason=reason)
+        if name in MIME_FILES and name not in self.entries and old == new:
+            # An independently installed, identical rule needs no write or ownership transfer.
+            return Item(name, path, "same", old, new)
+        if name in (LAZYVIM, P10K, LAUNCHER_ICON, *MIME_FILES) and old and (
                 not self.managed(name, path) or old != self.entries[name]["digest"]):
-            action = "blocked"
-        elif not old:
+            reason = "edited" if self.managed(name, path) else "external"
+            return Item(name, path, "blocked", old, new, reason=reason)
+        if not old:
             action = "add"
         elif old == new:
             action = "same"
@@ -363,6 +384,20 @@ class Packages:
         return (self.source == ROOT and item.action == "replace" and self.managed(item.name, item.path)
                 and self.entries[item.name]["digest"] == item.old
                 and bool((self.entries[item.name].get("build") or {}).get("channel")))
+
+    def records_version(self, item):
+        """Only relabel unchanged, managed payloads. Local updates preserve online builds."""
+        if item.action != "same" or not item.new or not self.managed(item.name, item.path):
+            return False
+        entry = self.entries[item.name]
+        previous = entry.get("build")
+        return (entry["digest"] == item.old and previous != self.build
+                and (self.source != ROOT or not (previous or {}).get("channel")))
+
+    def version_changes(self, items):
+        return {item.name: (pixora_version.display(self.entries[item.name].get("build")),
+                            pixora_version.display(self.build))
+                for item in items if self.records_version(item)}
 
     def install_plan(self, icons=False, *, extras=True, components=None, mode="update", launcher=False):
         if components is not None:
@@ -398,7 +433,8 @@ class Packages:
                 for name in ICONS:
                     if not (self.data / "icons" / name / "index.theme").is_file():
                         names.append(f"icons/{name}")
-        return [self.inspect(name) for name in names]
+        items = [self.inspect(name) for name in names]
+        return [i for i in items if not self.online_copy(i)]
 
     def problems(self, items):
         """Check non-file prerequisites without running user configuration."""
@@ -538,9 +574,7 @@ class Packages:
         refresh = saved = committed = False
         try:
             for item in items:
-                if (item.action == "same" and item.new and self.managed(item.name, item.path)
-                        and self.entries[item.name].get("digest") == item.old
-                        and (self.source != ROOT or not (self.entries[item.name].get("build") or {}).get("channel"))):
+                if self.records_version(item):
                     self.entries[item.name]["build"] = self.build
             items = [item for item in items if item.action != "same"]
             for index, item in enumerate(items):

@@ -1,4 +1,5 @@
 """Check the real widgets offscreen, without querying or changing a Plasma session."""
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import runpy
@@ -177,7 +178,8 @@ class ManagerUiTest(unittest.TestCase):
             self.assertTrue(window.recover.isEnabled())
             self.assertFalse(window.full.isEnabled())
             self.assertNotEqual(target.read_text(), "custom")
-            self.assertEqual(len(window.package_items), 2)
+            self.assertEqual(window.components, ("nvim",))
+            self.assertEqual(len(window.groups["nvim"][2]), 2)
             wizard = Setup(window)
             self.assertEqual([k for k, b in wizard.checks.items() if b.isChecked()], ["nvim"])
             wizard.cancel.click()
@@ -310,6 +312,260 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(window.details.isEnabled())
             self.assertTrue(window.diagnostics.isEnabled())
             self.assertEqual(window.inventory.topLevelItemCount(), 0)
+            self.assertFalse(window.apply.isEnabled())
+            self.assertFalse(window.refresh_packages.isEnabled())
+
+    @contextmanager
+    def package_window(self):
+        from PySide6.QtCore import QSettings
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, KITTY_CONFIG_DIRECTORY=tmp + "/kitty",
+                        XDG_DATA_DIRS=tmp + "/system", ZDOTDIR=tmp), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING):
+            window = self.manager(settings=QSettings(tmp + "/local.ini", QSettings.IniFormat))
+            window.language.setCurrentIndex(window.language.findData("de"))
+            window.show()
+            try:
+                yield window
+            finally:
+                window.close()
+
+    def test_system_icons_and_matching_file_types_need_no_action(self):
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtWidgets import QPushButton
+        import pixora_maintenance as maintenance
+        import pixora_packages as pkg
+        with self.package_window() as window:
+            for name in pkg.ICON_FILES:
+                path = Path(os.environ["XDG_DATA_DIRS"]) / name / "index.theme"
+                path.parent.mkdir(parents=True)
+                path.write_text("[Icon Theme]")
+            dark = self.theme.DATA / "icons/pixora-dark"
+            dark.mkdir(parents=True)
+            (dark / "custom.svg").write_text("mine")
+            for name in pkg.MIME_FILES:
+                path = self.theme.DATA / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(pkg.package_source(name).read_bytes())
+            window.select(self.packages_page)
+            tree = window.inventory
+            tree.setCurrentItem(tree.topLevelItem(0))
+            self.assertEqual(tree.currentItem().text(1), "Systemweit installiert")
+            self.assertIn("eigenen Symbole", window.note.text())
+            self.assertTrue(window.deactivate.isHidden() and window.uninstall.isHidden())
+            with patch.object(QDesktopServices, "openUrl", return_value=True) as opened:
+                window.apply.click()
+                self.assertEqual(opened.call_args.args[0].toLocalFile(), str(dark))
+            details = maintenance.Details(window)
+            buttons = {b.text(): b for b in details.findChildren(QPushButton)}
+            with patch.dict(os.environ, XDG_DATA_DIRS="/nonexistent"):
+                buttons["Erneut prüfen"].click()
+                self.assertEqual(tree.currentItem().text(1), "Eigene Symbole")
+            tree.setCurrentItem(tree.topLevelItem(list(pkg.COMPONENTS).index("mime")))
+            self.assertEqual(tree.currentItem().text(1), "Bereits vorhanden")
+            self.assertIn("nichts tun", window.note.text())
+            self.assertFalse(window.apply.isEnabled())
+            self.assertTrue(window.apply.isHidden())
+            window.select(self.icons_page)
+            self.assertFalse(window.apply.isHidden())
+            self.assertFalse(self.theme.packages().entries)
+            self.assertEqual((dark / "custom.svg").read_text(), "mine")
+
+    def test_external_rules_and_links_offer_only_safe_actions(self):
+        from PySide6.QtWidgets import QDialog, QPushButton
+        import pixora_maintenance as maintenance
+        import pixora_packages as pkg
+        with self.package_window() as window:
+            path = self.theme.DATA / pkg.MIME_FILES[0]
+            path.parent.mkdir(parents=True)
+            path.write_text("custom")
+            window.select(self.packages_page)
+            tree = window.inventory
+            tree.setCurrentItem(tree.topLevelItem(list(pkg.COMPONENTS).index("mime")))
+            self.assertEqual(window.apply.text(), "Regeln prüfen …")
+            details = maintenance.Details(window)
+            buttons = {b.text(): b for b in details.findChildren(QPushButton)}
+            self.assertTrue(buttons["Behalten"].isDefault())
+
+            def cancel(review):
+                self.assertTrue(review.cancel.isDefault())
+                self.assertEqual(review.cancel.text(), "Meine Regeln behalten")
+                self.assertEqual(review.confirm.text(), "Sichern und ersetzen")
+                group = review.tree.topLevelItem(0)
+                self.assertEqual(group.text(0), "Dateitypen")
+                self.assertTrue(group.isExpanded())
+                self.assertEqual(group.child(0).toolTip(0), str(path))
+                return QDialog.Rejected
+
+            with patch.object(maintenance.Review, "exec", cancel), patch("shutil.which", return_value="tool"):
+                window.apply.click()
+                buttons["Sichern und ersetzen …"].click()
+            self.assertEqual(path.read_text(), "custom")
+            original = path.with_suffix(".original")
+            path.rename(original)
+            path.symlink_to(original)
+            buttons["Erneut prüfen"].click()
+            self.assertIn("Verknüpfung", window.note.text())
+            with patch.object(window, "open_tool") as show:
+                window.apply.click()
+                show.assert_called_once_with(maintenance.Details)
+            dialog = maintenance.Details(window)
+            self.assertEqual({b.text() for b in dialog.findChildren(QPushButton)},
+                             {"Behalten", "Ordner öffnen", "Erneut prüfen"})
+            self.assertTrue(path.is_symlink())
+            self.assertFalse(self.theme.packages().entries)
+
+    def test_batch_review_explains_skip_and_keeps_selection(self):
+        from PySide6.QtWidgets import QDialog, QLabel
+        import pixora_maintenance as maintenance
+        import pixora_packages as pkg
+        with self.package_window() as window:
+            packages = self.theme.packages()
+            keys = ("icons", "nvim")
+            pkg.save_json(packages.choice, keys)
+            overlay = self.theme.DATA / "icons/pixora-dark"
+            overlay.mkdir(parents=True)
+            window.select(self.packages_page)
+
+            def confirm(review):
+                self.assertEqual(review.confirm.text(), "Übrige aktualisieren")
+                self.assertEqual(review.tree.topLevelItemCount(), 1)
+                self.assertEqual(review.tree.topLevelItem(0).text(0), "Neovim")
+                self.assertEqual(review.tree.topLevelItem(0).childCount(), 2)
+                self.assertTrue(any("Symbole ·" in w.text() for w in review.findChildren(QLabel)))
+                self.assertEqual({i.name for i in review.plan.files}, set(pkg.EDITOR_FILES))
+                return QDialog.Accepted
+
+            with patch.object(maintenance.Review, "exec", confirm):
+                window.refresh_packages.trigger()
+            self.assertIn("Übersprungen · Symbole", window.status.text())
+            self.assertTrue(packages.destination(pkg.NVIM).exists())
+            self.assertEqual(packages.selection(), keys)
+            self.assertFalse(list(overlay.iterdir()))
+
+    def test_wallpaper_button_follows_row_and_source_when_kitty_differs(self):
+        import hashlib
+        import io
+        import json
+        import tarfile
+        from PySide6.QtCore import QSettings, Qt
+        from PySide6.QtWidgets import QDialog
+        import pixora_maintenance as maintenance
+        import pixora_packages as pkg
+        from pixora_review import Review
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, HOME=tmp, XDG_CONFIG_HOME=tmp, KITTY_CONFIG_DIRECTORY=tmp + "/kitty"), \
+             patch.multiple(self.theme, DATA=Path(tmp) / "data", STATE=Path(tmp) / "state"), \
+             patch.object(self.theme, "desktops", return_value=[]), \
+             patch.object(self.theme, "read", return_value=self.theme.MISSING), \
+             patch.object(maintenance, "fetch", return_value=None) as fetch:
+            data = maintenance.data
+            old = dict(version="0.2.0", revision="a"*40, date="2026-12-20")
+            data.apply(data.scope(("wallpapers",), "update", build=old))
+            data.apply(data.scope(("kitty",), "update"))
+            kitty = self.theme.packages().destination(pkg.KITTY)
+            kitty.write_text("custom")
+            window = self.manager(settings=QSettings(tmp + "/local.ini", QSettings.IniFormat))
+            self.addCleanup(window.close)
+            window.language.setCurrentIndex(window.language.findData("de"))
+            window.show()
+            window.select(self.packages_page)
+            tree = window.inventory
+            tree.setCurrentItem(tree.topLevelItem(list(pkg.COMPONENTS).index("wallpapers")))
+            self.assertEqual(window.apply.text(), "Version speichern …")
+            self.assertEqual(window.source.currentData(), "local")
+            reviews = []
+
+            def cancel(dialog):
+                reviews.append(dialog)
+                return QDialog.Rejected
+
+            with patch.object(Review, "exec", cancel):
+                window.apply.click()
+                window.refresh_packages.trigger()
+            single, batch = reviews
+            self.assertEqual(single.heading.text(), "Hintergründe")
+            self.assertEqual(single.plan.keys, ("wallpapers",))
+            self.assertTrue(single.plan.version_only)
+            self.assertEqual(set(single.plan.versions), set(pkg.COMPONENTS["wallpapers"]))
+            self.assertTrue(batch.plan.version_only)
+            self.assertEqual(set(batch.plan.skipped), {"kitty"})
+            self.assertNotIn(pkg.KITTY, [i.name for i in batch.plan.files])
+            tree.setCurrentItem(tree.topLevelItem(list(pkg.COMPONENTS).index("kitty")))
+            with patch.object(Review, "exec", cancel):
+                window.apply.click()
+            self.assertEqual(reviews[-1].confirm.text(), "Sichern und ersetzen")
+            self.assertEqual(reviews[-1].cancel.text(), "Meine Dateien behalten")
+            self.assertIn(pkg.KITTY, [i.name for i in reviews[-1].plan.files if i.action == "replace"])
+            tree.setCurrentItem(tree.topLevelItem(list(pkg.COMPONENTS).index("wallpapers")))
+            fetch.assert_not_called()
+
+            body = io.BytesIO()
+            with tarfile.open(fileobj=body, mode="w:gz") as archive:
+                for path in ["pixora/index.theme", *("kde/" + n for n in pkg.COMPONENTS["wallpapers"])]:
+                    archive.add(pkg.ROOT / path, "pixora-dusk/" + path)
+            content = body.getvalue()
+            report = dict(schema=1, revision="b"*40, date="2026-12-22", version="0.4.0", changes=["Notes"],
+                          recent=[["b"*40, "new commit"], ["a"*40, "previous"]],
+                          archives={"full": dict(file="pixora-dusk-stable.tar.gz", size=len(content),
+                                                 sha256=hashlib.sha256(content).hexdigest())})
+            check = maintenance.Updates(window)
+            self.assertNotIn("Dateien aktuell", check.notes.toPlainText())
+            window.settings.setValue("updates/automatic", True)
+            maintenance.automatic(window)
+            fetch.call_args.args[3](json.dumps(report).encode(), "")
+            self.assertEqual(window.source.currentData(), "local")
+            self.assertEqual(window.apply.text(), "Version speichern …")
+            check.check_online()
+            fetch.call_args.args[3](json.dumps(report).encode(), "")
+            self.assertIn("Notes", check.notes.toPlainText())
+            self.assertNotIn("new commit", check.notes.toPlainText())
+            check.history.click()
+            self.assertIn("new commit", check.notes.toPlainText())
+            check.check_online()
+            fetch.call_args.args[3](b"", "offline")
+            self.assertFalse(check.download.isEnabled())
+            self.assertIn("offline", check.notes.toPlainText())
+            self.assertIsNone(window.available)
+            self.assertEqual(window.source.currentData(), "local")
+            check.check_online()
+            fetch.call_args.args[3](json.dumps(report).encode(), "")
+            check.reject()
+            self.assertEqual(tree.currentItem().text(1), "Neuere Pixora-Version")
+            self.assertEqual(window.source.currentData(), "online")
+            self.assertIn("Herunterladen", window.apply.text())
+            window.source.setCurrentIndex(0)
+            self.assertEqual(window.apply.text(), "Version speichern …")
+            window.source.setCurrentIndex(1)
+            window.language.setCurrentIndex(window.language.findData("en"))
+            self.assertEqual(window.apply.text(), "Download and review …")
+            self.assertEqual(tree.currentItem().data(0, Qt.UserRole), "wallpapers")
+
+            def finish(dialog):
+                fetch.call_args.args[3](content, "")
+                return dialog.result()
+
+            with patch.object(maintenance.Updates, "exec", finish), patch.object(Review, "exec", cancel):
+                window.apply.click()
+            self.assertEqual(fetch.call_args.args[1], window.available.url)
+            self.assertEqual(reviews[-1].plan.keys, ("wallpapers",))
+            self.assertEqual(reviews[-1].plan.build["channel"], "stable")
+            self.assertEqual(reviews[-1].confirm.text(), "Record version")
+            self.assertEqual(tree.currentItem().text(2), "0.2.0")
+            self.assertEqual(tree.currentItem().toolTip(2), "0.2.0 · aaaaaaaa")
+            with patch.object(maintenance.Updates, "exec", finish), patch.object(Review, "exec", return_value=QDialog.Accepted):
+                window.apply.click()
+            self.app.processEvents()
+            self.assertTrue(window.isVisible())
+            self.assertIn("Wallpapers", window.status.text())
+            self.assertIn("recorded", window.status.text())
+            self.assertEqual(tree.currentItem().text(2), "0.4.0")
+            self.assertEqual(tree.currentItem().toolTip(2), "0.4.0 · bbbbbbbb")
+            self.assertFalse(window.apply.isEnabled())
+            self.assertNotIn("•", window.package_nav.text())
+            self.assertEqual(kitty.read_text(), "custom")
 
     def test_application_menu_entry_still_opens_setup_on_first_run(self):
         from PySide6.QtCore import QSettings
@@ -364,10 +620,11 @@ class ManagerUiTest(unittest.TestCase):
             self.assertEqual(window.status.text(), "")
             for index, title in enumerate(("Wallpaper", "Plasma startup", "Color scheme", "Application style", "Plasma style",
                                            "Terminal profile", "Kitty color scheme", "Task switcher",
-                                           "Neovim · LazyVim", "Icons", "Installation")):
+                                           "Neovim · LazyVim", "Icons", "Packages and updates")):
                 window.select(index)
                 self.assertEqual(window.title.text(), title)
-            self.assertEqual(window.apply.text(), "Update locally")
+            self.assertEqual(window.source.currentData(), "local")
+            self.assertEqual(window.online.text(), "Online updates …")
             self.assertTrue(window.undo.isHidden())
             window.select(7)
             self.assertEqual(window.status.text(), "Active · Thumbnail grid")
@@ -457,7 +714,7 @@ class ManagerUiTest(unittest.TestCase):
             self.assertFalse(self.theme.DATA.exists())
             with patch.object(Review, "exec", return_value=QDialog.Accepted):
                 window.select(self.packages_page)
-                window.apply.click()
+                window.refresh_packages.trigger()
                 self.assertTrue((self.theme.DATA / "konsole/PixoraDusk.profile").exists())
                 with patch.object(actions, "kvantum_available", return_value=True):
                     dialog = Review(window, actions.build("all", dict(saved, widget="kvantum")))

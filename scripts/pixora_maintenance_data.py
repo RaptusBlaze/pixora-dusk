@@ -1,5 +1,5 @@
 """Scoped package transactions and history at fixed Pixora destinations."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 import json
 import os
@@ -9,7 +9,7 @@ import shutil
 
 import pixora_actions as actions
 import pixora_theme as theme
-from pixora_packages import (COMPONENTS, CURSOR, LAUNCHER, LAUNCHER_ICON, LAZYVIM, NVIM, LUALINE, P10K, ROOT, Item,
+from pixora_packages import (COMPONENTS, CURSOR, LAUNCHER, LAUNCHER_ICON, LAZYVIM, MIME_FILES, NVIM, LUALINE, P10K, ROOT, Item,
                              component_selection, digest)
 from pixora_version import display
 
@@ -23,6 +23,7 @@ class Maintenance(actions.Plan):
     source: Path = ROOT
     build: dict | None = None
     snapshot: Path | None = None
+    batch: bool = False
 
 
 def managed_groups(packages):
@@ -68,7 +69,15 @@ def protection(keys, remaining, packages):
     return keep
 
 
-def scope(keys, mode, source=ROOT, build=None):
+def can_replace_rules(packages, files):
+    """Only offer an explicit takeover of ordinary, previously untracked local MIME files."""
+    blocked = [i for i in files if i.action == "blocked"]
+    return (packages.source == ROOT and bool(blocked) and {i.name for i in files} == set(MIME_FILES)
+            and all(i.reason == "external" and i.name not in packages.entries and i.path.is_file()
+                    and not i.path.is_symlink() and packages.safe_parent(i.name, i.path) for i in blocked))
+
+
+def scope(keys, mode, source=ROOT, build=None, *, batch=False):
     packages = theme.packages()
     packages.source, packages.build = source, build or packages.build
     plan = Maintenance(mode, {}, tuple(keys), saved_components=packages.selection(), receipt=packages.entries,
@@ -94,13 +103,27 @@ def scope(keys, mode, source=ROOT, build=None):
     else:
         groups = component_selection(keys)
         plan.components = component_selection((*chosen, *groups))
-        plan.files = packages.install_plan(components=groups, mode=mode)
-        if source != ROOT:
-            for item in plan.files:
-                entry = packages.entries.get(item.name, {})
-                if (item.action == "same" and item.new and packages.managed(item.name, item.path)
-                        and entry.get("digest") == item.old and entry.get("build") != packages.build):
-                    plan.versions[item.name] = (display(entry.get("build")), display(packages.build))
+        if mode == "replace_rules":
+            if groups != ("mime",) or source != ROOT or (build and build.get("channel")):
+                raise RuntimeError(STALE)
+            rules = [packages.inspect(name) for name in MIME_FILES]
+            if not can_replace_rules(packages, rules):
+                raise RuntimeError(STALE)
+            plan.files = [replace(i, action="replace", reason="") if i.action == "blocked" else i
+                          for i in rules if not packages.online_copy(i)]
+        else:
+            plan.files = packages.install_plan(components=groups, mode=mode)
+        if mode == "update":
+            if batch:
+                plan.batch = True
+                plan.components = plan.saved_components
+                if tuple(keys) != chosen:
+                    plan.errors.append(STALE)
+                actions.skip_unavailable(plan, packages, groups)
+            plan.versions = packages.version_changes(plan.files)
+            if plan.version_only:
+                # Recording an existing installation must not opt it into future updates.
+                plan.components = plan.saved_components
         plan.errors.extend(packages.problems(plan.files))
         actions.check_space(plan, packages)
     return plan
@@ -188,12 +211,13 @@ def rollback(directory):
 
 
 def apply(plan, progress=None):
-    fresh = rollback(plan.snapshot) if plan.snapshot else scope(plan.keys, plan.action, plan.source, plan.build)
+    fresh = rollback(plan.snapshot) if plan.snapshot else scope(
+        plan.keys, plan.action, plan.source, plan.build, batch=plan.batch)
     packages = theme.packages()
     if (plan.errors or plan != fresh or packages.entries != plan.receipt
             or packages.selection() != plan.saved_components):
         raise RuntimeError(STALE)
     packages.source, packages.build = plan.source, plan.build or packages.build
     files = [i for i in plan.files if i.action in ("add", "replace", "same", "restore", "remove", "rollback")]
-    packages._commit(files, plan.components, progress)
+    packages._commit(files, None if plan.version_only or plan.batch else plan.components, progress)
     return packages.backup

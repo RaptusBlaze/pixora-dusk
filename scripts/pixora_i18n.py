@@ -32,8 +32,7 @@ NOTES = [
      "existing color scheme selection. “Restore previous” removes only that file."),
     ("Ordner und Laufwerke lassen sich unabhängig wählen. Mit Originalfarben behalten beide ihre eigenen Farben.",
      "Choose folder and drive designs separately. Select Original colors to keep each design’s own colors."),
-    ("Doppelklick für Einzelaktionen. „Lokal aktualisieren“ verwendet Dateien aus diesem Pixora-Ordner.",
-     "Double-click a component to manage it. “Update locally” uses files from this Pixora folder."),
+    ("Wähle eine Komponente, um ihre Dateien zu prüfen.", "Choose a component to review its files."),
 ]
 
 EXTRA_NOTES = {
@@ -74,7 +73,13 @@ ENGLISH = {
     "Programme": "Applications",
     "Verwaltung": "Management",
     "Weitere Aktionen": "More actions",
-    "Lokal aktualisieren": "Update locally",
+    "Lokal aktualisieren …": "Update locally …",
+    "Lokal installieren …": "Install locally …",
+    "Gespeicherte Auswahl lokal aktualisieren …": "Update saved selection locally …",
+    "Standardpakete lokal installieren …": "Install default packages locally …",
+    "Gespeicherte Einstellungen wiederherstellen.": "Restore saved settings.",
+    "Keine früheren Einstellungen gespeichert.": "No previous settings saved.",
+    "Nur von Pixora verwaltete Dateien können entfernt werden.": "Only files managed by Pixora can be removed.",
     "Vorher": "Before",
     "Nachher": "After",
     "Vorher und nachher vergleichen": "Compare before and after",
@@ -129,7 +134,8 @@ ENGLISH = {
     "Powerlevel10k · Dusk eingerichtet": "Powerlevel10k · Dusk configured",
     "Keine eindeutige Powerlevel10k-Profilzeile in einer regulären .zshrc gefunden.":
         "Expected one Powerlevel10k profile line in a regular .zshrc file.",
-    "Konflikt · {}": "Conflict · {}",
+    "Lege zuerst eine kitty.conf an.": "Create a kitty.conf file first.",
+    "Deine Datei bleibt erhalten. Prüfe {}.": "Your file is safe. Check {}.",
     "Pixora Dusk für LazyVim einrichten.": "Set up Pixora Dusk for LazyVim.",
     "LazyVim · Pixora Dusk eingerichtet": "LazyVim · Pixora Dusk configured",
     "Keine LazyVim-Konfiguration mit Plugin-Import gefunden.":
@@ -162,7 +168,7 @@ ENGLISH = {
     "Auswahl gespeichert. Die Komponenten sind installiert.": "Selection saved. Components installed.",
     "Ungültige Komponentenauswahl.": "Invalid component selection.",
     "Nicht genügend freier Speicherplatz.": "Not enough free disk space.",
-    "Installation": "Installation",
+    "Pakete und Updates": "Packages and updates",
     "Automatisch": "Automatic",
     "Morgen": "Dawn",
     "Tag": "Day",
@@ -206,7 +212,14 @@ ENGLISH = {
     "Vorherige Einstellung wiederhergestellt.": "Previous settings restored.",
     "Auswahl übernommen.": "Settings applied.",
     "Pakete installiert.": "Packages installed.",
+    "Update abgeschlossen. Übersprungen · {}": "Update complete. Skipped · {}",
+    "Update abgeschlossen. Übersprungen · {}. Sicherung in {}": "Update complete. Skipped · {}. Backup in {}",
+    "Versionsstand gespeichert. Alle Dateien stimmen überein.": "Version recorded. All files match.",
     "Sicherung · {}": "Backup · {}",
+    "{} · Version {} gespeichert.": "{} · Version {} recorded.",
+    "{} · {} installiert.": "{} · {} installed.",
+    "{} · Abgeschlossen.": "{} · Done.",
+    "{} · {} installiert. Sicherung in {}": "{} · {} installed. Backup in {}",
     "Verknüpfte kitty.conf bitte direkt in Kitty verwalten.": "Manage the symlinked kitty.conf in Kitty.",
     "Der Theme-Block in kitty.conf ist nicht eindeutig.": "The theme block in kitty.conf is ambiguous.",
     "Kitty verwendet automatische Farbschemata. Bitte in Kitty auswählen.":

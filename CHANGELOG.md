@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- The Theme Manager now uses the selected package and displayed source
+  for updates. Batch updates have a separate action. The review shows
+  when only a version record changes.
+- Fixed a crash when opening the review after an online download.
+- Batch updates skip protected components and personal edits. Expand a
+  component in the review to see the individual files. Setup can continue
+  without a blocked component.
+- The manager recognizes custom icons over a system installation and
+  matching file type rules. Different file type rules can be backed up
+  and replaced separately.
+
 ## 0.4.0 · 2026-12-22
 
 - Choose any of Dolphin's nine folder colors in Pixora or Pixora Dusk.

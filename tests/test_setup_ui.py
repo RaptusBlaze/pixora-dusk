@@ -132,6 +132,92 @@ class SetupUiTest(unittest.TestCase):
         self.assertEqual(dialog.next.text(), "Apply changes")
         self.assertEqual(destination.read_bytes(), b"")
 
+    def test_skip_icon_override_reviews_and_saves_only_after_confirmation(self):
+        packages = self.ui.theme.packages()
+        dark = self.ui.theme.DATA / "icons/pixora-dark"
+        dark.mkdir(parents=True)
+        custom = dark / "custom.svg"
+        custom.write_text("custom")
+        packages.choice.parent.mkdir(parents=True)
+        packages.choice.write_text('["icons", "nvim"]')
+        target = packages.destination(self.ui.COMPONENTS["nvim"][0])
+        for confirm in (False, True):
+            dialog = self.dialog()
+            dialog.launcher.setChecked(False)
+            dialog.next.click()
+            self.assertTrue(dialog.skip.isVisible())
+            self.assertEqual(dialog.skip.text(), "Ohne Symbole weiter")
+            self.assertFalse(dialog.next.isEnabled())
+            self.assertEqual(dialog.files.topLevelItemCount(), 1)
+            self.assertEqual(dialog.files.topLevelItem(0).text(0), "Symbole")
+            self.assertIn("eigene Symbole", dialog.files.topLevelItem(0).text(1))
+            self.assertIn(str(dark), dialog.files.topLevelItem(0).toolTip(1))
+            dialog.language.setCurrentIndex(1)
+            self.assertEqual(dialog.skip.text(), "Continue without Icons")
+            dialog.skip.click()
+            self.assertIs(dialog.pages.currentWidget(), dialog.review_page)
+            self.assertFalse(dialog.skip.isVisible())
+            self.assertTrue(dialog.next.isEnabled())
+            self.assertEqual(dialog.plan.components, ("nvim",))
+            self.assertFalse(dialog.plan.launcher)
+            self.assertIn("future updates", dialog.tools.text())
+            self.assertIn("Icons", dialog.tools.text())
+            self.assertFalse(target.exists() or packages.receipt.exists())
+            self.assertEqual(packages.selection(), ("icons", "nvim"))
+            if confirm:
+                dialog.next.click()
+                self.assertIs(dialog.pages.currentWidget(), dialog.finished_page)
+            dialog.cancel.click()
+        self.assertEqual(packages.selection(), ("nvim",))
+        self.assertTrue(target.is_file())
+        self.assertEqual(custom.read_text(), "custom")
+        self.assertFalse((self.ui.theme.DATA / "icons/pixora").exists())
+
+    def test_only_blocked_component_returns_to_customization(self):
+        dialog = self.dialog()
+        dialog.only_icons.click()
+        (self.ui.theme.DATA / "icons/pixora-dark").mkdir(parents=True)
+        dialog.next.click()
+        self.assertTrue(dialog.next.isHidden())
+        self.assertTrue(dialog.skip.isHidden())
+        self.assertEqual(dialog.back.text(), "Komponenten wählen")
+        dialog.back.click()
+        self.assertTrue(dialog.components.isVisible())
+        self.assertEqual(dialog.selected(), ["icons"])
+        self.assertTrue(dialog.next.isEnabled())
+        self.assertFalse(self.ui.theme.STATE.exists())
+
+    def test_component_conflict_cannot_hide_a_space_error(self):
+        (self.ui.theme.DATA / "icons/pixora-dark").mkdir(parents=True)
+        dialog = self.dialog(("icons", "nvim"))
+        with patch.object(self.ui.shutil, "disk_usage") as usage:
+            usage.return_value.free = 0
+            dialog.next.click()
+        self.assertTrue(dialog.skip.isHidden())
+        self.assertFalse(dialog.next.isEnabled())
+        self.assertIn("Speicherplatz", dialog.files.topLevelItem(1).text(1))
+        self.assertFalse(self.ui.theme.STATE.exists())
+
+    def test_skip_rechecks_the_remaining_files_before_installing(self):
+        packages = self.ui.theme.packages()
+        dark = self.ui.theme.DATA / "icons/pixora-dark"
+        dark.mkdir(parents=True)
+        custom = dark / "custom.svg"
+        custom.write_text("custom")
+        dialog = self.dialog(("icons", "nvim"))
+        dialog.next.click()
+        dialog.skip.click()
+        self.assertEqual(dialog.plan.components, ("nvim",))
+        target = packages.destination(self.ui.COMPONENTS["nvim"][0])
+        target.parent.mkdir(parents=True)
+        target.symlink_to(custom)
+        dialog.next.click()
+        self.assertIs(dialog.pages.currentWidget(), dialog.choose)
+        self.assertIn("Auswahl hat sich geändert", dialog.info.text())
+        self.assertTrue(target.is_symlink())
+        self.assertEqual(custom.read_text(), "custom")
+        self.assertFalse(self.ui.theme.STATE.exists())
+
     def test_move_options_and_review_do_not_change_files_until_confirmed(self):
         image = Path.home() / "Pixora.AppImage"
         image.write_bytes(b"image")

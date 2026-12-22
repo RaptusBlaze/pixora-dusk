@@ -14,7 +14,7 @@ from PySide6.QtGui import QFont, QIcon, QPixmap
 from PySide6.QtQuickWidgets import QQuickWidget
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QFontComboBox, QFormLayout,
-    QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QTreeWidget,
+    QFrame, QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QSpinBox, QTreeWidget,
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -46,7 +46,7 @@ PAGES = [
     ("Alt + Tab", "Fensterumschalter", "preferences-system-windows"),
     ("Extras", "Neovim · LazyVim", "applications-utilities"),
     ("Symbole", "Symbole", "folder"),
-    ("Pakete", "Installation", "arch-update"),
+    ("Pakete", "Pakete und Updates", "package-x-generic"),
 ]
 KEYS = [None, "splash", "palette", "widget", "style", "terminal", "kitty", "switcher", "lazyvim", "icons", None]
 WIDGET = KEYS.index("widget")
@@ -88,9 +88,11 @@ QCheckBox::indicator {width:16px;height:16px;border:1px solid #867991;border-rad
 QCheckBox::indicator:checked {border-color:#70dacf;image:url("CHECK_ICON")}
 QCheckBox::indicator:focus {border-color:#fbb954}
 QPushButton#remove {color:#ffaba5;border-color:#985e68}
+QPushButton#remove:disabled {color:#968ca2;border-color:#625565}
 QTreeWidget {border:1px solid #51485b;outline:none}
 QTreeWidget::item {padding:5px}
-QTreeWidget#components::item {padding:3px 4px}
+QTreeWidget#components::item {padding:3px 8px}
+QTreeWidget#components::item:hover:!selected {background:#302b3a}
 QTreeWidget::item:selected, QMenu::item:selected {background:#365982}
 QHeaderView::section {background:#393346;padding:6px;border:0;text-align:left}
 QMenu {background:#2d2936;border:1px solid #625565}
@@ -125,11 +127,11 @@ class Manager(QMainWindow):
         self.drafts = set()
         self.screen_numbers = {}
         self.include = {}
-        self.package_items = []
         self.components = None
         self.groups = {}
         self.managed_components = ()
         self.available = None
+        self.use_online = False
         self.setWindowTitle("Pixora Theme Manager")
         self.setWindowIcon(QIcon(str(APP_ICON)))
         self.resize(930, 680)
@@ -210,9 +212,33 @@ class Manager(QMainWindow):
         self.schedule = maintenance.button(heading, "", lambda: self.open_tool(Schedule))
         self.dolphin = maintenance.button(heading, "", self.toggle_dolphin)
         self.browse = maintenance.button(heading, "", lambda: self.open_tool(Browser))
-        self.details = maintenance.button(heading, "", lambda: self.open_tool(maintenance.Details))
-        self.online = maintenance.button(heading, "", lambda: self.open_tool(maintenance.Updates))
+        self.setup_button = maintenance.button(heading, "", self.setup)
+        self.more = QPushButton()
+        heading.addWidget(self.more)
+        menu = QMenu(self.more)
+        self.more.setMenu(menu)
+        self.refresh_packages = menu.addAction("", lambda: self.review("install"))
+        self.full = menu.addAction("", self.activate)
+        menu.addSeparator()
+        self.diagnostics = menu.addAction("", self.diagnose)
+        self.backups = menu.addAction("", lambda: self.open_tool(maintenance.Backups))
+        self.recover = menu.addAction("", lambda: self.review("recover"))
+        menu.addSeparator()
+        self.remove = menu.addAction("", lambda: self.review("remove"))
         body.addLayout(heading)
+        self.sources = QWidget()
+        sources = QHBoxLayout(self.sources)
+        sources.setContentsMargins(0, 0, 0, 0)
+        source_label = self.caption("Quelle")
+        sources.addWidget(source_label)
+        self.source = QComboBox()
+        self.local_source = label("")
+        sources.addWidget(self.local_source, 1)
+        source_label.setBuddy(self.source)
+        self.source.currentIndexChanged.connect(self.switch_source)
+        sources.addWidget(self.source, 1)
+        self.online = maintenance.button(sources, "", lambda: self.open_tool(maintenance.Updates))
+        body.addWidget(self.sources)
         self.view = QStackedWidget()
         self.view.setFixedHeight(264)
         self.scene = QQuickWidget()
@@ -221,7 +247,10 @@ class Manager(QMainWindow):
         self.inventory = QTreeWidget()
         self.inventory.setObjectName("components")
         self.inventory.setRootIsDecorated(False)
-        self.inventory.setColumnCount(4)
+        self.inventory.setColumnCount(3)
+        self.inventory.setIconSize(QSize(20, 20))
+        self.inventory.header().setStretchLastSection(False)
+        self.inventory.header().setSectionResizeMode(QHeaderView.Stretch)
         self.inventory.itemActivated.connect(lambda *_: self.open_tool(maintenance.Details))
         self.view.addWidget(self.inventory)
         self.active_style = ("keep", None)
@@ -327,24 +356,7 @@ class Manager(QMainWindow):
                     field.activated.connect(lambda: self.drafts.add(ICONS))
                 for check in (self.folders.original, self.folders.linked):
                     check.clicked.connect(lambda: self.drafts.add(ICONS))
-            elif KEYS[i] is None:
-                self.setup_button = QPushButton()
-                self.setup_button.clicked.connect(self.setup)
-                tools = QHBoxLayout()
-                tools.setSpacing(10)
-                tools.addWidget(self.setup_button)
-                self.full = maintenance.button(tools, "", self.activate)
-                self.more = QPushButton()
-                tools.addWidget(self.more)
-                menu = QMenu(self.more)
-                self.more.setMenu(menu)
-                self.diagnostics = menu.addAction("", self.diagnose)
-                self.backups = menu.addAction("", lambda: self.open_tool(maintenance.Backups))
-                self.recover = menu.addAction("", lambda: self.review("recover"))
-                menu.addSeparator()
-                self.remove = menu.addAction("", lambda: self.review("remove"))
-                form.addRow(tools)
-            else:
+            elif i != PACKAGES:
                 choices = {
                     1: [("Pixora Dawn", "org.pixora.dusk"), ("Breeze", "org.kde.breeze.desktop")],
                     KEYS.index("style"): [("Pixora Dusk", "pixora-dusk"), ("Breeze", "default")],
@@ -366,6 +378,7 @@ class Manager(QMainWindow):
         self.undo.clicked.connect(lambda: self.execute(True))
         self.apply.clicked.connect(lambda: self.execute(False))
         buttons.addWidget(self.undo)
+        self.details = maintenance.button(buttons, "", lambda: self.open_tool(maintenance.Details))
         self.deactivate = maintenance.button(buttons, "", self.deactivate_component)
         self.uninstall = maintenance.button(buttons, "", self.uninstall_component, "remove")
         self.inventory.currentItemChanged.connect(self.component_actions)
@@ -411,14 +424,13 @@ class Manager(QMainWindow):
         except maintenance.ERRORS as exc:
             QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 
-    def open_tool(self, dialog):
+    def open_tool(self, dialog, **options):
         if self.preview:
             return
         try:
-            dialog(self).exec()
-            maintenance.update_caption(self)
-            if self.forms.currentIndex() == PACKAGES:
-                self.select(PACKAGES)
+            tool = dialog(self, **options)
+            tool.exec()
+            tool.deleteLater()
         except maintenance.ERRORS as exc:
             QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
 
@@ -457,19 +469,17 @@ class Manager(QMainWindow):
         self.more.setText(self.translate("Weitere Aktionen"))
         self.colors.retranslate()
         self.browse.setText(("Symbole durchsuchen …", "Browse icons …")[self.english])
-        self.details.setText(("Details und Aktionen …", "Details and actions …")[self.english])
+        self.details.setText("Details …")
+        self.online.setText(("Online-Updates …", "Online updates …")[self.english])
         self.deactivate.setText(("Deaktivieren …", "Deactivate …")[self.english])
         self.uninstall.setText(("Deinstallieren …", "Uninstall …")[self.english])
         self.backups.setText(("Sicherungsverlauf …", "Backup history …")[self.english])
         self.diagnostics.setText(("Diagnose und Reparatur …", "Diagnostics and repair …")[self.english])
         for action, title in self.preset_actions:
             action.setText(self.translate(title))
-        self.full.setText(self.translate("Auswahl aktivieren …" if self.components else "Pixora Dusk aktivieren …"))
         self.setup_button.setText(self.translate("Komponenten wählen …"))
         self.recover.setText(self.translate("Sicherung wiederherstellen …"))
         self.remove.setText(self.translate("Lokale Installation entfernen …"))
-        if self.groups:
-            self.inventory_text()
         self.language.setAccessibleName(self.translate("Sprache"))
         for index, (name, _, _) in enumerate(PAGES):
             self.buttons.button(index).setText("  " + self.translate(name))
@@ -504,7 +514,9 @@ class Manager(QMainWindow):
             self.dolphin.setText(self.translate("Dolphin-Menü entfernen …" if self.integration_enabled("dolphin")
                                                 else "Dolphin-Menü hinzufügen …"))
         self.browse.setVisible(index == ICONS)
-        self.online.setVisible(index == PACKAGES)
+        self.sources.setVisible(index == PACKAGES)
+        self.setup_button.setVisible(index == PACKAGES)
+        self.more.setVisible(index == PACKAGES)
         self.details.setVisible(index == PACKAGES)
         self.note.setText(NOTES[index][int(self.english)])
         if index == 0:
@@ -518,6 +530,8 @@ class Manager(QMainWindow):
                                        "kitty_style": self.translate("Stil"), "kitty_tabs": "Python",
                                        "p10k": "Powerlevel10k"}[key])
         packages = index != 0 and KEYS[index] is None
+        self.forms.setVisible(not packages)
+        self.note.setMinimumHeight(2 * self.note.fontMetrics().lineSpacing() if packages else 0)
         self.undo.setVisible(not packages)
         self.deactivate.setVisible(packages)
         self.uninstall.setVisible(packages)
@@ -527,7 +541,9 @@ class Manager(QMainWindow):
         self.undo.setText(self.translate("Vorherige Einstellung"))
         if index == COLORS:
             self.color_undo_text()
-        self.apply.setText(self.translate("Lokal aktualisieren" if packages else "Übernehmen"))
+        if not packages:
+            self.apply.show()
+            self.apply.setText(self.translate("Übernehmen"))
 
     def color_undo_text(self):
         saved = self.saved_keys.intersection(("palette", "accent_color"))
@@ -544,6 +560,7 @@ class Manager(QMainWindow):
                                               if isinstance(value, tuple) else self.translate(value)
                                               for value in values))
         self.status.setText(translated)
+        self.status.setVisible(self.forms.currentIndex() != PACKAGES or bool(translated))
 
     def update_actions(self):
         index = self.forms.currentIndex()
@@ -586,7 +603,13 @@ class Manager(QMainWindow):
             pending = bool(plan.changes) or any(item.action in ("add", "replace") for item in plan.files)
             self.apply.setEnabled(pending and not plan.errors)
             if plan.errors:
-                self.show_status("Konflikt · {}", self.translate(plan.errors[0]))
+                issue = plan.errors[0]
+                if not Path(issue).is_absolute():
+                    self.show_status(issue)
+                elif issue == str(packages.kitty / "kitty.conf") and not Path(issue).is_file():
+                    self.show_status("Lege zuerst eine kitty.conf an.")
+                else:
+                    self.show_status("Deine Datei bleibt erhalten. Prüfe {}.", Path(issue).name)
             elif key == "p10k":
                 self.show_status("Dusk für die nächste Zsh einrichten." if pending else "Powerlevel10k · Dusk eingerichtet")
             elif key != "lazyvim":
@@ -595,7 +618,7 @@ class Manager(QMainWindow):
                 self.show_status("Pixora Dusk für LazyVim einrichten.")
             else:
                 self.show_status("LazyVim · Pixora Dusk eingerichtet")
-        else:
+        elif index != PACKAGES:
             self.apply.setEnabled(True)
             self.undo.setEnabled(KEYS[index] in self.saved_keys or (KEYS[index] == "kitty" and "variant" in self.saved_keys))
 
@@ -715,7 +738,11 @@ class Manager(QMainWindow):
             variant = self.variant.currentData()
             image = "kde/neovim.png" if variant == "classic" else f"extras/lazyvim/neovim-{variant}.png"
             self.editor.setPixmap(QPixmap(str(theme.ROOT / image)).scaledToHeight(302, Qt.SmoothTransformation))
-        self.view.setFixedHeight(312 if editor else 224 if index == ICONS else 378 if index == PACKAGES else 264)
+        if index == PACKAGES:
+            self.view.setMinimumHeight(260)
+            self.view.setMaximumHeight(self.maximumHeight())
+        else:
+            self.view.setFixedHeight(312 if editor else 224 if index == ICONS else 264)
         self.view.setCurrentWidget({PACKAGES: self.inventory, WIDGET: self.controls, ICONS: self.folders.preview,
                                     EXTRAS: self.editor if editor else self.scene}.get(index, self.scene))
         if index != WIDGET:
@@ -727,15 +754,16 @@ class Manager(QMainWindow):
                 self.refresh_scene()
             elif index == PACKAGES:
                 self.groups = {}
-                for control in (self.online, self.details, self.full, self.recover, self.remove, self.backups):
+                for control in (self.sources, self.details, self.refresh_packages, self.full,
+                                self.recover, self.remove, self.backups):
                     control.setEnabled(False)
                 packages = theme.packages()
                 self.components = packages.selection()
                 maintenance.inventory(self, packages)
-                for control in (self.online, self.details, self.remove, self.backups):
+                for control in (self.sources, self.details, self.remove, self.backups):
                     control.setEnabled(True)
                 self.recover.setEnabled(any("recent" in entry for entry in packages.entries.values()))
-                self.inventory_text()
+                maintenance.update_caption(self)
             elif index == WIDGET:
                 active = theme.read("widget")
                 self.active_style = ("Breeze" if active.casefold() == "breeze" else "keep", None)
@@ -793,6 +821,10 @@ class Manager(QMainWindow):
                 self.groups = {}
             self.show_status(str(exc))
 
+    def switch_source(self):
+        self.use_online = self.source.currentData() == "online"
+        maintenance.fill(self)
+
     def component_actions(self):
         if self.forms.currentIndex() != PACKAGES:
             return
@@ -802,19 +834,14 @@ class Manager(QMainWindow):
         managed = key in self.managed_components
         self.deactivate.setEnabled(can_restore)
         self.uninstall.setEnabled(managed)
-        if can_restore and key == "p10k":
-            hint = ("Deaktivieren stellt die Zsh-Konfiguration wieder her und entfernt das verwaltete Pixora-Profil.",
-                    "Deactivate restores the Zsh configuration and removes the managed Pixora profile.")
-        elif can_restore:
-            hint = ("Deaktivieren stellt die vorherigen Einstellungen wieder her. Die Dateien bleiben installiert.",
-                    "Deactivate restores previous settings and leaves the files installed.")
-        elif managed:
-            hint = ("Keine früheren Einstellungen gespeichert. Deinstallieren prüft zuerst, welche Dateien noch in Gebrauch sind.",
-                    "No previous settings saved. Uninstall first checks which files are still in use.")
-        else:
-            hint = ("Wähle eine von Pixora installierte Komponente, um sie zu deaktivieren oder zu deinstallieren.",
-                    "Select a component installed by Pixora to deactivate or uninstall it.")
-        self.note.setText(hint[self.english])
+        self.deactivate.setVisible(can_restore)
+        self.uninstall.setVisible(managed)
+        self.deactivate.setToolTip(self.translate("Gespeicherte Einstellungen wiederherstellen." if can_restore else
+                                                  "Keine früheren Einstellungen gespeichert."))
+        self.uninstall.setToolTip(self.translate("Nur von Pixora verwaltete Dateien können entfernt werden."))
+        self.apply.setEnabled(False)
+        if key in self.groups:
+            maintenance.component_action(self, key)
 
     def deactivate_component(self):
         key = self.inventory.currentItem().data(0, Qt.UserRole)
@@ -831,6 +858,9 @@ class Manager(QMainWindow):
 
     def inventory_text(self):
         maintenance.fill(self)
+        self.refresh_packages.setEnabled(self.components != ())
+        self.refresh_packages.setText(self.translate("Gespeicherte Auswahl lokal aktualisieren …" if self.components is not None
+                                                     else "Standardpakete lokal installieren …"))
         self.full.setText(self.translate("Auswahl aktivieren …" if self.components is not None
                                          else "Pixora Dusk aktivieren …"))
         self.full.setEnabled(self.components is None or any(
@@ -939,7 +969,18 @@ class Manager(QMainWindow):
             except maintenance.ERRORS as exc:
                 QMessageBox.warning(self, "Pixora", self.translate(str(exc)))
         elif index == PACKAGES:
-            self.review("install")
+            current = self.inventory.currentItem()
+            if current and self.apply.isEnabled():
+                key = current.data(0, Qt.UserRole)
+                if self.package_action == "details":
+                    self.open_tool(maintenance.Details)
+                elif self.package_action == "folder":
+                    if not self.preview:
+                        maintenance.open_folder(self, maintenance.protected_items(self, key)[0], self.english)
+                elif self.package_action == "online":
+                    self.open_tool(maintenance.Updates, download=True)
+                else:
+                    maintenance.review_component(self, (key,), self.package_action)
         else:
             self.review("apply", self.preset(), [key or "wallpaper"])
 
@@ -948,7 +989,7 @@ class Manager(QMainWindow):
             return
         try:
             folders = self.folders.selection() if action == "apply" and keys == ["icons"] else None
-            dialog = Review(self, actions.build(action, preset, keys, folders=folders))
+            dialog = Review(self, actions.build(action, preset, keys, folders=folders, batch=action == "install"))
             if not dialog.exec():
                 return
             with progress(self) as report:
@@ -971,7 +1012,11 @@ class Manager(QMainWindow):
             elif not (action == "restore" and keys == ["accent_color"]):
                 self.drafts.discard(index)
             self.select(index)
-            if backup:
+            if dialog.plan.skipped:
+                maintenance.skipped_status(self, dialog.plan, backup)
+            elif dialog.plan.version_only:
+                self.show_status("Versionsstand gespeichert. Alle Dateien stimmen überein.")
+            elif backup:
                 self.show_status("Sicherung · {}", str(backup))
             else:
                 self.show_status({"restore": "Vorherige Einstellung wiederhergestellt.",

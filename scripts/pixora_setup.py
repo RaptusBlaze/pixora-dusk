@@ -13,9 +13,9 @@ import pixora_actions as actions
 import pixora_theme as theme
 from pixora_i18n import ENGLISH
 import pixora_runtime as runtime
-from pixora_packages import COMPONENTS, DEFAULT_SELECTION, LAUNCHER, LAUNCHER_ICON, ROOT
+from pixora_packages import COMPONENTS, DEFAULT_SELECTION, LAUNCHER, LAUNCHER_ICON, ROOT, blocked_components
 from pixora_progress import progress
-from pixora_review import name, row
+from pixora_review import TITLES, conflict_text, name, row
 
 
 # Section order is independent of the order in which the assets are installed.
@@ -172,6 +172,7 @@ class Setup(QDialog):
         available = self.screen().availableGeometry()
         self.resize(min(820, available.width()), min(650, available.height() - 40))
         self.plan = None
+        self.skipped = ()
         self.backup = None
         self.checks = {}
         self.finish_action = "later"
@@ -272,12 +273,15 @@ class Setup(QDialog):
         self.back = button(self.go_back)
         self.settings = button(lambda: self.finish("settings"))
         self.settings.hide()
+        self.skip = button(lambda: self.proceed(skip=True), "apply")
+        self.skip.hide()
         self.next = button(self.proceed, "apply")
         buttons.addWidget(self.cancel)
         buttons.addWidget(self.manage)
         buttons.addStretch()
         buttons.addWidget(self.back)
         buttons.addWidget(self.settings)
+        buttons.addWidget(self.skip)
         buttons.addWidget(self.next)
         content.addLayout(buttons)
         suggested = getattr(parent, "suggested_components", None)
@@ -496,6 +500,8 @@ class Setup(QDialog):
             self.checks[key].setText(english if en else de)
         self.back.setText(("Zurück", "Back")[en])
         self.back.setVisible(review)
+        self.skip.hide()
+        self.next.show()
         self.cancel.setText(("Abbrechen", "Cancel")[en])
         self.manage.setVisible(self.has_installation and not review)
         self.manage.setText(("Deaktivieren oder entfernen …", "Deactivate or uninstall …")[en])
@@ -511,19 +517,67 @@ class Setup(QDialog):
             self.show_review()
 
     def go_back(self):
+        customize = self.plan and (self.plan.errors or self.skipped)
         self.pages.setCurrentIndex(0)
         self.plan = None
-        self.translate()
+        self.skipped = ()
+        if customize:
+            self.show_components(True)
+        else:
+            self.translate()
         self.update_choice()
+
+    def show_conflicts(self, blocked):
+        plan, en = self.plan, self.english
+        self.totals.setText(("Diese Komponenten bleiben unverändert.", "These components will stay unchanged.")[en])
+        self.files.setHeaderLabels(("Komponente", "Grund") if not en else ("Component", "Reason"))
+        self.files.setWordWrap(True)
+        paths = set()
+        reasons = {}
+        for item in plan.files:
+            if item.action != "blocked":
+                continue
+            owners = [TITLES[k][en] for k in blocked_components(blocked, (item,))]
+            if owners:
+                paths.add(str(item.path))
+                reason = conflict_text(item, en)
+                reasons.setdefault((", ".join(owners), reason), []).append(str(item.path))
+        for (title, reason), affected in reasons.items():
+            entry = row(self.files, title, reason)
+            entry.setToolTip(1, "\n".join([reason, *affected]))
+        other = [error for error in plan.errors if error not in paths]
+        for error in other:
+            row(self.files, ("Hinweis", "Notice")[en], self.translated(error))
+        self.next.setEnabled(False)
+        self.next.hide()
+        self.back.setText(("Komponenten wählen", "Choose components")[en])
+        self.tools.setText("")
+        if other or len(blocked) == len(plan.components):
+            self.info.setText(("Wähle andere Komponenten oder brich die Einrichtung ab.",
+                               "Choose other components or cancel setup.")[en])
+            return
+        remaining = ", ".join(TITLES[k][en] for k in plan.components if k not in blocked)
+        self.tools.setText(("Im nächsten Schritt prüfen · ", "Review next · ")[en] + remaining)
+        self.info.setText(("Wenn du die Installation bestätigst, gilt die neue Auswahl auch für künftige Updates.",
+                           "Once you confirm installation, your new selection also applies to future updates.")[en])
+        title = TITLES[blocked[0]][en]
+        self.skip.setText((f"Ohne {title} weiter", f"Continue without {title}")[en] if len(blocked) == 1 else
+                          ("Übrige Auswahl prüfen", "Review remaining components")[en])
+        self.skip.show()
 
     def show_review(self):
         plan, en = self.plan, self.english
+        self.files.clear()
+        blocked = blocked_components(plan.components, plan.files)
+        if blocked:
+            self.show_conflicts(blocked)
+            return
+        self.files.setWordWrap(False)
         count = len(plan.components)
         size = size_text(plan.install_bytes, en)
         backup = size_text(plan.backup_bytes, en)
         self.totals.setText((f"{count} ausgewählt   ·   Neue Daten ca. {size}   ·   Sicherung ca. {backup}",
                              f"{count} selected   ·   New data about {size}   ·   Backup about {backup}")[en])
-        self.files.clear()
         self.files.setHeaderLabels(("Vorgang", "Ziel") if not en else ("Action", "Destination"))
         if plan.move:
             entry = row(self.files, ("AppImage verschieben", "Move AppImage")[en], str(plan.move.target))
@@ -555,6 +609,9 @@ class Setup(QDialog):
             text += ("\nDie MIME-Regeln ändern die Dateierkennung.", "\nMIME rules change file type detection.")[en]
         if "lazyvim" in plan.components:
             text += (" LazyVim lädt Pixora beim nächsten Start.", " LazyVim will load Pixora at next start.")[en]
+        if self.skipped:
+            text += ("\nAbgewählt, auch für künftige Updates · ", "\nDeselected, including for future updates · ")[en]
+            text += ", ".join(TITLES[k][en] for k in self.skipped)
         self.tools.setText(text)
         if plan.move or any(i.action == "replace" for i in plan.files):
             self.next.setText(("Änderungen übernehmen", "Apply changes")[en])
@@ -614,15 +671,18 @@ class Setup(QDialog):
         else:
             super().reject()
 
-    def proceed(self):
-        if self.parent().preview:
+    def proceed(self, *, skip=False):
+        if self.parent().preview or (skip and self.skip.isHidden()):
             return
         if self.pages.currentWidget() == self.finished_page:
             self.finish("activate")
             return
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
-            if self.pages.currentIndex() == 0:
+            if skip:
+                self.skipped += blocked_components(self.plan.components, self.plan.files)
+                self.pick([key for key in self.plan.components if key not in self.skipped])
+            if self.pages.currentIndex() == 0 or skip:
                 self.plan = actions.build("setup", keys=self.selected(), launcher=self.launcher.isChecked(),
                                           image_target=self.image_target)
                 self.pages.setCurrentIndex(1)

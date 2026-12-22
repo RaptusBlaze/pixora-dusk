@@ -1,6 +1,6 @@
 """Read-only change plans shared by the preview and the confirmation step."""
 from contextlib import nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import json
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ import pixora_location as location
 import pixora_theme as theme
 import pixora_kvantum
 from pixora_kvantum import ACCENTS
-from pixora_packages import (CURSOR, desktop_entry, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAUNCHER, LAZYVIM,
+from pixora_packages import (COMPONENTS, CURSOR, desktop_entry, ICONS, KITTY_EXTRA_FILES, KITTY_FILES, KITTY_PALETTES, LAUNCHER, LAZYVIM,
                              LUALINE, NVIM, P10K, PACKAGES, WATCHER, Item, component_selection, package_source)
 
 DESKTOP = {
@@ -113,6 +113,38 @@ class Plan:
     warnings: list = field(default_factory=list)
     integrations: tuple = ()
     versions: dict = field(default_factory=dict)
+    skipped: dict = field(default_factory=dict)
+
+    @property
+    def version_only(self):
+        return bool(self.versions) and all(item.action == "same" for item in self.files)
+
+
+def skip_unavailable(plan, packages, keys):
+    """Keep complete components in a reviewed batch. Never suppress errors in the source or transaction."""
+    items = {item.name: item for item in plan.files}
+    if any(item.reason == "source" for item in plan.files):
+        return
+    skipped = {}
+    groups = keys if keys is not None else COMPONENTS
+    for key in groups:
+        group = [items[n] for required in component_selection((key,)) for n in COMPONENTS[required] if n in items]
+        problems = packages.problems(group)
+        if problems:
+            skipped[key] = next((i for i in group if i.action == "blocked"), problems[0])
+            continue
+        # Replacing a personal copy is a separate, per-component decision.
+        for item in group:
+            if item.action == "replace" and (not packages.managed(item.name, item.path)
+                                             or packages.entries[item.name]["digest"] != item.old):
+                skipped[key] = replace(item, reason="custom")
+                break
+    if skipped:
+        # A shared asset still belongs to the remaining component. A block
+        # on that asset itself excludes both groups in the loop above.
+        keep = {n for key in groups if key not in skipped for n in COMPONENTS[key]}
+        plan.files = [i for i in plan.files if i.name in keep]
+        plan.skipped = skipped
 
 
 def file_size(path):
@@ -372,7 +404,8 @@ def folder_theme(choice, current, *, preview):
     return folder_colors.build(*pair, base, style, drives, linked, preview=preview)
 
 
-def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="update", launcher=False, image_target=None):
+def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="update", launcher=False, image_target=None,
+          batch=False):
     """No file creation, config writes or installation while building a plan."""
     preset = validate(BASE if preset is None else preset)
     plan = Plan(action, dict(preset, screens=preset["screens"].copy()), tuple(keys), legacy)
@@ -406,8 +439,12 @@ def build(action, preset=None, keys=(), legacy=False, *, folders=None, mode="upd
         plan.components = component_selection(plan.keys) if action == "setup" else plan.saved_components
         plan.files = packages.install_plan(icons=action == "all", components=plan.components,
                                            mode=plan.mode, launcher=plan.launcher)
+        if action == "install" and batch:
+            skip_unavailable(plan, packages, plan.components)
         plan.errors.extend(packages.problems(plan.files))
-        if action == "setup":
+        if action == "install":
+            plan.versions = packages.version_changes(plan.files)
+        if action in ("setup", "install"):
             check_space(plan)
         if action != "all":
             return plan
@@ -559,7 +596,7 @@ def execute(plan, progress=None):
     """Re-read settings and fingerprints so a stale dialog cannot authorize new changes."""
     if plan.errors or plan != build(plan.action, plan.preset, plan.keys, plan.legacy, folders=plan.folders,
                                     mode=plan.mode, launcher=plan.launcher,
-                                    image_target=plan.move.target if plan.move else None):
+                                    image_target=plan.move.target if plan.move else None, batch=bool(plan.skipped)):
         raise RuntimeError("Die Auswahl hat sich geändert. Vorschau erneut öffnen.")
     packages = theme.packages()
     if plan.action == "setup":
