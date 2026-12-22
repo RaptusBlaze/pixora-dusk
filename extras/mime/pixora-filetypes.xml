@@ -279,4 +279,96 @@
     <sub-class-of type="application/yaml"/>
     <glob pattern=".clang-format"/>
   </mime-type>
+  <mime-type type="text/x-readme">
+    <glob pattern="README"/>
+    <glob pattern="README.txt"/>
+  </mime-type>
+  <mime-type type="text/x-readme-markdown">
+    <comment>README document</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="README.md"/>
+    <icon name="text-x-readme"/>
+  </mime-type>
+  <mime-type type="text/x-copying">
+    <glob pattern="LICENSE"/>
+    <glob pattern="LICENSE.txt"/>
+    <glob pattern="COPYING.txt"/>
+  </mime-type>
+  <mime-type type="text/x-copying-markdown">
+    <comment>License terms</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="LICENSE.md"/>
+    <glob pattern="COPYING.md"/>
+    <icon name="text-x-copying"/>
+  </mime-type>
+  <mime-type type="text/x-changelog">
+    <glob pattern="CHANGELOG.txt"/>
+  </mime-type>
+  <mime-type type="text/x-changelog-markdown">
+    <comment>Change log</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="CHANGELOG.md"/>
+    <icon name="text-x-changelog"/>
+  </mime-type>
+  <mime-type type="text/x-install">
+    <glob pattern="INSTALL.txt"/>
+  </mime-type>
+  <mime-type type="text/x-install-markdown">
+    <comment>Installation instructions</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="INSTALL.md"/>
+    <icon name="text-x-install"/>
+  </mime-type>
+  <mime-type type="text/x-contributing">
+    <comment>Contribution guidelines</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="CONTRIBUTING.md"/>
+  </mime-type>
+  <mime-type type="text/x-code-of-conduct">
+    <comment>Code of conduct</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="CODE_OF_CONDUCT.md"/>
+  </mime-type>
+  <mime-type type="text/x-security-policy">
+    <comment>Security policy</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="SECURITY.md"/>
+  </mime-type>
+  <mime-type type="text/x-codeowners">
+    <comment>Code owners</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="CODEOWNERS"/>
+  </mime-type>
+  <mime-type type="text/x-authors">
+    <glob pattern="AUTHORS.txt"/>
+  </mime-type>
+  <mime-type type="text/x-authors-markdown">
+    <comment>Author list</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="AUTHORS.md"/>
+    <icon name="text-x-authors"/>
+  </mime-type>
+  <mime-type type="text/x-credits">
+    <glob pattern="CREDITS.txt"/>
+  </mime-type>
+  <mime-type type="text/x-credits-markdown">
+    <comment>Project credits</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="CREDITS.md"/>
+    <icon name="text-x-credits"/>
+  </mime-type>
+  <mime-type type="text/x-todo-txt">
+    <glob pattern="TODO"/>
+  </mime-type>
+  <mime-type type="text/x-todo-txt-markdown">
+    <comment>Task list</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="TODO.md"/>
+    <icon name="text-x-todo-txt"/>
+  </mime-type>
+  <mime-type type="text/x-roadmap">
+    <comment>Project roadmap</comment>
+    <sub-class-of type="text/markdown"/>
+    <glob pattern="ROADMAP.md"/>
+  </mime-type>
 </mime-info>

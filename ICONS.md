@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**447 new designs** · **280 aliases**
+**459 new designs** · **280 aliases**
 
 ### Applications
 
@@ -360,51 +360,63 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.apache.parquet.svg"><img src="pixora/scalable/mimetypes/application-vnd.apache.parquet.svg" alt="application-vnd.apache.parquet" width="48" height="48"></a><br>Apache Parquet</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-authors.svg"><img src="pixora/scalable/mimetypes/text-x-authors.svg" alt="text-x-authors" width="48" height="48"></a><br>AUTHORS</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-avif.svg"><img src="pixora/scalable/mimetypes/image-avif.svg" alt="image-avif" width="48" height="48"></a><br>AVIF</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-blender.svg"><img src="pixora/scalable/mimetypes/application-x-blender.svg" alt="application-x-blender" width="48" height="48"></a><br>Blender</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-blender-cube.svg"><img src="pixora/scalable/mimetypes/application-x-blender-cube.svg" alt="application-x-blender-cube" width="48" height="48"></a><br>Blender · Cube (extra)</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-cargo-lock.svg"><img src="pixora/scalable/mimetypes/application-x-cargo-lock.svg" alt="application-x-cargo-lock" width="48" height="48"></a><br>Cargo.lock</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-cargo-lock.svg"><img src="pixora/scalable/mimetypes/application-x-cargo-lock.svg" alt="application-x-cargo-lock" width="48" height="48"></a><br>Cargo.lock</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-cargo-toml.svg"><img src="pixora/scalable/mimetypes/application-x-cargo-toml.svg" alt="application-x-cargo-toml" width="48" height="48"></a><br>Cargo.toml</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-pkix-cert.svg"><img src="pixora/scalable/mimetypes/application-pkix-cert.svg" alt="application-pkix-cert" width="48" height="48"></a><br>Certificate (CER / CRT)</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-ckpt.svg"><img src="pixora/scalable/mimetypes/application-x-ckpt.svg" alt="application-x-ckpt" width="48" height="48"></a><br>Checkpoint (CKPT)</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-cython.svg"><img src="pixora/scalable/mimetypes/text-x-cython.svg" alt="text-x-cython" width="48" height="48"></a><br>Cython</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-changelog.svg"><img src="pixora/scalable/mimetypes/text-x-changelog.svg" alt="text-x-changelog" width="48" height="48"></a><br>CHANGELOG</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-ckpt.svg"><img src="pixora/scalable/mimetypes/application-x-ckpt.svg" alt="application-x-ckpt" width="48" height="48"></a><br>Checkpoint (CKPT)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-code-of-conduct.svg"><img src="pixora/scalable/mimetypes/text-x-code-of-conduct.svg" alt="text-x-code-of-conduct" width="48" height="48"></a><br>CODE_OF_CONDUCT.md</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-codeowners.svg"><img src="pixora/scalable/mimetypes/text-x-codeowners.svg" alt="text-x-codeowners" width="48" height="48"></a><br>CODEOWNERS</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-contributing.svg"><img src="pixora/scalable/mimetypes/text-x-contributing.svg" alt="text-x-contributing" width="48" height="48"></a><br>CONTRIBUTING.md</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-credits.svg"><img src="pixora/scalable/mimetypes/text-x-credits.svg" alt="text-x-credits" width="48" height="48"></a><br>CREDITS</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-cython.svg"><img src="pixora/scalable/mimetypes/text-x-cython.svg" alt="text-x-cython" width="48" height="48"></a><br>Cython</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-desktop.svg"><img src="pixora/scalable/mimetypes/application-x-desktop.svg" alt="application-x-desktop" width="48" height="48"></a><br>Desktop entry</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-docker-compose.svg"><img src="pixora/scalable/mimetypes/application-x-docker-compose.svg" alt="application-x-docker-compose" width="48" height="48"></a><br>Docker Compose</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-dockerfile.svg"><img src="pixora/scalable/mimetypes/text-x-dockerfile.svg" alt="text-x-dockerfile" width="48" height="48"></a><br>Dockerfile</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-earthfile.svg"><img src="pixora/scalable/mimetypes/text-x-earthfile.svg" alt="text-x-earthfile" width="48" height="48"></a><br>Earthfile</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/audio-flac.svg"><img src="pixora/scalable/mimetypes/audio-flac.svg" alt="audio-flac" width="48" height="48"></a><br>FLAC</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-flake-lock.svg"><img src="pixora/scalable/mimetypes/application-x-flake-lock.svg" alt="application-x-flake-lock" width="48" height="48"></a><br>flake.lock</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-flake-nix.svg"><img src="pixora/scalable/mimetypes/text-x-flake-nix.svg" alt="text-x-flake-nix" width="48" height="48"></a><br>flake.nix</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.flatpak.svg"><img src="pixora/scalable/mimetypes/application-vnd.flatpak.svg" alt="application-vnd.flatpak" width="48" height="48"></a><br>Flatpak</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.flatpak.ref.svg"><img src="pixora/scalable/mimetypes/application-vnd.flatpak.ref.svg" alt="application-vnd.flatpak.ref" width="48" height="48"></a><br>Flatpak reference</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.flatpak.repo.svg"><img src="pixora/scalable/mimetypes/application-vnd.flatpak.repo.svg" alt="application-vnd.flatpak.repo" width="48" height="48"></a><br>Flatpak repository</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-gguf.svg"><img src="pixora/scalable/mimetypes/application-x-gguf.svg" alt="application-x-gguf" width="48" height="48"></a><br>GGUF</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-gltf-binary.svg"><img src="pixora/scalable/mimetypes/model-gltf-binary.svg" alt="model-gltf-binary" width="48" height="48"></a><br>glTF / GLB</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-go-mod.svg"><img src="pixora/scalable/mimetypes/text-x-go-mod.svg" alt="text-x-go-mod" width="48" height="48"></a><br>go.mod</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-go-sum.svg"><img src="pixora/scalable/mimetypes/text-x-go-sum.svg" alt="text-x-go-sum" width="48" height="48"></a><br>go.sum</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-gradle.svg"><img src="pixora/scalable/mimetypes/text-x-gradle.svg" alt="text-x-gradle" width="48" height="48"></a><br>Gradle</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-jenkinsfile.svg"><img src="pixora/scalable/mimetypes/text-x-jenkinsfile.svg" alt="text-x-jenkinsfile" width="48" height="48"></a><br>Jenkinsfile</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-gradle.svg"><img src="pixora/scalable/mimetypes/text-x-gradle.svg" alt="text-x-gradle" width="48" height="48"></a><br>Gradle</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-install.svg"><img src="pixora/scalable/mimetypes/text-x-install.svg" alt="text-x-install" width="48" height="48"></a><br>INSTALL</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-jenkinsfile.svg"><img src="pixora/scalable/mimetypes/text-x-jenkinsfile.svg" alt="text-x-jenkinsfile" width="48" height="48"></a><br>Jenkinsfile</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/image-jxl.svg"><img src="pixora/scalable/mimetypes/image-jxl.svg" alt="image-jxl" width="48" height="48"></a><br>JPEG XL</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-jsconfig.svg"><img src="pixora/scalable/mimetypes/application-x-jsconfig.svg" alt="application-x-jsconfig" width="48" height="48"></a><br>jsconfig.json</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-json.svg"><img src="pixora/scalable/mimetypes/application-json.svg" alt="application-json" width="48" height="48"></a><br>JSON</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-jsonl.svg"><img src="pixora/scalable/mimetypes/application-jsonl.svg" alt="application-jsonl" width="48" height="48"></a><br>JSON Lines</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-ipynb%2Bjson.svg"><img src="pixora/scalable/mimetypes/application-x-ipynb%2Bjson.svg" alt="application-x-ipynb+json" width="48" height="48"></a><br>Jupyter Notebook</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-ipynb%2Bjson.svg"><img src="pixora/scalable/mimetypes/application-x-ipynb%2Bjson.svg" alt="application-x-ipynb+json" width="48" height="48"></a><br>Jupyter Notebook</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-just.svg"><img src="pixora/scalable/mimetypes/text-x-just.svg" alt="text-x-just" width="48" height="48"></a><br>Justfile</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-keepassxc.svg"><img src="pixora/scalable/mimetypes/application-x-keepassxc.svg" alt="application-x-keepassxc" width="48" height="48"></a><br>KeePassXC (KDBX)</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-copying.svg"><img src="pixora/scalable/mimetypes/text-x-copying.svg" alt="text-x-copying" width="48" height="48"></a><br>LICENSE / COPYING</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/video-matroska.svg"><img src="pixora/scalable/mimetypes/video-matroska.svg" alt="video-matroska" width="48" height="48"></a><br>Matroska</td>
 </tr>
 <tr>
@@ -446,29 +458,35 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-rakefile.svg"><img src="pixora/scalable/mimetypes/text-x-rakefile.svg" alt="text-x-rakefile" width="48" height="48"></a><br>Rakefile</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.rar.svg"><img src="pixora/scalable/mimetypes/application-vnd.rar.svg" alt="application-vnd.rar" width="48" height="48"></a><br>RAR</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-readme.svg"><img src="pixora/scalable/mimetypes/text-x-readme.svg" alt="text-x-readme" width="48" height="48"></a><br>README</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-python-requirements.svg"><img src="pixora/scalable/mimetypes/text-x-python-requirements.svg" alt="text-x-python-requirements" width="48" height="48"></a><br>requirements.txt</td>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-safetensors.svg"><img src="pixora/scalable/mimetypes/application-x-safetensors.svg" alt="application-x-safetensors" width="48" height="48"></a><br>SafeTensors</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-roadmap.svg"><img src="pixora/scalable/mimetypes/text-x-roadmap.svg" alt="text-x-roadmap" width="48" height="48"></a><br>ROADMAP.md</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-safetensors.svg"><img src="pixora/scalable/mimetypes/application-x-safetensors.svg" alt="application-x-safetensors" width="48" height="48"></a><br>SafeTensors</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-scons.svg"><img src="pixora/scalable/mimetypes/text-x-scons.svg" alt="text-x-scons" width="48" height="48"></a><br>SCons</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-security-policy.svg"><img src="pixora/scalable/mimetypes/text-x-security-policy.svg" alt="text-x-security-policy" width="48" height="48"></a><br>SECURITY.md</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-shellscript.svg"><img src="pixora/scalable/mimetypes/text-x-shellscript.svg" alt="text-x-shellscript" width="48" height="48"></a><br>Shell script</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-vnd.sqlite3.svg"><img src="pixora/scalable/mimetypes/application-vnd.sqlite3.svg" alt="application-vnd.sqlite3" width="48" height="48"></a><br>SQLite</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/model-stl.svg"><img src="pixora/scalable/mimetypes/model-stl.svg" alt="model-stl" width="48" height="48"></a><br>STL</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-subrip.svg"><img src="pixora/scalable/mimetypes/application-x-subrip.svg" alt="application-x-subrip" width="48" height="48"></a><br>Subtitles (SRT / ASS)</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-subrip.svg"><img src="pixora/scalable/mimetypes/application-x-subrip.svg" alt="application-x-subrip" width="48" height="48"></a><br>Subtitles (SRT / ASS)</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-systemd-unit.svg"><img src="pixora/scalable/mimetypes/text-x-systemd-unit.svg" alt="text-x-systemd-unit" width="48" height="48"></a><br>Systemd and D-Bus services</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-tar.svg"><img src="pixora/scalable/mimetypes/application-x-tar.svg" alt="application-x-tar" width="48" height="48"></a><br>TAR</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-bzip2-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-bzip2-compressed-tar.svg" alt="application-x-bzip2-compressed-tar" width="48" height="48"></a><br>TAR.BZ2</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-compressed-tar.svg" alt="application-x-compressed-tar" width="48" height="48"></a><br>TAR.GZ</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-compressed-tar.svg" alt="application-x-compressed-tar" width="48" height="48"></a><br>TAR.GZ</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-lzma-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-lzma-compressed-tar.svg" alt="application-x-lzma-compressed-tar" width="48" height="48"></a><br>TAR.LZMA</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-xz-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-xz-compressed-tar.svg" alt="application-x-xz-compressed-tar" width="48" height="48"></a><br>TAR.XZ</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-zstd-compressed-tar.svg"><img src="pixora/scalable/mimetypes/application-x-zstd-compressed-tar.svg" alt="application-x-zstd-compressed-tar" width="48" height="48"></a><br>TAR.ZST</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-taskfile.svg"><img src="pixora/scalable/mimetypes/application-x-taskfile.svg" alt="application-x-taskfile" width="48" height="48"></a><br>Taskfile</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-taskfile.svg"><img src="pixora/scalable/mimetypes/application-x-taskfile.svg" alt="application-x-taskfile" width="48" height="48"></a><br>Taskfile</td>
+  <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-todo-txt.svg"><img src="pixora/scalable/mimetypes/text-x-todo-txt.svg" alt="text-x-todo-txt" width="48" height="48"></a><br>TODO</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/text-x-tox-ini.svg"><img src="pixora/scalable/mimetypes/text-x-tox-ini.svg" alt="text-x-tox-ini" width="48" height="48"></a><br>tox.ini</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-tsconfig.svg"><img src="pixora/scalable/mimetypes/application-x-tsconfig.svg" alt="application-x-tsconfig" width="48" height="48"></a><br>tsconfig.json</td>
   <td align="center" width="160"><a href="pixora/scalable/mimetypes/application-x-uv-lock.svg"><img src="pixora/scalable/mimetypes/application-x-uv-lock.svg" alt="application-x-uv-lock" width="48" height="48"></a><br>uv.lock</td>

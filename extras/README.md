@@ -192,6 +192,10 @@ Project files get distinct icons by filename. For example, Dolphin recognizes `g
 | Editors, formatters and linters | `.editorconfig`, `.prettierrc`, `.eslintrc.json`, `.clang-format` |
 | GitLab, Docker and Ansible | `.gitlab-ci.yml`, `.dockerignore`, `ansible.cfg` |
 | Nix | `flake.nix`, `flake.lock` |
+| Project documentation | `README`, `LICENSE`, `COPYING`, `CHANGELOG`, `INSTALL`, `AUTHORS`, `CREDITS`, `TODO` |
+| Collaboration | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CODEOWNERS`, `ROADMAP.md` |
+
+The project documentation names also work with `.txt` and `.md` extensions. `LICENSE` and `COPYING` share an icon. All listed Markdown files inherit the `text/markdown` file associations.
 
 VS Code workspaces (`*.code-workspace`) use the system MIME type `application/x-code-workspace`.
 
