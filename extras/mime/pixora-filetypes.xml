@@ -134,4 +134,94 @@
     <sub-class-of type="application/zip"/>
     <glob pattern="*.whl"/>
   </mime-type>
+  <mime-type type="application/x-cargo-toml">
+    <comment>Cargo manifest</comment>
+    <sub-class-of type="application/toml"/>
+    <glob pattern="Cargo.toml"/>
+  </mime-type>
+  <mime-type type="application/x-cargo-lock">
+    <comment>Cargo lockfile</comment>
+    <sub-class-of type="application/toml"/>
+    <glob pattern="Cargo.lock"/>
+  </mime-type>
+  <mime-type type="application/x-package-json">
+    <comment>Node.js package manifest</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="package.json"/>
+  </mime-type>
+  <mime-type type="application/x-package-lock">
+    <comment>npm lockfile</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="package-lock.json"/>
+  </mime-type>
+  <mime-type type="application/x-pnpm-lock">
+    <comment>pnpm lockfile</comment>
+    <sub-class-of type="application/yaml"/>
+    <glob pattern="pnpm-lock.yaml"/>
+  </mime-type>
+  <mime-type type="text/x-yarn-lock">
+    <comment>Yarn lockfile</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="yarn.lock"/>
+  </mime-type>
+  <mime-type type="application/x-pyproject-toml">
+    <comment>Python project configuration</comment>
+    <sub-class-of type="application/toml"/>
+    <glob pattern="pyproject.toml"/>
+  </mime-type>
+  <mime-type type="text/x-python-requirements">
+    <comment>Python requirements</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="requirements.txt"/>
+  </mime-type>
+  <mime-type type="application/x-pipfile">
+    <comment>Pipenv manifest</comment>
+    <sub-class-of type="application/toml"/>
+    <glob pattern="Pipfile"/>
+  </mime-type>
+  <mime-type type="application/x-uv-lock">
+    <comment>uv lockfile</comment>
+    <sub-class-of type="application/toml"/>
+    <glob pattern="uv.lock"/>
+  </mime-type>
+  <mime-type type="text/x-tox-ini">
+    <comment>tox configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="tox.ini"/>
+  </mime-type>
+  <mime-type type="text/x-go-mod">
+    <comment>Go module definition</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="go.mod"/>
+  </mime-type>
+  <mime-type type="text/x-go-sum">
+    <comment>Go module checksums</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="go.sum"/>
+  </mime-type>
+  <mime-type type="application/x-gitlab-ci">
+    <comment>GitLab CI configuration</comment>
+    <sub-class-of type="application/yaml"/>
+    <glob pattern=".gitlab-ci.yml"/>
+  </mime-type>
+  <mime-type type="text/x-dockerignore">
+    <comment>Docker ignore file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern=".dockerignore"/>
+  </mime-type>
+  <mime-type type="text/x-ansible-cfg">
+    <comment>Ansible configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="ansible.cfg"/>
+  </mime-type>
+  <mime-type type="text/x-flake-nix">
+    <comment>Nix flake</comment>
+    <sub-class-of type="text/x-nix"/>
+    <glob pattern="flake.nix"/>
+  </mime-type>
+  <mime-type type="application/x-flake-lock">
+    <comment>Nix flake lockfile</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="flake.lock"/>
+  </mime-type>
 </mime-info>

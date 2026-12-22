@@ -180,4 +180,15 @@ Dolphin recognizes `justfile`, `.justfile` and `*.just` as `text/x-just` regardl
 
 The package also recognizes `Jenkinsfile`, `Rakefile`, `*.rake`, `Vagrantfile`, `Earthfile`, `Procfile`, `Procfile.dev` and `Procfile.local`. Maven and SCons use the system MIME types `text/x-maven+xml` and `text/x-scons`.
 
+Project files get distinct icons by filename. For example, Dolphin recognizes `go.mod` as a Go module definition while other `.mod` files keep their existing associations.
+
+| Project | Recognized filenames |
+|---|---|
+| Rust | `Cargo.toml`, `Cargo.lock` |
+| JavaScript | `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` |
+| Python | `pyproject.toml`, `requirements.txt`, `Pipfile`, `uv.lock`, `tox.ini` |
+| Go | `go.mod`, `go.sum` |
+| GitLab, Docker and Ansible | `.gitlab-ci.yml`, `.dockerignore`, `ansible.cfg` |
+| Nix | `flake.nix`, `flake.lock` |
+
 To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
