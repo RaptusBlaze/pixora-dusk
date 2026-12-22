@@ -13,6 +13,8 @@
   configuration and project documentation. Install or update the optional
   [MIME rules](extras/README.md#file-type-icons) for filename matching.
 - Symbolic links now carry an ice-blue chain emblem.
+- A coral Delete key marks actions such as Delete and Empty Trash.
+  The empty and full trash icons keep their original designs.
 - Refined the pixel cursors and added 36 cursor names for KWin and Xcursor,
   including diagonal resizing and drag-and-drop actions.
 - Added a [Pear Desktop stylesheet](extras/README.md#pear-desktop) to the
