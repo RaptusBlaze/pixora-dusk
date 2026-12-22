@@ -3,7 +3,7 @@
 # Pixora Dusk
 
 [![KDE Plasma 6](https://img.shields.io/badge/KDE-Plasma_6-8fd3ff)](kde/README.md)
-[![Pixora Dusk 0.4.1](https://img.shields.io/badge/release-v0.4.1-fbb954)](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.4.1)
+[![Pixora Dusk 0.4.2](https://img.shields.io/badge/release-v0.4.2-fbb954)](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.4.2)
 [![Checks](https://github.com/RaptusBlaze/pixora-dusk/actions/workflows/icon-gallery.yml/badge.svg?branch=main)](https://github.com/RaptusBlaze/pixora-dusk/actions/workflows/icon-gallery.yml)
 [![Artwork license](https://img.shields.io/badge/artwork-CC_BY_4.0-70dacf)](ATTRIBUTION.md)
 
@@ -116,12 +116,12 @@ the desktop archive. It includes the icons and all Plasma theme files.
 
 #### Arch Linux
 
-Download `pixora-dusk-0.4.1-1-any.pkg.tar.zst` and `SHA256SUMS` from [Pixora Dusk v0.4.1](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.4.1).
+Download `pixora-dusk-0.4.2-1-any.pkg.tar.zst` and `SHA256SUMS` from [Pixora Dusk v0.4.2](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.4.2).
 Run these commands in the download directory.
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
-sudo pacman -U ./pixora-dusk-0.4.1-1-any.pkg.tar.zst
+sudo pacman -U ./pixora-dusk-0.4.2-1-any.pkg.tar.zst
 plasma-apply-lookandfeel -a org.pixora.dusk
 ```
 

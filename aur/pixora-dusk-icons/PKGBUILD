@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 pkgname=pixora-dusk-icons
-pkgver=0.4.1
+pkgver=0.4.2
 pkgrel=1
 pkgdesc='Pixora, Pixora Dark and Pixora Accent icon themes with Pixora Dusk artwork'
 arch=('any')

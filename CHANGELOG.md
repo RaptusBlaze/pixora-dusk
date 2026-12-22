@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 0.4.2 · 2026-12-22
+
+- Added Pixora icons for Duplicate Here, Move to Trash and Compress in
+  Dolphin. A blue trash can distinguishes Move to Trash from permanent
+  deletion, which keeps the coral Delete key.
+- A brighter yellow-green plus makes it easier to spot actions that add
+  or create something, including opening a new tab or window, adding a
+  folder to Places, composing a message and inserting text.
+- Lowered the Delete key by one pixel and softened its shadow so it lines
+  up with the menu text on dark backgrounds.
+- Fixed inconsistent Helium Browser icons in KDE. Launchers using
+  `helium-browser` now display the same Pixora icon as `helium`.
+
 ## 0.4.1 · 2026-12-22
 
 - The Theme Manager now uses the selected package and displayed source
