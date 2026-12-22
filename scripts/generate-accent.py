@@ -19,8 +19,13 @@ DESTINATION = ROOT / "pixora-accent"
 SVG = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG)
 
-# These folders keep their original artwork in the Accent theme too.
-FIXED_COLOR_FOLDERS = {"folder-nixos"}
+# Dolphin stores the chosen color as an icon name in .directory. Recoloring
+# these icons would make every choice look like the default folder.
+FIXED_COLOR_FOLDERS = {
+    "folder-nixos",
+    "folder-red", "folder-yellow", "folder-orange", "folder-green", "folder-cyan",
+    "folder-blue", "folder-violet", "folder-brown", "folder-grey",
+}
 
 DIRECTORY_CONTEXTS = {
     "apps": "Applications",
@@ -38,6 +43,8 @@ BODY_TRANSFORMS = {
 }
 SHADOW_TRANSFORM = "translate(32,448)"
 SHADOW_PATH = "m0 0h448v32h-448z"
+GRID_HIGHLIGHT = "M4 2H12V3H4Z"
+GRID_SHADOW = "M1 14H15V15H1Z"
 # Black overlays derive glyph tones from Accent while retaining the original
 # ordering of light/dark details. Borders and lines between subfolders stay fixed.
 GLYPH_SHADES = {
@@ -91,19 +98,20 @@ def append_shaded(result, path, opacity, role):
 def render_folder(source):
     original = ET.parse(source).getroot()
     paths = list(original)
+    grid = original.get("viewBox") == "0 0 16 16"
     body = [
         p for p in paths
         if p.tag == f"{{{SVG}}}path"
         and p.get("fill", "").lower() == "#e3c896"
-        and p.get("transform") in BODY_TRANSFORMS
+        and (grid or p.get("transform") in BODY_TRANSFORMS)
     ]
     shadow_color = "#a48875" if source.stem == "folder-wine" else "#ab947a"
     shadow = [
         p for p in paths
         if p.tag == f"{{{SVG}}}path"
         and p.get("fill", "").lower() == shadow_color
-        and p.get("transform") == SHADOW_TRANSFORM
-        and p.get("d") == SHADOW_PATH
+        and p.get("transform") == (None if grid else SHADOW_TRANSFORM)
+        and p.get("d") == (GRID_SHADOW if grid else SHADOW_PATH)
     ]
     shared_shadow = []
     if source.stem == "folder-linux":
@@ -149,7 +157,7 @@ def render_folder(source):
             # Recolor them too, so no fixed-color pixels remain in the folder.
             result.append(accent_path(path, "body"))
             # Lighten the existing one-pixel top band, without new geometry.
-            if path.get("transform") == "translate(128,64)":
+            if path.get("transform") == "translate(128,64)" or path.get("d") == GRID_HIGHLIGHT:
                 result.append(overlay(path, "#ffffff", "0.18", "highlight"))
         elif path in shadow:
             # The opaque accent underneath prevents background-dependent shades.

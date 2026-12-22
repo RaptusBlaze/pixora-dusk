@@ -42,6 +42,17 @@ the last scheme in place. Use the color page to restore an earlier scheme.
 
 ## Give one folder a color in Dolphin
 
+### Dolphin's built-in colors
+
+If Dolphin shows a row of folder icons when you right-click a folder,
+choose a color there or open **Other** for more choices. Pixora supports
+all nine colors in both folder shapes. They stay fixed when you change
+your KDE accent. Choose the default folder icon to follow the theme again.
+If you created a custom folder theme with an older Theme Manager, reapply
+your folder settings in **Icons** after updating the manager.
+
+### Optional Pixora menu
+
 Choose **Icons → Add Dolphin menu** and review the change. Right-click a single
 local folder you own and choose **Pixora folder color**. Reopen Dolphin if
 the menu has not appeared yet. The action sets the folder icon in

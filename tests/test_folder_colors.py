@@ -17,6 +17,32 @@ class FolderColorsTest(unittest.TestCase):
         self.data = Path(temp.name)
         self.enterContext(patch.object(folders.theme, "DATA", self.data))
 
+    def test_dolphin_colors_survive_accent_and_custom_themes(self):
+        colors = "red yellow orange green cyan blue violet brown grey".split()
+        accent = folders.SOURCE / "scalable/places"
+        for color in colors:
+            link = accent / f"folder-{color}.svg"
+            self.assertFalse(link.readlink().is_absolute())
+            self.assertTrue(link.samefile(folders.ARTWORK / link.name))
+
+        for style in folders.STYLES:
+            prefix = "pixora-dusk-" if style == "dusk" else ""
+            for body in (folders.ACCENT, "#905ea9"):
+                name = folders.build(body, "#ffffff", "pixora-dark", style)
+                places = self.data / "icons" / name / "scalable/places"
+                for color in colors:
+                    filename = f"folder-{color}.svg"
+                    self.assertEqual((places / filename).read_bytes(),
+                                     (folders.ARTWORK / (prefix + filename)).read_bytes())
+                for filename in ("folder-tar.svg", "folder-temp.svg"):
+                    root = ET.parse(places / filename).getroot()
+                    roles = {e.get("data-pixora-role"): e for e in root}
+                    self.assertEqual(roles["glyph"].get("fill"), "#ffffff")
+                    if body == folders.ACCENT:
+                        self.assertEqual(roles["body"].get("class"), "ColorScheme-Accent")
+                    else:
+                        self.assertEqual(roles["body"].get("fill"), body)
+
     def test_layers(self):
         path = folders.SOURCE / "scalable/places/folder-games.svg"
         for body, glyph in folders.PRESETS.values():

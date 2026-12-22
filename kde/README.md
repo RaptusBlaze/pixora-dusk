@@ -198,8 +198,9 @@ exceptions as Pixora Accent. **Restore previous** restores the original
 icon theme. Generated combinations remain available for reuse. Reopen
 applications if they still show cached icons.
 
-For a single folder, choose **Icons → Add Dolphin menu**. Reopen Dolphin
-and right-click a folder you own to [set its color](../docs/personalization.md).
+For a single folder, right-click it in Dolphin and choose one of the
+colored icons if available. The [optional Pixora menu](../docs/personalization.md#give-one-folder-a-color-in-dolphin)
+also offers its own palette and can restore the previous icon.
 
 Original files retain their names. Dusk folders use the prefix
 `pixora-dusk-folder` in the places directories. The seven Dusk drive

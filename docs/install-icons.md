@@ -5,6 +5,10 @@ This standalone set includes the original Pixora icons, the additions from
 Keep the directories together. **Pixora Dark** shares its drawings with
 **Pixora** and **Pixora Accent** inherits Pixora's icons.
 
+Dolphin's nine folder colors stay fixed
+when the KDE accent changes. Choose the default folder icon to follow
+the theme again.
+
 ## Install for your account
 
 Extract `pixora-dusk-icons.tar.gz` with your archive manager or run

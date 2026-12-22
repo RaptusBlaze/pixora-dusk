@@ -140,7 +140,7 @@ If you don't have Aseprite, follow the tutorial below to convert your PNGs to SV
 
 ## Folder Icons
 
-Most folder icons also need a **Pixora Accent** version to follow the user's KDE accent color. You only need to draw the original icon — `generate-accent.py` creates the Accent version for you! `folder-nixos` keeps its original colors in both versions.
+Most folder icons also need a **Pixora Accent** version to follow the user's KDE accent color. `generate-accent.py` creates this version from the original icon. The script links `folder-nixos` and Dolphin's nine explicit folder colors to their original artwork so they keep their colors. Include the matching `pixora-dusk-folder-*` drawing for the Theme Manager's second folder shape.
 
 Start from an existing folder on the **16x16 grid** and keep its shape. Use `#E3C896` for the body, `#AB947A` for the glyph and `#3E3546` for its outline. Keep the white paper and the lines between the smaller folders as they are. The original drawing still follows the Resurrect 32 palette; Accent uses matching colors automatically.
 

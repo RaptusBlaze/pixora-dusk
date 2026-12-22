@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**460 new designs** · **280 aliases**
+**482 new designs** · **280 aliases**
 
 ### Applications
 
@@ -591,74 +591,91 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-backup.svg"><img src="pixora/scalable/places/pixora-dusk-folder-backup.svg" alt="pixora-dusk-folder-backup" width="48" height="48"></a><br>Backup</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-blender.svg"><img src="pixora/scalable/places/pixora-dusk-folder-blender.svg" alt="pixora-dusk-folder-blender" width="48" height="48"></a><br>Blender</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-cd.svg"><img src="pixora/scalable/places/pixora-dusk-folder-cd.svg" alt="pixora-dusk-folder-cd" width="48" height="48"></a><br>Cd</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-cloud.svg"><img src="pixora/scalable/places/pixora-dusk-folder-cloud.svg" alt="pixora-dusk-folder-cloud" width="48" height="48"></a><br>Cloud</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-blue.svg"><img src="pixora/scalable/places/pixora-dusk-folder-blue.svg" alt="pixora-dusk-folder-blue" width="48" height="48"></a><br>Blue</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-brown.svg"><img src="pixora/scalable/places/pixora-dusk-folder-brown.svg" alt="pixora-dusk-folder-brown" width="48" height="48"></a><br>Brown</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-cd.svg"><img src="pixora/scalable/places/pixora-dusk-folder-cd.svg" alt="pixora-dusk-folder-cd" width="48" height="48"></a><br>Cd</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-cloud.svg"><img src="pixora/scalable/places/pixora-dusk-folder-cloud.svg" alt="pixora-dusk-folder-cloud" width="48" height="48"></a><br>Cloud</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-code.svg"><img src="pixora/scalable/places/pixora-dusk-folder-code.svg" alt="pixora-dusk-folder-code" width="48" height="48"></a><br>Code</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-cyan.svg"><img src="pixora/scalable/places/pixora-dusk-folder-cyan.svg" alt="pixora-dusk-folder-cyan" width="48" height="48"></a><br>Cyan</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-desktop.svg"><img src="pixora/scalable/places/pixora-dusk-folder-desktop.svg" alt="pixora-dusk-folder-desktop" width="48" height="48"></a><br>Desktop</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-development.svg"><img src="pixora/scalable/places/pixora-dusk-folder-development.svg" alt="pixora-dusk-folder-development" width="48" height="48"></a><br>Development</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-document.svg"><img src="pixora/scalable/places/pixora-dusk-folder-document.svg" alt="pixora-dusk-folder-document" width="48" height="48"></a><br>Document</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-download.svg"><img src="pixora/scalable/places/pixora-dusk-folder-download.svg" alt="pixora-dusk-folder-download" width="48" height="48"></a><br>Download</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-download.svg"><img src="pixora/scalable/places/pixora-dusk-folder-download.svg" alt="pixora-dusk-folder-download" width="48" height="48"></a><br>Download</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-favorites.svg"><img src="pixora/scalable/places/pixora-dusk-folder-favorites.svg" alt="pixora-dusk-folder-favorites" width="48" height="48"></a><br>Favorites</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder.svg"><img src="pixora/scalable/places/pixora-dusk-folder.svg" alt="pixora-dusk-folder" width="48" height="48"></a><br>Folder</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-games.svg"><img src="pixora/scalable/places/pixora-dusk-folder-games.svg" alt="pixora-dusk-folder-games" width="48" height="48"></a><br>Games</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-git.svg"><img src="pixora/scalable/places/pixora-dusk-folder-git.svg" alt="pixora-dusk-folder-git" width="48" height="48"></a><br>Git</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-git.svg"><img src="pixora/scalable/places/pixora-dusk-folder-git.svg" alt="pixora-dusk-folder-git" width="48" height="48"></a><br>Git</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-github.svg"><img src="pixora/scalable/places/pixora-dusk-folder-github.svg" alt="pixora-dusk-folder-github" width="48" height="48"></a><br>Github</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-gnome.svg"><img src="pixora/scalable/places/pixora-dusk-folder-gnome.svg" alt="pixora-dusk-folder-gnome" width="48" height="48"></a><br>Gnome</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-google-drive.svg"><img src="pixora/scalable/places/pixora-dusk-folder-google-drive.svg" alt="pixora-dusk-folder-google-drive" width="48" height="48"></a><br>Google Drive</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-green.svg"><img src="pixora/scalable/places/pixora-dusk-folder-green.svg" alt="pixora-dusk-folder-green" width="48" height="48"></a><br>Green</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-grey.svg"><img src="pixora/scalable/places/pixora-dusk-folder-grey.svg" alt="pixora-dusk-folder-grey" width="48" height="48"></a><br>Grey</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-home.svg"><img src="pixora/scalable/places/pixora-dusk-folder-home.svg" alt="pixora-dusk-folder-home" width="48" height="48"></a><br>Home</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-important.svg"><img src="pixora/scalable/places/pixora-dusk-folder-important.svg" alt="pixora-dusk-folder-important" width="48" height="48"></a><br>Important</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-java.svg"><img src="pixora/scalable/places/pixora-dusk-folder-java.svg" alt="pixora-dusk-folder-java" width="48" height="48"></a><br>Java</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-kde.svg"><img src="pixora/scalable/places/pixora-dusk-folder-kde.svg" alt="pixora-dusk-folder-kde" width="48" height="48"></a><br>Kde</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-kde.svg"><img src="pixora/scalable/places/pixora-dusk-folder-kde.svg" alt="pixora-dusk-folder-kde" width="48" height="48"></a><br>Kde</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-linux.svg"><img src="pixora/scalable/places/pixora-dusk-folder-linux.svg" alt="pixora-dusk-folder-linux" width="48" height="48"></a><br>Linux</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-locked.svg"><img src="pixora/scalable/places/pixora-dusk-folder-locked.svg" alt="pixora-dusk-folder-locked" width="48" height="48"></a><br>Locked</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-mail.svg"><img src="pixora/scalable/places/pixora-dusk-folder-mail.svg" alt="pixora-dusk-folder-mail" width="48" height="48"></a><br>Mail</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-mega.svg"><img src="pixora/scalable/places/pixora-dusk-folder-mega.svg" alt="pixora-dusk-folder-mega" width="48" height="48"></a><br>Mega</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-mega.svg"><img src="pixora/scalable/places/pixora-dusk-folder-mega.svg" alt="pixora-dusk-folder-mega" width="48" height="48"></a><br>Mega</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-music.svg"><img src="pixora/scalable/places/pixora-dusk-folder-music.svg" alt="pixora-dusk-folder-music" width="48" height="48"></a><br>Music</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-network.svg"><img src="pixora/scalable/places/pixora-dusk-folder-network.svg" alt="pixora-dusk-folder-network" width="48" height="48"></a><br>Network</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-nextcloud.svg"><img src="pixora/scalable/places/pixora-dusk-folder-nextcloud.svg" alt="pixora-dusk-folder-nextcloud" width="48" height="48"></a><br>Nextcloud</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-nixos.svg"><img src="pixora/scalable/places/pixora-dusk-folder-nixos.svg" alt="pixora-dusk-folder-nixos" width="48" height="48"></a><br>Nixos</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-nixos.svg"><img src="pixora/scalable/places/pixora-dusk-folder-nixos.svg" alt="pixora-dusk-folder-nixos" width="48" height="48"></a><br>Nixos</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-orange.svg"><img src="pixora/scalable/places/pixora-dusk-folder-orange.svg" alt="pixora-dusk-folder-orange" width="48" height="48"></a><br>Orange</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-pcloud.svg"><img src="pixora/scalable/places/pixora-dusk-folder-pcloud.svg" alt="pixora-dusk-folder-pcloud" width="48" height="48"></a><br>Pcloud</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-photo.svg"><img src="pixora/scalable/places/pixora-dusk-folder-photo.svg" alt="pixora-dusk-folder-photo" width="48" height="48"></a><br>Photo</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-pictures.svg"><img src="pixora/scalable/places/pixora-dusk-folder-pictures.svg" alt="pixora-dusk-folder-pictures" width="48" height="48"></a><br>Pictures</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-print.svg"><img src="pixora/scalable/places/pixora-dusk-folder-print.svg" alt="pixora-dusk-folder-print" width="48" height="48"></a><br>Print</td>
-</tr>
-<tr>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-private.svg"><img src="pixora/scalable/places/pixora-dusk-folder-private.svg" alt="pixora-dusk-folder-private" width="48" height="48"></a><br>Private</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-public.svg"><img src="pixora/scalable/places/pixora-dusk-folder-public.svg" alt="pixora-dusk-folder-public" width="48" height="48"></a><br>Public</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-publicshare.svg"><img src="pixora/scalable/places/pixora-dusk-folder-publicshare.svg" alt="pixora-dusk-folder-publicshare" width="48" height="48"></a><br>Publicshare</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-recent.svg"><img src="pixora/scalable/places/pixora-dusk-folder-recent.svg" alt="pixora-dusk-folder-recent" width="48" height="48"></a><br>Recent</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-publicshare.svg"><img src="pixora/scalable/places/pixora-dusk-folder-publicshare.svg" alt="pixora-dusk-folder-publicshare" width="48" height="48"></a><br>Publicshare</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-recent.svg"><img src="pixora/scalable/places/pixora-dusk-folder-recent.svg" alt="pixora-dusk-folder-recent" width="48" height="48"></a><br>Recent</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-red.svg"><img src="pixora/scalable/places/pixora-dusk-folder-red.svg" alt="pixora-dusk-folder-red" width="48" height="48"></a><br>Red</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-remote.svg"><img src="pixora/scalable/places/pixora-dusk-folder-remote.svg" alt="pixora-dusk-folder-remote" width="48" height="48"></a><br>Remote</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-saved-search.svg"><img src="pixora/scalable/places/pixora-dusk-folder-saved-search.svg" alt="pixora-dusk-folder-saved-search" width="48" height="48"></a><br>Saved Search</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-script.svg"><img src="pixora/scalable/places/pixora-dusk-folder-script.svg" alt="pixora-dusk-folder-script" width="48" height="48"></a><br>Script</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-steam.svg"><img src="pixora/scalable/places/pixora-dusk-folder-steam.svg" alt="pixora-dusk-folder-steam" width="48" height="48"></a><br>Steam</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-sync.svg"><img src="pixora/scalable/places/pixora-dusk-folder-sync.svg" alt="pixora-dusk-folder-sync" width="48" height="48"></a><br>Sync</td>
 </tr>
 <tr>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-sync.svg"><img src="pixora/scalable/places/pixora-dusk-folder-sync.svg" alt="pixora-dusk-folder-sync" width="48" height="48"></a><br>Sync</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-tar.svg"><img src="pixora/scalable/places/pixora-dusk-folder-tar.svg" alt="pixora-dusk-folder-tar" width="48" height="48"></a><br>Tar</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-temp.svg"><img src="pixora/scalable/places/pixora-dusk-folder-temp.svg" alt="pixora-dusk-folder-temp" width="48" height="48"></a><br>Temp</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-templates.svg"><img src="pixora/scalable/places/pixora-dusk-folder-templates.svg" alt="pixora-dusk-folder-templates" width="48" height="48"></a><br>Templates</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-unlocked.svg"><img src="pixora/scalable/places/pixora-dusk-folder-unlocked.svg" alt="pixora-dusk-folder-unlocked" width="48" height="48"></a><br>Unlocked</td>
-  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-vbox.svg"><img src="pixora/scalable/places/pixora-dusk-folder-vbox.svg" alt="pixora-dusk-folder-vbox" width="48" height="48"></a><br>Vbox</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-vbox.svg"><img src="pixora/scalable/places/pixora-dusk-folder-vbox.svg" alt="pixora-dusk-folder-vbox" width="48" height="48"></a><br>Vbox</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-videos.svg"><img src="pixora/scalable/places/pixora-dusk-folder-videos.svg" alt="pixora-dusk-folder-videos" width="48" height="48"></a><br>Videos</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-violet.svg"><img src="pixora/scalable/places/pixora-dusk-folder-violet.svg" alt="pixora-dusk-folder-violet" width="48" height="48"></a><br>Violet</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-vmware.svg"><img src="pixora/scalable/places/pixora-dusk-folder-vmware.svg" alt="pixora-dusk-folder-vmware" width="48" height="48"></a><br>Vmware</td>
+</tr>
+<tr>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-wifi.svg"><img src="pixora/scalable/places/pixora-dusk-folder-wifi.svg" alt="pixora-dusk-folder-wifi" width="48" height="48"></a><br>Wifi</td>
   <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-wine.svg"><img src="pixora/scalable/places/pixora-dusk-folder-wine.svg" alt="pixora-dusk-folder-wine" width="48" height="48"></a><br>Wine</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/pixora-dusk-folder-yellow.svg"><img src="pixora/scalable/places/pixora-dusk-folder-yellow.svg" alt="pixora-dusk-folder-yellow" width="48" height="48"></a><br>Yellow</td>
 </tr>
 </table>
 
@@ -666,6 +683,21 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <table>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-blue.svg"><img src="pixora/scalable/places/folder-blue.svg" alt="folder-blue" width="48" height="48"></a><br>Folder blue</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-brown.svg"><img src="pixora/scalable/places/folder-brown.svg" alt="folder-brown" width="48" height="48"></a><br>Folder brown</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-cyan.svg"><img src="pixora/scalable/places/folder-cyan.svg" alt="folder-cyan" width="48" height="48"></a><br>Folder cyan</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-green.svg"><img src="pixora/scalable/places/folder-green.svg" alt="folder-green" width="48" height="48"></a><br>Folder green</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-grey.svg"><img src="pixora/scalable/places/folder-grey.svg" alt="folder-grey" width="48" height="48"></a><br>Folder grey</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-orange.svg"><img src="pixora/scalable/places/folder-orange.svg" alt="folder-orange" width="48" height="48"></a><br>Folder orange</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-red.svg"><img src="pixora/scalable/places/folder-red.svg" alt="folder-red" width="48" height="48"></a><br>Folder red</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-tar.svg"><img src="pixora/scalable/places/folder-tar.svg" alt="folder-tar" width="48" height="48"></a><br>Folder tar</td>
+</tr>
+<tr>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-temp.svg"><img src="pixora/scalable/places/folder-temp.svg" alt="folder-temp" width="48" height="48"></a><br>Folder temp</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-violet.svg"><img src="pixora/scalable/places/folder-violet.svg" alt="folder-violet" width="48" height="48"></a><br>Folder violet</td>
+  <td align="center" width="160"><a href="pixora/scalable/places/folder-yellow.svg"><img src="pixora/scalable/places/folder-yellow.svg" alt="folder-yellow" width="48" height="48"></a><br>Folder yellow</td>
   <td align="center" width="160"><a href="pixora/scalable/devices/hands-free.svg"><img src="pixora/scalable/devices/hands-free.svg" alt="hands-free" width="48" height="48"></a><br>Hands-free</td>
 </tr>
 </table>

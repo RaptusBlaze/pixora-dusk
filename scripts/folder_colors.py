@@ -190,11 +190,15 @@ def build(body, glyph, base, style="dusk", drives="dusk", linked=False, *, previ
     links = {}
     for path in sorted((SOURCE / "scalable").rglob("*")):
         relative = path.relative_to(SOURCE)
-        if path.parent == SOURCE / "scalable/places" and path.name.startswith("folder") and (
-                not path.is_symlink() or path.name == "folder-nixos.svg"):
-            files[relative] = render(path, body, glyph, style)
-        elif path.is_symlink() and path.resolve(strict=True).is_relative_to(SOURCE):
+        if path.is_symlink() and path.resolve(strict=True).is_relative_to(SOURCE):
             links[relative] = os.readlink(path)
+        elif path.parent == SOURCE / "scalable/places" and path.name.startswith("folder"):
+            # Accent links fixed colors to the original artwork. Keep Dolphin's
+            # explicit color in the selected shape. NixOS has its own Dusk glyph.
+            if not path.is_symlink() or path.name == "folder-nixos.svg":
+                files[relative] = render(path, body, glyph, style)
+            elif path.resolve() == ARTWORK / path.name:
+                files[relative] = render(path, *ORIGINAL, style)
 
     drive_colors = (body, glyph) if linked else ORIGINAL
     for filename in DRIVES:
