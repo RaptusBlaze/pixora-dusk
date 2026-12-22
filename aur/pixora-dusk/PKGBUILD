@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 pkgname=pixora-dusk
-pkgver=0.3.0
+pkgver=0.4.0
 pkgrel=1
 pkgdesc='Pixel art desktop for KDE Plasma with panoramic wallpapers, widgets, cursors and icons'
 arch=('any')

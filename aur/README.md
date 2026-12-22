@@ -18,18 +18,18 @@ makepkg -si
 
 Select Pixora, Pixora Dark or Pixora Accent in your desktop's icon settings.
 To uninstall, switch to another icon theme and run `sudo pacman -R pixora-dusk-icons`.
-For a prebuilt package, download `pixora-dusk-icons-0.3.0-1-any.pkg.tar.zst`
-and `SHA256SUMS` from [v0.3.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.3.0).
+For a prebuilt package, download `pixora-dusk-icons-0.4.0-1-any.pkg.tar.zst`
+and `SHA256SUMS` from [v0.4.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.4.0).
 Run these commands from the download directory.
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS
-sudo pacman -U ./pixora-dusk-icons-0.3.0-1-any.pkg.tar.zst
+sudo pacman -U ./pixora-dusk-icons-0.4.0-1-any.pkg.tar.zst
 ```
 
 ## Full desktop
 
-[Pixora Dusk v0.3.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.3.0)
+[Pixora Dusk v0.4.0](https://github.com/RaptusBlaze/pixora-dusk/releases/tag/v0.4.0)
 includes a standalone Arch package and a SHA-256 checksum. Download both files
 to the same directory and follow the [installation instructions](../README.md#arch-linux).
 The package is distributed through GitHub Releases. It is unsigned. The checksum

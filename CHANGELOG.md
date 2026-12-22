@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 0.4.0 · 2026-12-22
+
+- Choose any of Dolphin's nine folder colors in Pixora or Pixora Dusk.
+  The colors stay fixed when the KDE accent changes. Compressed and
+  temporary folders now have a zipper and an hourglass.
+- If you use a custom folder theme from an earlier version, update the
+  Theme Manager and reapply your folder settings in Icons.
+- Added 56 file type icons for build tools, package manifests, lockfiles,
+  configuration and project documentation. Install or update the optional
+  [MIME rules](extras/README.md#file-type-icons) for filename matching.
+- Symbolic links now carry an ice-blue chain emblem.
+- Refined the pixel cursors and added 36 cursor names for KWin and Xcursor,
+  including diagonal resizing and drag-and-drop actions.
+- Added a [Pear Desktop stylesheet](extras/README.md#pear-desktop) to the
+  extras download with a gold playback bar and mint volume controls.
+- Added manual installation guides for the [icon themes](docs/install-icons.md)
+  and [Plasma desktop](docs/manual-desktop.md).
+- Fixed the stable download refresh after a release tag is pushed.
+
 ## 0.3.0 · 2026-12-21
 
 - Run the Pixora Theme Manager offline as one Linux x86-64 AppImage.
