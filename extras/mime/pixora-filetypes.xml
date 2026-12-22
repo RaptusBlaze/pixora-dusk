@@ -60,6 +60,66 @@
     <glob pattern="*.pkg.tar.xz"/>
     <icon name="application-x-pacman"/>
   </mime-type>
+  <mime-type type="text/x-just">
+    <comment>Justfile</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="justfile"/>
+    <glob pattern=".justfile"/>
+    <glob pattern="*.just"/>
+  </mime-type>
+  <mime-type type="application/x-taskfile">
+    <comment>Taskfile</comment>
+    <sub-class-of type="application/yaml"/>
+    <glob pattern="Taskfile.yml"/>
+    <glob pattern="Taskfile.yaml"/>
+    <glob pattern="Taskfile.dist.yml"/>
+    <glob pattern="Taskfile.dist.yaml"/>
+  </mime-type>
+  <mime-type type="application/x-docker-compose">
+    <comment>Docker Compose configuration</comment>
+    <sub-class-of type="application/yaml"/>
+    <glob pattern="compose.yaml"/>
+    <glob pattern="compose.yml"/>
+    <glob pattern="compose.override.yaml"/>
+    <glob pattern="compose.override.yml"/>
+    <glob pattern="docker-compose.yaml"/>
+    <glob pattern="docker-compose.yml"/>
+    <glob pattern="docker-compose.override.yaml"/>
+    <glob pattern="docker-compose.override.yml"/>
+  </mime-type>
+  <mime-type type="text/x-ninja">
+    <comment>Ninja build file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.ninja"/>
+  </mime-type>
+  <mime-type type="text/x-jenkinsfile">
+    <comment>Jenkins pipeline</comment>
+    <sub-class-of type="text/x-groovy"/>
+    <glob pattern="Jenkinsfile"/>
+  </mime-type>
+  <mime-type type="text/x-rakefile">
+    <comment>Rake task file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="Rakefile"/>
+    <glob pattern="*.rake"/>
+  </mime-type>
+  <mime-type type="text/x-vagrantfile">
+    <comment>Vagrant configuration</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="Vagrantfile"/>
+  </mime-type>
+  <mime-type type="text/x-earthfile">
+    <comment>Earthly build file</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="Earthfile"/>
+  </mime-type>
+  <mime-type type="text/x-procfile">
+    <comment>Process declarations</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="Procfile"/>
+    <glob pattern="Procfile.dev"/>
+    <glob pattern="Procfile.local"/>
+  </mime-type>
   <mime-type type="text/x-python">
     <glob pattern="*.pyw"/>
   </mime-type>

@@ -174,4 +174,10 @@ xdg-mime install --mode user --novendor extras/mime/application-x-safetensors.xm
 xdg-mime install --mode user extras/mime/pixora-filetypes.xml
 ```
 
-The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Standard TAR archives show their compression format on the icon. It also gives the Opus MIME type priority for `.opus` files. Python GUI scripts (`.pyw`) use the Python source icon. Python wheels (`.whl`) and ZIP applications (`.pyz` and `.pyzw`) have distinct icons and inherit ZIP archive associations. Python path files (`.pth`) keep their existing associations. To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
+The second package adds rules for GGUF, CKPT, ONNX, PyTorch (`.pt`), NumPy (`.npy` and `.npz`), JSON Lines, `.env` and `.sqlite`. Pacman packages (`.pacman`, `.pkg.tar.zst` and `.pkg.tar.xz`) get their own icon. Standard TAR archives show their compression format on the icon. It also gives the Opus MIME type priority for `.opus` files. Python GUI scripts (`.pyw`) use the Python source icon. Python wheels (`.whl`) and ZIP applications (`.pyz` and `.pyzw`) have distinct icons and inherit ZIP archive associations. Python path files (`.pth`) keep their existing associations.
+
+Dolphin recognizes `justfile`, `.justfile` and `*.just` as `text/x-just` regardless of capitalization. The package also identifies Ninja build files (`*.ninja`) and gives Task and Docker Compose files distinct types that inherit YAML associations. Both `.yml` and `.yaml` work with `Taskfile`, `Taskfile.dist`, `compose`, `docker-compose` and the two Compose names with `.override` before the extension.
+
+The package also recognizes `Jenkinsfile`, `Rakefile`, `*.rake`, `Vagrantfile`, `Earthfile`, `Procfile`, `Procfile.dev` and `Procfile.local`. Maven and SCons use the system MIME types `text/x-maven+xml` and `text/x-scons`.
+
+To remove these rules, repeat the corresponding command with `uninstall` in place of `install`.
