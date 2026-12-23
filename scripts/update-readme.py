@@ -159,6 +159,7 @@ LABELS = {
     "kew": "kew", "koboldcpp": "KoboldCpp",
     "net.davidotek.pupgui2": "ProtonUp-Qt",
     "steam_icon_250820": "SteamVR",
+    "UnrealEngine": "Unreal Engine",
     "utilities-tweak-tool": "System Settings",
     "filezilla": "FileZilla", "knotes": "KNotes", "kwin": "KWin", "kwrite": "KWrite",
     "kde-frameworks": "KDE Frameworks", "org.kde.kontact": "Kontact",

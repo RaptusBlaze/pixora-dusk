@@ -6,7 +6,7 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 
 <!-- gallery:start -->
 
-**488 new designs** · **285 aliases**
+**489 new designs** · **285 aliases**
 
 ### Applications
 
@@ -92,16 +92,17 @@ Select an icon to open its SVG. The gallery shows artwork added or redesigned on
 <tr>
   <td align="center" width="160"><a href="pixora/scalable/apps/t3code-nightly.svg"><img src="pixora/scalable/apps/t3code-nightly.svg" alt="t3code-nightly" width="48" height="48"></a><br>T3 Code Nightly</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/tenacity.svg"><img src="pixora/scalable/apps/tenacity.svg" alt="tenacity" width="48" height="48"></a><br>Tenacity</td>
+  <td align="center" width="160"><a href="pixora/scalable/apps/UnrealEngine.svg"><img src="pixora/scalable/apps/UnrealEngine.svg" alt="UnrealEngine" width="48" height="48"></a><br>Unreal Engine</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/virt-manager.svg"><img src="pixora/scalable/apps/virt-manager.svg" alt="virt-manager" width="48" height="48"></a><br>Virtual Machine Manager</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/codium.svg"><img src="pixora/scalable/apps/codium.svg" alt="codium" width="48" height="48"></a><br>VSCodium</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/codium.svg"><img src="pixora/scalable/apps/codium.svg" alt="codium" width="48" height="48"></a><br>VSCodium</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/vkcube.svg"><img src="pixora/scalable/apps/vkcube.svg" alt="vkcube" width="48" height="48"></a><br>Vulkan Cube</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/vkcubepp.svg"><img src="pixora/scalable/apps/vkcubepp.svg" alt="vkcubepp" width="48" height="48"></a><br>Vulkan Cube PP</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/wireshark.svg"><img src="pixora/scalable/apps/wireshark.svg" alt="wireshark" width="48" height="48"></a><br>Wireshark</td>
-  <td align="center" width="160"><a href="pixora/scalable/apps/youtube-music.svg"><img src="pixora/scalable/apps/youtube-music.svg" alt="youtube-music" width="48" height="48"></a><br>YouTube Music · Pear</td>
 </tr>
 <tr>
+  <td align="center" width="160"><a href="pixora/scalable/apps/youtube-music.svg"><img src="pixora/scalable/apps/youtube-music.svg" alt="youtube-music" width="48" height="48"></a><br>YouTube Music · Pear</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-classic.svg"><img src="pixora/scalable/apps/zen-browser-classic.svg" alt="zen-browser-classic" width="48" height="48"></a><br>Zen Browser · Classic</td>
   <td align="center" width="160"><a href="pixora/scalable/apps/zen-browser-graphite.svg"><img src="pixora/scalable/apps/zen-browser-graphite.svg" alt="zen-browser-graphite" width="48" height="48"></a><br>Zen Browser · Graphite</td>
 </tr>
